@@ -4,6 +4,9 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import { useContent } from "@/context/SiteDataProvider";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
+import { getLatestDropShirtPhoto } from "@/data/latestDropShirtPhotos";
+import { getFabricBackground, useProductModelFabric } from "@/components/ProductModelPreview";
+import type { ProductItem } from "@/lib/types";
 import { SIZE_CHART_TABLE } from "./CustomizationModal";
 
 export interface MannequinShirtViewerProps {
@@ -19,7 +22,8 @@ export interface MannequinShirtViewerProps {
   threadColor?: string;
   currentStep?: number;
   /** The product being customised; its photo is used across all 6 steps so the chosen fabric and color stay consistent end-to-end. */
-  product?: { name: string; image: string; gallery?: string[]; slug?: string; colorways?: unknown[] } | null;
+  product?: Pick<ProductItem, "name" | "image" | "colorways"> & { slug?: string; gallery?: string[] } | null;
+  fabricPreviewImage?: string;
 }
 
 const CORAL_BUY_NOW_PHOTOS = {
@@ -39,6 +43,45 @@ const CORAL_FITS: CoralFit[] = ["lean", "regular", "tummy"];
 const CORAL_HALF_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_pocket.png";
 const CORAL_HALF_NO_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_nopocket.png";
 export const CORAL_PRODUCT_SLUG = "coral-red-bold-bengal-stripe-twill-shirt";
+const STEP_ONE_SHIRT_PHOTOS: Record<string, string> = {
+  "mustard-ochre-bengal-striped-twill-shirt": "/customizer/shirt_model_mustard_ochre_stripe.png",
+  "royal-blue-classic-bengal-stripe-twill-shirt": "/customizer/shirt_model_bengal_blue_lean.png",
+  "navy-blue-fine-pinstripe-formal-shirt": "/customizer/shirt_model_navy_pinstripe.png",
+  "classic-black-white-bengal-striped-twill-shirt": "/customizer/shirt_model_black_white_stripe.png",
+  "forest-green-bengal-striped-twill-shirt": "/customizer/shirt_model_forest_green_stripe.png",
+};
+const NEUTRAL_SHIRT_PHOTO = "/customizer/shirt_model_white.png";
+
+function StepOneShirtPreview({ product, fabricPreviewImage }: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage">) {
+  const slug = product?.slug?.replace(/^suitoholic-/, "") ?? "";
+  const photo = getLatestDropShirtPhoto(slug) ?? STEP_ONE_SHIRT_PHOTOS[slug];
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const showPhoto = photo && !photoFailed;
+  const { color, stripeColor } = useProductModelFabric(showPhoto ? undefined : product ?? undefined, showPhoto ? undefined : fabricPreviewImage);
+  const alt = product ? `${product.name} full shirt preview` : "Full shirt preview";
+
+  if (showPhoto) {
+    return (
+      <img src={photo} alt={alt} className="absolute inset-0 h-full w-full object-contain object-top"
+        onError={() => setPhotoFailed(true)} />
+    );
+  }
+
+  if (!product || !color) return null;
+
+  const fabric = getFabricBackground(product, color, 1, stripeColor) ?? `linear-gradient(${color}, ${color})`;
+  const template = `url("${NEUTRAL_SHIRT_PHOTO}")`;
+  return (
+    <div className="absolute inset-0 [container-type:size]">
+      <div
+        role="img"
+        aria-label={alt}
+        className="absolute left-1/2 top-0 h-[min(100cqh,calc(100cqw*1200/896))] w-[min(100cqw,calc(100cqh*896/1200))] -translate-x-1/2 bg-[length:100%_100%] bg-blend-multiply"
+        style={{ backgroundImage: `${template}, ${fabric}`, maskImage: template, maskSize: "100% 100%" }}
+      />
+    </div>
+  );
+}
 const CORAL_STEP5_WIDE_ASSETS = "/customizer/coral-step5-wide";
 const CORAL_STEP5_COLLARS = { cutaway: "Cutaway", mandarin: "Mandarin", buttondown: "Button-down" };
 const CORAL_LEAN_HALF_SLEEVE_CROP = "object-cover object-[49.23%_center]";
@@ -617,6 +660,7 @@ export default function MannequinShirtViewer({
   threadColor = "",
   currentStep = 1,
   product = null,
+  fabricPreviewImage,
 }: MannequinShirtViewerProps) {
   const c = useContent("customizer");
 
@@ -976,7 +1020,7 @@ export default function MannequinShirtViewer({
 
   // Pristine clean presentation without card-like background shade
   const shirtFilter = "none";
-  const shirtStageSizeClass = isCoralProduct
+  const shirtStageSizeClass = isCoralProduct || (currentStep === 1 && getLatestDropShirtPhoto(product?.slug))
     ? "max-w-[345px] sm:max-w-[376px] lg:max-w-[398px] h-[355px] sm:h-[398px] lg:h-[440px]"
     : "max-w-[325px] sm:max-w-[355px] lg:max-w-[375px] h-[335px] sm:h-[375px] lg:h-[415px]";
   const fitFadeClass = "mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none";
@@ -1118,7 +1162,13 @@ export default function MannequinShirtViewer({
                 />
               )}
 
-              {showCoralHalfSleeveCollar ? (
+              {currentStep === 1 && product && !isCoralProduct ? (
+                <StepOneShirtPreview
+                  key={product.slug || product.name}
+                  product={product}
+                  fabricPreviewImage={fabricPreviewImage}
+                />
+              ) : showCoralHalfSleeveCollar ? (
                 <CoralHalfSleeveCollarTransition
                   key={restoredShirtPhoto}
                   selected={coralCollarKey}

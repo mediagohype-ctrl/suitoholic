@@ -28,7 +28,7 @@ export interface CustomizationModalProduct {
   rawPrice?: number;
   category?: string;
   fabric?: string;
-  colorways?: unknown[];
+  colorways?: ProductItem["colorways"];
 }
 
 interface CustomizationModalProps {
@@ -38,6 +38,7 @@ interface CustomizationModalProps {
   productName?: string;
   /** The product being customised; its photo drives the fabric chip and the detail/review previews. */
   product?: CustomizationModalProduct | null;
+  fabricPreviewImage?: string;
   initialChestSize?: number;
   /** Disables the final button while the bag request is in flight. */
   submitting?: boolean;
@@ -289,6 +290,7 @@ export default function CustomizationModal({
   onClose,
   productName = "Azure Sky Blue Bengal Stripe",
   product = null,
+  fabricPreviewImage,
   initialChestSize,
   submitting = false,
   onConfirmCustomization,
@@ -721,6 +723,7 @@ export default function CustomizationModal({
                     threadColor={orderFit.threadColor}
                     currentStep={currentStep}
                     product={activeItem}
+                    fabricPreviewImage={activeItem?.slug === product?.slug ? fabricPreviewImage : undefined}
                   />
                 </div>
 

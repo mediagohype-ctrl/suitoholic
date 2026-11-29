@@ -706,6 +706,7 @@ export default function ProductDetailPage() {
           image: selectedModel ? activeProduct.image : selectedImage,
         }}
         initialChestSize={selectedSize}
+        fabricPreviewImage={activeProduct.image}
         submitting={busy}
         onConfirmCustomization={handleConfirmCustomization}
       />

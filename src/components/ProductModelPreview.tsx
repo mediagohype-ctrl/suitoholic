@@ -356,16 +356,18 @@ const unlistedSwatches: Record<string, string> = {
   "burgundy-velvet-smoking-jacket": "#652D3B",
 };
 
-export function getProductModelColor(product: ProductItem) {
-  const slug = product.slug.replace(/^suitoholic-/, "");
+type FabricPreviewProduct = Pick<ProductItem, "name" | "image" | "colorways"> & { slug?: string };
+
+export function getProductModelColor(product: FabricPreviewProduct) {
+  const slug = (product.slug ?? "").replace(/^suitoholic-/, "");
   const selectedSwatch = product.colorways?.find(({ productSlug }) => productSlug?.replace(/^suitoholic-/, "") === slug)?.hex;
   return [selectedSwatch, catalogSwatches.get(slug), unlistedSwatches[slug]]
     .find((hex) => hex && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex));
 }
 
-export function getFabricBackground(product: ProductItem, color?: string, scale = 1, stripeColor = "#f4f0ea") {
+export function getFabricBackground(product: Pick<FabricPreviewProduct, "name" | "slug">, color?: string, scale = 1, stripeColor = "#f4f0ea") {
   if (!color) return undefined;
-  const name = product.name + " " + product.slug;
+  const name = product.name + " " + (product.slug ?? "");
   const light = stripeColor;
   if (/pinstripe|pin[ -]stripe/i.test(name)) {
     const stripeStart = 1.45 * scale + "%";
@@ -378,7 +380,7 @@ export function getFabricBackground(product: ProductItem, color?: string, scale 
   return undefined;
 }
 
-export function useProductModelFabric(product?: ProductItem, fabricPhoto?: string) {
+export function useProductModelFabric(product?: FabricPreviewProduct, fabricPhoto?: string) {
   const configured = product && getProductModelColor(product);
   const src = (fabricPhoto ?? product?.image)?.trim().replace(/^https?:\/\/(localhost|127\.0\.0\.1):4000\//i, "/");
   const isStriped = /stripe/i.test((product?.name ?? "") + " " + (product?.slug ?? ""));
