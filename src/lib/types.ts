@@ -1,4 +1,5 @@
 import type { ProductItem } from "@/data/products";
+import type { StitchFinish } from "@/lib/stitch";
 
 export type { ProductItem, Colorway, CollectionCategory } from "@/data/products";
 
@@ -49,7 +50,7 @@ export interface SiteBundle {
   apiAvailable: boolean;
 }
 
-/** Selections made in the 6-step bespoke customizer. */
+/** Selections made in the 7-step bespoke customizer. */
 export interface CustomFit {
   chestSize: number;
   collarSize: number;
@@ -64,6 +65,7 @@ export interface CustomFit {
   threadColor: string;
   shirtColor: string;
   specialInstructions?: string;
+  stitchFinish?: StitchFinish;
 }
 
 export interface CartItem {

@@ -150,7 +150,7 @@ export default function ModernProductCard({
             }
           }}
           aria-label={`Customise ${product.name}`}
-          title="Customise Shirt (6 Steps)"
+          title="Customise Shirt (7 Steps)"
           className="shrink-0 w-6 h-6 rounded-full border border-black/20 hover:border-black bg-white hover:bg-black text-black hover:text-white flex items-center justify-center transition-all duration-200 shadow-2xs hover:scale-110 active:scale-95 cursor-pointer mt-0.5"
         >
           <ShoppingBag size={12} strokeWidth={2} />

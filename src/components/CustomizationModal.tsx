@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import MannequinShirtViewer, { CORAL_PRODUCT_SLUG, getCoralBuyNowFitPhoto, getCoralFoldedPreview, getShirtColorFamily, getMatchingShirtModel } from "@/components/MannequinShirtViewer";
+import MannequinShirtViewer, { CORAL_PRODUCT_SLUG, getCoralBuyNowFitPhoto, getCoralFoldedColorFilter, getCoralFoldedPreview, getShirtColorFamily, getMatchingShirtModel } from "@/components/MannequinShirtViewer";
 import InitialsPanel, { DEFAULT_INITIALS_THREAD, getInitialsThreadLabel, InitialsCuffPreview } from "@/components/customizer/InitialsPanel";
 import { CollarIllustration, CuffIllustration } from "@/components/customizer/StyleIllustrations";
 import { ArrowLeft, Check, X, Scissors, Plus, RefreshCw, ChevronDown, ShoppingBag, Heart } from "lucide-react";
@@ -11,6 +11,9 @@ import { useCatalog, useContent, useSettings } from "@/context/SiteDataProvider"
 import { useCart } from "@/context/CartProvider";
 import { useWishlist } from "@/context/WishlistProvider";
 import { formatMoney } from "@/lib/api";
+import { StitchOptions, StitchPreview } from "@/components/customizer/StitchFinish";
+import { StitchPhotoColor, stitchPhotoFilter } from "@/components/customizer/StitchPhotoColor";
+import { getStitchDetailPhoto, HAND_STITCH_FEE, STITCH_LABEL, type StitchFinish } from "@/lib/stitch";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import type { CustomFit, ProductItem } from "@/lib/types";
 
@@ -114,7 +117,8 @@ const STEP_HEADERS: Record<number, { prefix: string; accent: string }> = {
   3: { prefix: "Select Your", accent: "Height Category" },
   4: { prefix: "Select Your", accent: "Sleeves & Pockets" },
   5: { prefix: "Select Your", accent: "Collar & Cuff Style" },
-  6: { prefix: "Review Your", accent: "Selection" },
+  6: { prefix: "Convert to", accent: "Hand-Stitch" },
+  7: { prefix: "Review Your", accent: "Selection" },
 };
 
 const COLLAR_OPTIONS = [
@@ -296,7 +300,7 @@ export default function CustomizationModal({
   onConfirmCustomization,
 }: CustomizationModalProps) {
   const c = useContent("customizer");
-  const { customizationFee, currencySymbol } = useSettings();
+  const { currencySymbol } = useSettings();
   const { products } = useCatalog();
   const { addItem } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -316,6 +320,7 @@ export default function CustomizationModal({
     shirtColor: "white",
   });
 
+  const [stitchFinish, setStitchFinish] = useState<StitchFinish>("standard");
   const [currentStep, setCurrentStep] = useState<number>(1);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const [activeItem, setActiveItem] = useState<CustomizationModalProduct | ProductItem | null>(() => product);
@@ -323,6 +328,7 @@ export default function CustomizationModal({
   const [customFit, setCustomFit] = useState<CustomFitState>(createEmptyCustomFit);
   const [wantsInitials, setWantsInitials] = useState(false);
   const initialsId = React.useId();
+  const stitchColorId = React.useId();
   const [specialInstructions, setSpecialInstructions] = useState<string>("");
   const [addedBagIds, setAddedBagIds] = useState<Record<number, number>>({});
   const [addingId, setAddingId] = useState<number | null>(null);
@@ -339,6 +345,7 @@ export default function CustomizationModal({
         setCurrentStep(1);
         setCustomFit(createEmptyCustomFit());
         setWantsInitials(false);
+        setStitchFinish("standard");
         setSpecialInstructions("");
       }
       setActiveItem(product);
@@ -346,11 +353,20 @@ export default function CustomizationModal({
     }
   }
   const isFullSleeve = customFit.sleeveType === "full";
+  const stitchColorFilterId = activeItem?.slug === CORAL_PRODUCT_SLUG ? stitchColorId : undefined;
   const includesInitials = isFullSleeve && wantsInitials;
   const showInitialsPanel = currentStep === 5 && includesInitials;
+  const isStyleCard = currentStep === 5 || currentStep === 6;
+  const useTallStyleCard = isStyleCard && includesInitials;
+  const cardHeight = useTallStyleCard
+    ? "h-[635px] sm:h-[705px] lg:h-[715px]"
+    : currentStep === 7
+      ? "h-[585px] sm:h-[605px] lg:h-[649px]"
+      : "h-[585px] sm:h-[605px] lg:h-[625px]";
   const orderFit = {
     ...customFit,
     shirtColor: activeItemName,
+    stitchFinish,
     ...(customFit.sleeveType === "half" ? { cuffStyle: "" } : {}),
     threadColor: includesInitials ? customFit.threadColor || (customFit.initials ? DEFAULT_INITIALS_THREAD : "") : "",
     ...(!includesInitials ? { initials: "" } : {}),
@@ -468,8 +484,8 @@ export default function CustomizationModal({
 
   if (!isOpen) return null;
 
-  const totalSteps = 6;
-  const stepCopy = (n: number) => c.steps[n - 1] ?? { breadcrumb: "", title: "", subtitle: "" };
+  const totalSteps = 7;
+  const stepCopy = (n: number) => c.steps[n === 7 && c.steps.length === 6 ? 5 : n - 1] ?? { breadcrumb: "REVIEW & CONFIRM", title: "REVIEW YOUR SELECTION", subtitle: "Review and confirm your perfect fit." };
 
   // Selections in"YOUR SELECTION" are shown strictly up to the active step;
   // going back (e.g. from Step 6 to Step 2) dynamically hides future step choices.
@@ -509,6 +525,7 @@ export default function CustomizationModal({
           ? !!customFit.collarStyle
           : (!!customFit.collarStyle && !!customFit.cuffStyle);
       case 6:
+      case 7:
         return true;
       default:
         return false;
@@ -525,7 +542,7 @@ export default function CustomizationModal({
     if (currentStep < totalSteps) {
       goToStep(currentStep + 1);
     } else if (!submitting) {
-      // Step 6: Complete — the parent adds the configured shirt to the bag
+      // Step 7: Complete — the parent adds the configured shirt to the bag
       triggerCelebration();
       void onConfirmCustomization({ ...orderFit, specialInstructions: specialInstructions || undefined }, activeItem);
     }
@@ -604,7 +621,7 @@ export default function CustomizationModal({
               <div className="flex min-w-0 items-center whitespace-nowrap text-[10.5px] sm:text-[11.5px] font-semibold tracking-[0.2em] uppercase space-x-2 text-black">
                 <span>{c.breadcrumbRoot}</span>
                 <span className="text-[#888888] text-xs font-normal">&gt;</span>
-                <span className="truncate text-black font-bold">{stepCopy(currentStep).breadcrumb}</span>
+                <span className="truncate text-black font-bold">{currentStep === 6 ? STITCH_LABEL[stitchFinish] : stepCopy(currentStep).breadcrumb}</span>
               </div>
             </div>
 
@@ -615,9 +632,9 @@ export default function CustomizationModal({
               <div className="lg:col-span-6 flex flex-col justify-start relative transition-all duration-300">
 
                 {/* Top Row: Inscription & Selection Summary (Shown from Step 1 onwards) */}
-                <div className="relative z-10 mb-2 h-40 pl-1 sm:h-30 animate-in fade-in duration-300">
+                <div className={`relative z-10 pl-1 animate-in fade-in duration-300 ${currentStep === 6 ? "mb-1" : "mb-2 h-40 sm:h-30"}`}>
                   <div className="">
-                    <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-black tracking-[0.06em] uppercase leading-tight">
+                    <h3 className={`font-serif-luxury text-xl font-bold text-black tracking-[0.06em] uppercase leading-tight ${currentStep === 6 ? "lg:text-lg lg:leading-none" : "sm:text-2xl"}`}>
                       {c.studioTitleLines.map((line, i) => (
                         <React.Fragment key={i}>
                           {i > 0 && <br />}
@@ -628,7 +645,7 @@ export default function CustomizationModal({
 
                   </div>
 
-                  {/* Floating "Your Selection" Box - Dynamically reveals selections per step (Hidden on Step 6 to spotlight shirt preview and avoid duplicate specs) */}
+                  {/* Floating "Your Selection" Box - Dynamically reveals selections per step (Hidden on Steps 6 and 7 to spotlight shirt preview and avoid duplicate specs) */}
                   {currentStep < 6 && (
                     <div className={`absolute right-2 top-0 max-w-[calc(100%-8rem)] text-left ${currentStep === 5 ? "w-[270px] p-2" : "min-w-[130px] sm:min-w-[155px] p-3"} bg-white rounded-2xl border border-[#E5E3DD] shadow-sm`}>
                       <h5 className="text-[11px] font-bold tracking-[0.14em] text-black uppercase mb-1 pb-1 border-b border-[#E5E3DD]">
@@ -710,34 +727,41 @@ export default function CustomizationModal({
 
                 {/* Center: 3D Interactive Mannequin Shirt */}
                 <div className="relative w-full flex flex-col items-center justify-start flex-1 pt-1">
-                  <MannequinShirtViewer
-                    buyNow={buyNow}
-                    chestSize={customFit.chestSize}
-                    bodyFit={customFit.bodyFit as "lean" | "regular" | "tummy" | ""}
-                    height={customFit.height}
-                    sleeveType={customFit.sleeveType === "half" ? "half" : "full"}
-                    collarStyle={customFit.collarStyle}
-                    cuffStyle={customFit.cuffStyle}
-                    pocket={customFit.pocket === "no-pocket" ? "no-pocket" : customFit.pocket === "pocket" ? "pocket" : ""}
-                    initials={orderFit.initials}
-                    threadColor={orderFit.threadColor}
-                    currentStep={currentStep}
-                    product={activeItem}
-                    fabricPreviewImage={activeItem?.slug === product?.slug ? fabricPreviewImage : undefined}
-                  />
+                  {currentStep >= 6 && stitchColorFilterId && (
+                    <StitchPhotoColor id={stitchColorFilterId} fit={customFit.bodyFit} halfSleeve={!isFullSleeve} buyNow={buyNow} />
+                  )}
+                  {currentStep === 6 ? (
+                    <StitchPreview finish={stitchFinish} showFabricReference={!stitchColorFilterId} colorFilterId={stitchColorFilterId} />
+                  ) : (
+                    <MannequinShirtViewer
+                      buyNow={buyNow}
+                      chestSize={customFit.chestSize}
+                      bodyFit={customFit.bodyFit as "lean" | "regular" | "tummy" | ""}
+                      height={customFit.height}
+                      sleeveType={customFit.sleeveType === "half" ? "half" : "full"}
+                      collarStyle={customFit.collarStyle}
+                      cuffStyle={customFit.cuffStyle}
+                      pocket={customFit.pocket === "no-pocket" ? "no-pocket" : customFit.pocket === "pocket" ? "pocket" : ""}
+                      initials={orderFit.initials}
+                      threadColor={orderFit.threadColor}
+                      currentStep={currentStep}
+                      product={activeItem}
+                      fabricPreviewImage={activeItem?.slug === product?.slug ? fabricPreviewImage : undefined}
+                    />
+                  )}
                 </div>
 
               </div>
 
-              {/* RIGHT COLUMN: 6-Step Interactive Configurator Box */}
-              <div className={`lg:col-span-6 relative flex flex-col items-end w-full transition-all duration-300 -mt-1 sm:-mt-1.5 ${currentStep === 6 ? "lg:-mt-3" : "lg:-mt-2"}`}>
+              {/* RIGHT COLUMN: 7-Step Interactive Configurator Box */}
+              <div className={`lg:col-span-6 relative flex flex-col items-end w-full transition-all duration-300 -mt-1 sm:-mt-1.5 ${currentStep === 7 ? "lg:-mt-9" : "lg:-mt-2"}`}>
 
-                <div className={`bg-gradient-to-b from-[#FAF3EA] via-[#F8EFE4] to-[#FAF3EA] border border-[#E7D6C6] rounded-[24px] sm:rounded-[32px] p-4 sm:p-5 lg:p-6 shadow-[0_20px_50px_rgba(120,70,30,0.1)] relative z-10 flex flex-col justify-between w-full max-w-[550px] lg:ml-auto shrink-0 ${currentStep === 6 ? "sm:pt-3 lg:pt-3" : ""} ${showInitialsPanel ? "h-[635px] sm:h-[705px] lg:h-[715px]" : "h-[585px] sm:h-[605px] lg:h-[625px]"}`}>
+                <div className={`bg-gradient-to-b from-[#FAF3EA] via-[#F8EFE4] to-[#FAF3EA] border border-[#E7D6C6] rounded-[24px] sm:rounded-[32px] p-4 shadow-[0_20px_50px_rgba(120,70,30,0.1)] relative z-10 flex flex-col justify-between w-full max-w-[550px] lg:ml-auto shrink-0 ${currentStep === 6 ? "lg:px-5 lg:py-3.5" : "sm:p-5 lg:p-6"} ${currentStep === 7 ? "sm:pt-3 lg:pt-3" : ""} ${isStyleCard ? "lg:max-h-[calc(97dvh-90px)]" : ""} ${cardHeight}`}>
 
                   {/* Stepper Header with Brand Accent */}
                   <div className="shrink-0 mb-0.5 sm:mb-1">
                     {/* SUITOHOLIC Brand Strip matching Reference Design */}
-                    <div className={currentStep === 6 ? "hidden" : "flex items-center justify-center gap-3 w-full mb-1"}>
+                    <div className={currentStep === 7 ? "hidden" : "flex items-center justify-center gap-3 w-full mb-1"}>
                       <div className="h-[1.5px] w-14 sm:w-20 bg-[#8E6F57]" />
                       <span className="font-['Playfair_Display',Georgia,serif] text-[10.5px] sm:text-[11.5px] tracking-[0.28em] uppercase text-[#32241C] font-semibold">
                         SUITOHOLIC™
@@ -764,18 +788,19 @@ export default function CustomizationModal({
                             </svg>
                           )}
                         </span>
+                        {currentStep === 6 && <span className="ml-2">Shirt?</span>}
                       </h3>
 
-                      {currentStep !== 6 && <p className="font-['Playfair_Display',Georgia,serif] italic font-bold text-[12.5px] sm:text-[13.5px] lg:text-[14px] text-[#140D09] text-center mt-1 sm:mt-1.5 mb-1 sm:mb-1.5 leading-snug tracking-tight sm:tracking-normal sm:whitespace-nowrap">
+                      {currentStep !== 7 && <p className="font-['Playfair_Display',Georgia,serif] italic font-bold text-[12.5px] sm:text-[13.5px] lg:text-[14px] text-[#140D09] text-center mt-1 sm:mt-1.5 mb-1 sm:mb-1.5 leading-snug tracking-tight sm:tracking-normal sm:whitespace-nowrap">
                         {currentStep === 5 && !isFullSleeve
                           ? "Tailor the perfect collar curvature for your half sleeve shirt."
-                          : stepCopy(currentStep).subtitle}
+                          : currentStep === 6 ? "Upgrade your shirt with our signature hand-stitch finish." : stepCopy(currentStep).subtitle}
                       </p>}
                     </div>
                   </div>
 
                   {/* Steps Content Body - Fixed Height Container with Vertical Centering */}
-                  <div className={`flex-1 min-h-0 flex flex-col w-full ${currentStep === 5 || currentStep === 6 ? "justify-start overflow-y-auto [scrollbar-width:thin] pr-0.5" : "justify-center my-auto"}`}>
+                  <div className={`flex-1 min-h-0 flex flex-col w-full ${currentStep >= 5 ? "justify-start overflow-y-auto [scrollbar-width:thin] pr-0.5" : "justify-center my-auto"}`}>
 
                     {/* STEP 1: CHEST SIZE */}
                     {currentStep === 1 && (
@@ -1359,11 +1384,15 @@ export default function CustomizationModal({
                       </div>
                     )}
 
-                    {/* STEP 6: REVIEW */}
                     {currentStep === 6 && (
+                      <StitchOptions finish={stitchFinish} onChange={setStitchFinish} price={formatMoney(HAND_STITCH_FEE, currencySymbol)} colorFilterId={stitchColorFilterId} />
+                    )}
+
+                    {/* STEP 7: REVIEW */}
+                    {currentStep === 7 && (
                       <div className="space-y-1.5 sm:space-y-2 pt-0.5 animate-in fade-in duration-200">
-                        {/* 6-Step Stepper Pills Bar matching Reference Image */}
-                        <div className="flex items-center justify-between gap-1 w-full pb-2 border-b border-[#EADBCE]">
+                        {/* Review navigation */}
+                        <div className="flex items-center justify-between gap-1 w-full overflow-x-auto pb-2 border-b border-[#EADBCE]">
                           {/* Step 1: Chest */}
                           <button
                             type="button"
@@ -1434,10 +1463,15 @@ export default function CustomizationModal({
                             </span>
                           </button>
 
-                          {/* Step 6: Review (Active) */}
+                          <button type="button" onClick={() => goToStep(6)} className="flex flex-1 flex-col items-center gap-1 text-[10px] font-semibold">
+                            <span className="grid size-6 place-items-center rounded-full bg-[#a66738] text-white">6</span>
+                            <span className="rounded-full border border-[#e8d9c8] bg-[#faf0e4] px-2">Stitch</span>
+                          </button>
+
+                          {/* Step 7: Review (Active) */}
                           <div className="flex flex-col items-center gap-1 flex-1">
                             <div className="w-6 h-6 rounded-full bg-gradient-to-b from-[#7A1220] via-[#5E0713] to-[#42040C] text-white text-[10px] font-bold flex items-center justify-center shadow-xs ring-2 ring-[#7A1220]/25">
-                              6
+                              7
                             </div>
                             <span className="px-3.5 sm:px-4 py-0.5 rounded-full bg-gradient-to-r from-[#A05C2B] via-[#8C471C] to-[#A05C2B] text-white text-[9.5px] sm:text-[10px] font-bold tracking-wider leading-none shadow-xs whitespace-nowrap">
                               Review
@@ -1542,6 +1576,7 @@ export default function CustomizationModal({
                                 {reviewFoldedPhoto ? (
                                   <img
                                     src={reviewFoldedPhoto}
+                                    style={{ filter: getCoralFoldedColorFilter(customFit.collarStyle, customFit.cuffStyle) }}
                                     alt={`${selectedCollar?.title ?? customFit.collarStyle}, ${selectedCuff?.title ?? customFit.cuffStyle}`}
                                     className="w-full h-full object-contain p-0.5"
                                   />
@@ -1574,7 +1609,27 @@ export default function CustomizationModal({
                               </div>
                             </div>
 
-                        {/* 6. INITIALS (Only for Full Sleeves when Monogram is Entered) */}
+                            {/* 6. STITCH FINISH */}
+                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
+                              <div className="w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
+                                <img
+                                  src={getStitchDetailPhoto(stitchFinish)}
+                                  style={{ filter: stitchPhotoFilter(stitchColorFilterId, stitchFinish) }}
+                                  alt={`${STITCH_LABEL[stitchFinish]} reference in Coral Red Bengal Stripe`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
+                                  6. Stitch Finish
+                                </span>
+                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
+                                  {STITCH_LABEL[stitchFinish]}{stitchFinish === "hand" && ` · +${formatMoney(HAND_STITCH_FEE, currencySymbol)}`}
+                                </span>
+                              </div>
+                            </div>
+
+                        {/* Initials are an optional detail of the collar and cuff step. */}
                         {showMonogram && (
                           <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
                             <div className="flex w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] items-center rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
@@ -1582,7 +1637,7 @@ export default function CustomizationModal({
                             </div>
                             <div className="flex-1 min-w-0">
                               <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                6. INITIALS
+                                INITIALS
                               </span>
                               <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
                                 {customFit.initials.trim()}
@@ -1654,7 +1709,7 @@ export default function CustomizationModal({
                         }`}
                     >
                       <span className="font-['Playfair_Display',Georgia,serif] font-bold text-[11.5px] sm:text-xs tracking-[0.18em] uppercase">
-                        {currentStep === totalSteps ? (submitting ? c.addingLabel : "CONFIRM & PROCEED →") : c.continueLabel}
+                        {currentStep === totalSteps ? (submitting ? c.addingLabel : "CONFIRM & PROCEED →") : currentStep === 6 ? "CONTINUE TO REVIEW →" : c.continueLabel}
                       </span>
                       <span className="border-l border-current/25 pl-3.5 sm:pl-4 text-[10.5px] sm:text-[11px] font-bold tracking-widest font-sans">
                         {currentStep} OF {totalSteps}
@@ -1669,7 +1724,7 @@ export default function CustomizationModal({
             </div>
 
             {/* SISTER FABRICS & COLORS - SEPARATE ROW SECTION BELOW THE GRID (MATCHING HOME PAGE PATTERN) */}
-            {currentStep === 6 && sisterProducts.length > 0 && (
+            {currentStep === 7 && sisterProducts.length > 0 && (
               <div id="sister-fabrics-section" className="space-y-4 pt-8 sm:pt-10 border-t border-[#E5E3DD] animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="flex flex-col items-center justify-center text-center mb-6 sm:mb-8 max-w-4xl mx-auto px-4">
                   <h4 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[34px] font-bold text-black tracking-[0.14em] uppercase leading-tight">

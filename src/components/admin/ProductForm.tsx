@@ -1852,7 +1852,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
             <div className="space-y-4 p-4 sm:p-5">
               <Toggle checked={form.active} onChange={(v) => set("active", v)} label="Visible in store" description="Hidden products can't be bought." />
               <Toggle checked={form.featured} onChange={(v) => set("featured", v)} label="Featured" description="Highlighted in collections." />
-              <Toggle checked={form.customizable} onChange={(v) => set("customizable", v)} label="Bespoke customizable" description="Shows the 6-step fit customizer." />
+              <Toggle checked={form.customizable} onChange={(v) => set("customizable", v)} label="Bespoke customizable" description="Shows the 7-step fit customizer." />
             </div>
           </Card>
           <Card>

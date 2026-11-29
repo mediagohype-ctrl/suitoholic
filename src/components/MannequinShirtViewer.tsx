@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useId } from "react";
 import Image from "next/image";
 import { useContent } from "@/context/SiteDataProvider";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import { getLatestDropShirtPhoto } from "@/data/latestDropShirtPhotos";
+import { getExecutiveStripedShirtPhoto } from "@/data/executiveStripedShirtPhotos";
 import { getFabricBackground, useProductModelFabric } from "@/components/ProductModelPreview";
 import type { ProductItem } from "@/lib/types";
 import { SIZE_CHART_TABLE } from "./CustomizationModal";
@@ -21,7 +22,7 @@ export interface MannequinShirtViewerProps {
   initials?: string;
   threadColor?: string;
   currentStep?: number;
-  /** The product being customised; its photo is used across all 6 steps so the chosen fabric and color stay consistent end-to-end. */
+  /** The product being customised; its photo is used across the mannequin steps so the chosen fabric and color stay consistent end-to-end. */
   product?: Pick<ProductItem, "name" | "image" | "colorways"> & { slug?: string; gallery?: string[] } | null;
   fabricPreviewImage?: string;
 }
@@ -43,18 +44,13 @@ const CORAL_FITS: CoralFit[] = ["lean", "regular", "tummy"];
 const CORAL_HALF_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_pocket.png";
 const CORAL_HALF_NO_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_nopocket.png";
 export const CORAL_PRODUCT_SLUG = "coral-red-bold-bengal-stripe-twill-shirt";
-const STEP_ONE_SHIRT_PHOTOS: Record<string, string> = {
-  "mustard-ochre-bengal-striped-twill-shirt": "/customizer/shirt_model_mustard_ochre_stripe.png",
-  "royal-blue-classic-bengal-stripe-twill-shirt": "/customizer/shirt_model_bengal_blue_lean.png",
-  "navy-blue-fine-pinstripe-formal-shirt": "/customizer/shirt_model_navy_pinstripe.png",
-  "classic-black-white-bengal-striped-twill-shirt": "/customizer/shirt_model_black_white_stripe.png",
-  "forest-green-bengal-striped-twill-shirt": "/customizer/shirt_model_forest_green_stripe.png",
-};
 const NEUTRAL_SHIRT_PHOTO = "/customizer/shirt_model_white.png";
 
-function StepOneShirtPreview({ product, fabricPreviewImage }: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage">) {
-  const slug = product?.slug?.replace(/^suitoholic-/, "") ?? "";
-  const photo = getLatestDropShirtPhoto(slug) ?? STEP_ONE_SHIRT_PHOTOS[slug];
+function StepOneShirtPreview({
+  product,
+  fabricPreviewImage,
+  photo,
+}: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage"> & { photo?: string }) {
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = photo && !photoFailed;
   const { color, stripeColor } = useProductModelFabric(showPhoto ? undefined : product ?? undefined, showPhoto ? undefined : fabricPreviewImage);
@@ -113,62 +109,86 @@ const CORAL_COLLAR_MASK = "ellipse 26% 29% at 50% 7%";
 const CORAL_COLLAR_BLEND = "radial-gradient(" + CORAL_COLLAR_MASK + ", #000 76%, transparent 100%)";
 const CORAL_BODY_BLEND = "radial-gradient(" + CORAL_COLLAR_MASK + ", transparent 76%, #000 100%)";
 
-export function getCoralFoldedPreview(collarStyle: string, cuffStyle: string) {
+function getCoralFoldedVariant(collarStyle: string, cuffStyle: string) {
   const collar = getCollarKey(collarStyle);
-  const cuff = getCuffKey(cuffStyle) === "french" ? "cufflink" : "classic";
-  return `${CORAL_STEP5_WIDE_ASSETS}/${collar === "spread" ? "cutaway" : collar}-${cuff}-reference-matched.webp`;
+  const cuff = getCuffKey(cuffStyle) === "french" ? "french" : "classic";
+  return `${collar === "spread" ? "cutaway" : collar}-${cuff}` as const;
 }
 
-const coralFoldedLayers = Object.entries(CORAL_STEP5_COLLARS).flatMap(([collar, label]) =>
-  (["classic", "cufflink"] as const).map((cuff) => ({
-    id: collar + "-" + cuff,
-    src: CORAL_STEP5_WIDE_ASSETS + "/" + collar + "-" + (cuff === "cufflink" ? "french" : cuff) + ".webp",
-    alt: "Folded coral striped shirt with a " + label.toLowerCase() + " collar and " + cuff + " cuff",
-  })),
-);
+type CoralFoldedVariant = ReturnType<typeof getCoralFoldedVariant>;
 
-function CoralFoldedShirtLayers({ selected }: { selected: string }) {
-  const [ready, setReady] = useState<Record<string, boolean>>({});
+function coralFoldedPhoto(variant: CoralFoldedVariant) {
+  const finish = variant.startsWith("buttondown-") ? "clean" : "refined";
+  return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-${finish}.webp`;
+}
+
+export function getCoralFoldedPreview(collarStyle: string, cuffStyle: string) {
+  return coralFoldedPhoto(getCoralFoldedVariant(collarStyle, cuffStyle));
+}
+
+// Match the red and white chest stripes to the Button-Down Classic photo.
+const coralFoldedColorFilters = {
+  "buttondown-classic": "saturate(0.88) contrast(0.72) brightness(1.20)",
+  "buttondown-french": "saturate(0.86) contrast(0.725) brightness(1.195)",
+  "cutaway-classic": "saturate(0.87) contrast(0.665) brightness(1.235)",
+  "cutaway-french": "saturate(0.85) contrast(0.655) brightness(1.235)",
+  "mandarin-classic": "saturate(0.87) contrast(0.685) brightness(1.22)",
+  "mandarin-french": "saturate(0.83) contrast(0.70) brightness(1.215)",
+};
+
+export function getCoralFoldedColorFilter(collarStyle: string, cuffStyle: string) {
+  return coralFoldedColorFilters[getCoralFoldedVariant(collarStyle, cuffStyle)];
+}
+
+function CoralFoldedPhotoTransition({ selected }: { selected: CoralFoldedVariant }) {
+  const detailFilterId = useId();
+  const [decoded, setDecoded] = useState<Partial<Record<CoralFoldedVariant, boolean>>>({});
   const [visible, setVisible] = useState(selected);
-  if (ready[selected] && visible !== selected) setVisible(selected);
+  if (selected !== visible && decoded[selected]) setVisible(selected);
 
   return (
-    <div className="pointer-events-none absolute inset-0 isolate">
-      {coralFoldedLayers.map(({ id, src, alt }) => (
-        <Image
-          key={id}
-          src={src}
-          alt={id === visible ? alt : ""}
-          aria-hidden={id !== visible}
-          width={900}
-          height={900}
-          loading="eager"
-          unoptimized
-          className="absolute bottom-[9%] left-1/2 h-[91%] w-auto -translate-x-1/2 object-contain mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
-          style={{
-            opacity: id === visible ? 1 : 0,
-            filter: "contrast(0.77) brightness(1.15) drop-shadow(0 5px 4px rgba(64, 32, 20, 0.25))",
-          }}
-          onLoad={async ({ currentTarget }) => {
-            try {
-              await currentTarget.decode();
-              setReady((previous) => previous[id] ? previous : { ...previous, [id]: true });
-            } catch {
-              // Keep the last visible variant if the replacement cannot be decoded.
-            }
-          }}
-        />
-      ))}
+    <div className="relative aspect-[670/518]">
+      <svg aria-hidden="true" className="absolute h-0 w-0">
+        <filter id={detailFilterId} colorInterpolationFilters="sRGB">
+          <feConvolveMatrix order="3" kernelMatrix="0 -0.14 0 -0.14 1.56 -0.14 0 -0.14 0" preserveAlpha="true" />
+        </filter>
+      </svg>
+      <div className="absolute inset-0 isolate" style={{ filter: `url("#${detailFilterId}")` }}>
+        {(Object.keys(coralFoldedColorFilters) as CoralFoldedVariant[]).map((variant) => {
+          const collar = variant.startsWith("buttondown") ? "Button-down" : variant.startsWith("mandarin") ? "Mandarin" : "Cutaway";
+          const cuff = variant.endsWith("french") ? "Cufflink" : "Classic";
+          const active = variant === visible;
+          return (
+            <Image
+              key={variant}
+              src={coralFoldedPhoto(variant)}
+              alt={active ? `Folded coral striped shirt with ${collar} collar and ${cuff} cuff` : ""}
+              aria-hidden={!active}
+              fill
+              loading="eager"
+              unoptimized
+              className="object-contain mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
+              style={{ opacity: active ? 1 : 0, filter: coralFoldedColorFilters[variant] }}
+              onLoad={({ currentTarget }) => {
+                void currentTarget.decode().then(
+                  () => setDecoded((previous) => previous[variant] ? previous : { ...previous, [variant]: true }),
+                  () => undefined,
+                );
+              }}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }
-
-function CoralHalfSleeveCollarTransition({ selected, fit, pocket, productName, cutawaySrc }: {
+function CoralHalfSleeveCollarTransition({ selected, fit, pocket, productName, cutawaySrc, fabricFilter }: {
   selected: keyof typeof CORAL_STEP5_COLLARS;
   fit: CoralFit;
   pocket: "pocket" | "no-pocket";
   productName?: string;
   cutawaySrc: string;
+  fabricFilter?: string;
 }) {
   const [ready, setReady] = useState<Partial<Record<keyof typeof CORAL_STEP5_COLLARS, boolean>>>({});
   const [visible, setVisible] = useState<keyof typeof CORAL_STEP5_COLLARS>("cutaway");
@@ -182,7 +202,7 @@ function CoralHalfSleeveCollarTransition({ selected, fit, pocket, productName, c
   const cutaway = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={cutawaySrc} alt="" className={`absolute inset-0 h-full w-full ${fit === "lean" ? CORAL_LEAN_HALF_SLEEVE_CROP : "object-contain"}`} />
+      <img src={cutawaySrc} alt="" className={`absolute inset-0 h-full w-full ${fit === "lean" ? CORAL_LEAN_HALF_SLEEVE_CROP : "object-contain"}`} style={{ filter: fabricFilter }} />
       {fit === "tummy" && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -213,7 +233,7 @@ function CoralHalfSleeveCollarTransition({ selected, fit, pocket, productName, c
                 src={`/customizer/coral-stripe-half-no-pocket-${collar}-step5-nov25.webp`}
                 alt=""
                 className={className}
-                style={{ transform: CORAL_COLLAR_STRIPE_ALIGNMENT[fit] }}
+                style={{ transform: CORAL_COLLAR_STRIPE_ALIGNMENT[fit], filter: fabricFilter }}
                 onLoad={async ({ currentTarget }) => {
                   await currentTarget.decode().then(
                     () => setReady((previous) => ({ ...previous, [collar]: true })),
@@ -677,7 +697,7 @@ export default function MannequinShirtViewer({
   const previewBodyFit = wantsRegularFitReference && regularFitReferenceStatus !== "failed" ? lastNonRegularFit : bodyFit;
   const showCoralHeightGuides = currentStep === 3 && isCoralProduct;
   const showCoralSleevePreview = currentStep === 4 && isCoralProduct;
-  const showCoralReview = currentStep === 6 && isCoralProduct;
+  const showCoralReview = currentStep === 7 && isCoralProduct;
   const isHalfSleeve = sleeveType === "half";
   const showCoralCollarPreview = isCoralProduct && !!pocket && currentStep === 5 && isHalfSleeve;
   const showCoralHalfSleeveCollar = isHalfSleeve && (showCoralCollarPreview || showCoralReview);
@@ -735,10 +755,11 @@ export default function MannequinShirtViewer({
   const restoredCollarFade = activeCollarKey === "buttondown" ? "84%" : "94%";
   const restoredCollarMask = `radial-gradient(${restoredCollarMaskShape}, #000 ${restoredCollarFade}, transparent 100%)`;
   const restoredBodyMask = `radial-gradient(${restoredCollarMaskShape}, transparent ${restoredCollarFade}, #000 100%)`;
-  const matchLeanStep4Color = showCoralSleevePreview && isCoralBuyNow && fitKey === "lean";
+  const matchLeanStep4Color = isCoralBuyNow && fitKey === "lean";
   const restoredFitPhoto = fitKey !== "lean" || matchLeanStep4Color ? coralFitPhotos[fitKey] : undefined;
   // Use the original half-sleeve cutout to keep the sleeve stripes continuous.
   const useLeanHalfSleevePhoto = (showCoralSleevePreview || showCoralHalfSleeveCollar) && isHalfSleeve && fitKey === "lean";
+  const restoredShirtFilter = matchLeanStep4Color && useLeanHalfSleevePhoto ? "brightness(1.05)" : undefined;
   const showSelectedFitPocket = useRestoredCoralPreview && !showCoralHalfSleeveCollar && coralPocket === "pocket";
   const restoredFullPhoto = restoredFitPhoto ?? "/customizer/coral-stripe-full-no-pocket-step4-nov25.webp";
   const restoredShirtPhoto = useLeanHalfSleevePhoto
@@ -1020,7 +1041,10 @@ export default function MannequinShirtViewer({
 
   // Pristine clean presentation without card-like background shade
   const shirtFilter = "none";
-  const shirtStageSizeClass = isCoralProduct || (currentStep === 1 && getLatestDropShirtPhoto(product?.slug))
+  const stepOnePhoto = currentStep === 1
+    ? getExecutiveStripedShirtPhoto(product?.slug) ?? getLatestDropShirtPhoto(product?.slug)
+    : undefined;
+  const shirtStageSizeClass = isCoralProduct || stepOnePhoto
     ? "max-w-[345px] sm:max-w-[376px] lg:max-w-[398px] h-[355px] sm:h-[398px] lg:h-[440px]"
     : "max-w-[325px] sm:max-w-[355px] lg:max-w-[375px] h-[335px] sm:h-[375px] lg:h-[415px]";
   const fitFadeClass = "mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none";
@@ -1069,19 +1093,10 @@ export default function MannequinShirtViewer({
           <figcaption className="sr-only">
             Style preview
           </figcaption>
-          <div className="relative aspect-[670/518]">
-            <Image
-              src="/customizer/folded-shirt-travertine.webp"
-              alt=""
-              width={850}
-              height={398}
-              className="absolute bottom-0 left-1/2 h-auto w-[76%] -translate-x-1/2 drop-shadow-[0_7px_8px_rgba(74,45,22,0.20)]"
-            />
-            <CoralFoldedShirtLayers selected={coralCollarKey + "-" + coralCuffKey} />
-          </div>
+          <CoralFoldedPhotoTransition selected={getCoralFoldedVariant(collarStyle, cuffStyle)} />
           <div className="mx-3 mt-2 flex items-center justify-between gap-2 rounded-full bg-[#24201e] px-3 py-1.5 text-[9px] leading-tight font-semibold uppercase sm:mx-4 sm:px-4 sm:py-2 sm:text-[11px]">
             <span className="text-[#F0D9C9]">Folded Shirt</span>
-            <span className="text-right text-[#E4A276]">{coralCollarLabel} ? {coralCuffLabel}</span>
+            <span className="text-right text-[#E4A276]">{coralCollarLabel} / {coralCuffLabel}</span>
           </div>
         </figure>
       ) : showFoldedPreview ? (
@@ -1167,6 +1182,7 @@ export default function MannequinShirtViewer({
                   key={product.slug || product.name}
                   product={product}
                   fabricPreviewImage={fabricPreviewImage}
+                  photo={stepOnePhoto}
                 />
               ) : showCoralHalfSleeveCollar ? (
                 <CoralHalfSleeveCollarTransition
@@ -1176,6 +1192,7 @@ export default function MannequinShirtViewer({
                   pocket={coralPocket}
                   productName={product?.name}
                   cutawaySrc={restoredShirtPhoto}
+                  fabricFilter={restoredShirtFilter}
                 />
               ) : useRestoredCoralPreview ? (
                 <>
@@ -1187,7 +1204,7 @@ export default function MannequinShirtViewer({
                     className={`${CORAL_FIT_FRAME} ${useLeanHalfSleevePhoto ? CORAL_LEAN_HALF_SLEEVE_CROP : "object-contain"} transition-opacity duration-300 ease-in-out`}
                     style={{
                       maskImage: showRestoredCollar ? restoredBodyMask : undefined,
-                      filter: matchLeanStep4Color && useLeanHalfSleevePhoto ? "brightness(1.05)" : undefined,
+                      filter: restoredShirtFilter,
                     }}
                     loading="eager"
                     decoding="async"

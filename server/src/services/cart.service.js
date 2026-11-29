@@ -4,6 +4,7 @@ import { formatPrice, roundMoney } from "../utils/format.js";
 import { getSettings } from "./settings.service.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const HAND_STITCH_FEE = 400;
 
 /**
  * Prices a list of { quantity, unit_price, customization } lines with the store settings.
@@ -13,7 +14,8 @@ export function priceLines(lines, settings) {
   let subtotal = 0;
   let customizationTotal = 0;
   const priced = lines.map((l) => {
-    const customizationFee = l.customization ? Number(settings.customizationFee) || 0 : 0;
+    const bespokeFee = l.customization ? Number(settings.customizationFee) || 0 : 0;
+    const customizationFee = bespokeFee + (l.customization?.stitchFinish === "hand" ? HAND_STITCH_FEE : 0);
     const lineTotal = roundMoney((Number(l.unit_price) + customizationFee) * l.quantity);
     subtotal += Number(l.unit_price) * l.quantity;
     customizationTotal += customizationFee * l.quantity;
@@ -193,7 +195,8 @@ export async function listCartsAdmin({ status, onlyWithItems = true, limit, offs
     FROM carts c
     LEFT JOIN LATERAL (
       SELECT coalesce(sum(ci.quantity), 0) AS item_count,
-             coalesce(sum(ci.quantity * (p.price + CASE WHEN ci.customization IS NOT NULL THEN ${fee} ELSE 0 END)), 0) AS value,
+             coalesce(sum(ci.quantity * (p.price + CASE WHEN ci.customization IS NOT NULL THEN ${fee} ELSE 0 END
+               + CASE WHEN ci.customization->>'stitchFinish' = 'hand' THEN ${HAND_STITCH_FEE} ELSE 0 END)), 0) AS value,
              count(*) FILTER (WHERE ci.customization IS NOT NULL) AS bespoke_lines
       FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.cart_id = c.id
     ) t ON true

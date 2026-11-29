@@ -480,7 +480,7 @@ function CustomShirtConfiguratorContent() {
       {/* Comprehensive Luxury E-Commerce Footer */}
       <Footer />
 
-      {/* 6-Step Bespoke Customization Popup Modal */}
+      {/* 7-Step Bespoke Customization Popup Modal */}
       {activeProduct && (
         <CustomizationModal
           isOpen={isCustomizerOpen}

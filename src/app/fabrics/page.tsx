@@ -470,7 +470,7 @@ export default function FabricsPage() {
         </div>
       )}
 
-      {/* 6-Step Bespoke Customization Popup Modal */}
+      {/* 7-Step Bespoke Customization Popup Modal */}
       {activeFabric && (
         <CustomizationModal
           isOpen={isCustomizerOpen}

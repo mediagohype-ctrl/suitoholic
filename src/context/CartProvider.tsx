@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ApiError, apiFetch, formatMoney } from "@/lib/api";
 import { allProducts } from "@/data/products";
 import type { Cart, CartItem, CustomFit } from "@/lib/types";
+import { HAND_STITCH_FEE } from "@/lib/stitch";
+import { useCatalog, useSettings } from "@/context/SiteDataProvider";
 
 const STORAGE_KEY = "suitoholic_cart_id";
 const CLIENT_STORAGE_KEY = "suitoholic_client_cart_v1";
@@ -115,7 +117,7 @@ function writeStoredCoupon(coupon: { code: string; discount: number } | null) {
 
 function calculateCartTotals(items: CartItem[], currencySymbol = "₹", preferredId?: string | null): Cart {
   const itemCount = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
-  const subtotal = items.reduce((sum, item) => sum + (item.lineTotal || 0), 0);
+  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const customizationTotal = items.reduce(
     (sum, item) => sum + ((item.customizationFee || 0) * (item.quantity || 1)),
     0
@@ -145,6 +147,8 @@ function calculateCartTotals(items: CartItem[], currencySymbol = "₹", preferre
 const isStaleBag = (err: unknown) => err instanceof ApiError && (err.status === 404 || err.status === 409);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { products } = useCatalog();
+  const { customizationFee: bespokeFee } = useSettings();
   const isClient = useIsClient();
   const loading = !isClient;
   const storedCart = useMemo(() => {
@@ -269,7 +273,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
-  const ensureServerCart = useCallback(async (): Promise<string | null> => {
+  const ensureServerCart = useCallback(async (itemsToSync?: CartItem[]): Promise<string | null> => {
     const currentId = cartIdRef.current ?? readId();
     if (isUuid(currentId)) return currentId;
     try {
@@ -279,7 +283,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         writeId(created.id);
 
         // Sync local items to server
-        const currentItems = cart?.items || readLocalCart()?.items || [];
+        const currentItems = itemsToSync ?? cart?.items ?? readLocalCart()?.items ?? [];
         for (const item of currentItems) {
           try {
             await apiFetch<Cart>(`/cart/${created.id}/items`, {
@@ -309,9 +313,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = useCallback(
     async ({ productId, quantity = 1, size = "", customization = null }: AddToBagInput): Promise<Cart> => {
       // 1. Immediately find or synthesize product item
-      const product = allProducts.find((p) => p.id === productId) || allProducts[0];
+      const product = products.find((p) => p.id === productId) || allProducts.find((p) => p.id === productId) || allProducts[0];
       const unitPrice = product.rawPrice || 2499;
-      const lineTotal = unitPrice * quantity;
+      const customizationFee = customization ? bespokeFee + (customization.stitchFinish === "hand" ? HAND_STITCH_FEE : 0) : 0;
+      const lineTotal = (unitPrice + customizationFee) * quantity;
 
       const newItem: CartItem = {
         id: Date.now() + Math.floor(Math.random() * 1000),
@@ -324,7 +329,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         size: size || String(customization?.chestSize || 38),
         customization: customization || null,
         unitPrice,
-        customizationFee: 0,
+        customizationFee,
         lineTotal,
         lineTotalLabel: formatMoney(lineTotal),
         available: true,
@@ -341,7 +346,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // 3. Silently sync with backend API in background without blocking or failing
       void (async () => {
         try {
-          const serverId = await ensureCart();
+          const serverId = await ensureCart(currentItems);
           if (!serverId) return;
           const body = { productId, quantity, size, customization };
           const serverCart = await apiFetch<Cart>(`/cart/${serverId}/items`, {
@@ -362,7 +367,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       return updatedCart;
     },
-    [cart, ensureCart, setActiveCart],
+    [bespokeFee, cart, ensureCart, products, setActiveCart],
   );
 
   const mutate = useCallback(
@@ -393,7 +398,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       } else {
         updatedItems = currentItems.map((it) => {
           if (it.id === itemId) {
-            const lineTotal = it.unitPrice * quantity;
+            const lineTotal = (it.unitPrice + it.customizationFee) * quantity;
             return {
               ...it,
               quantity,

@@ -125,7 +125,9 @@ export const customization = z
     pocket: text(40).optional(),
     initials: text(5).optional(),
     threadColor: text(40).optional(),
-    shirtColor: text(40).optional(),
+    shirtColor: text(120).optional(),
+    specialInstructions: text(400).optional(),
+    stitchFinish: z.enum(["standard", "hand"]).optional(),
   })
   .catchall(z.union([text(120), z.number(), z.boolean()]))
   .refine((o) => Object.keys(o).length <= 30, "Too many customization fields");

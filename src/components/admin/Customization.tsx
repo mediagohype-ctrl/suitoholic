@@ -2,6 +2,7 @@
 
 import { Scissors } from "lucide-react";
 import { humanize } from "@/lib/admin/format";
+import { STITCH_LABEL } from "@/lib/stitch";
 import { cn } from "./ui";
 
 type Custom = Record<string, unknown> | null | undefined;
@@ -46,6 +47,7 @@ const KNOWN = new Set([
   "initials",
   "threadColor",
   "shirtColor",
+  "stitchFinish",
 ]);
 
 export function customizationGroups(c: Custom) {
@@ -74,6 +76,7 @@ export function customizationGroups(c: Custom) {
         { label: "Cuff style", value: pretty(c.cuffStyle) },
         { label: "Pocket", value: pocketLabel(c.pocket) },
         { label: "Shirt colour", value: pretty(c.shirtColor) },
+        { label: "Stitch finish", value: c.stitchFinish === "hand" || c.stitchFinish === "standard" ? STITCH_LABEL[c.stitchFinish] : undefined },
       ],
     },
     {

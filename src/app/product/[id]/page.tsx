@@ -448,7 +448,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* RIGHT COLUMN: Interactive Product Specs, Swatches & Action Buttons */}
-            <div className="min-w-0 space-y-6 rounded-[24px] border border-[#E5E3DD] bg-white p-6 shadow-sm sm:rounded-[32px] sm:p-9">
+            <div className="min-w-0 space-y-5 rounded-[24px] border border-[#E5E3DD] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-7">
 
               {/* Brand Title & Price */}
               <div>
@@ -487,6 +487,49 @@ export default function ProductDetailPage() {
                   <p className={`mt-2 text-[11px] font-bold uppercase tracking-wider ${outOfStock ?"text-red-600" :"text-[#666666]"}`}>
                     {outOfStock ? c.outOfStockLabel : fillTemplate(c.lowStockTemplate, { stock: activeProduct.stock ?? 0 })}
                   </p>
+                )}
+              </div>
+
+              <div className="space-y-3 border-t border-[#E5E3DD] pt-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCustomizer(false)}
+                    disabled={outOfStock || busy}
+                    className="flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-full bg-black px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <div className="flex items-center space-x-2.5">
+                      <ShoppingBag size={16} />
+                      <span>{outOfStock ? c.outOfStockLabel : c.addToBagLabel}</span>
+                    </div>
+                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.addToBagHint}</span>}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCustomizer(true)}
+                    disabled={outOfStock || busy}
+                    className="flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-full bg-black px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span>{c.buyNowLabel}</span>
+                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.buyNowHint || c.addToBagHint}</span>}
+                  </button>
+                </div>
+
+                {/* Toast Notification */}
+                {toastVisible && (
+                  <div
+                    role="status"
+                    className={`${toastError ?"bg-red-600" :"bg-black"} text-white p-3.5 rounded-full text-center text-xs font-bold tracking-wider animate-in slide-in-from-top-2 duration-300 shadow-lg flex flex-wrap items-center justify-center gap-2`}
+                  >
+                    {toastError ? <AlertCircle size={16} /> : <Check size={16} />}
+                    <span>{toastMessage}</span>
+                    {!toastError && (
+                      <Link href="/cart" className="underline underline-offset-2 hover:text-white/80">
+                        {c.viewBagLabel}
+                      </Link>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -537,49 +580,6 @@ export default function ProductDetailPage() {
               <div className="grid grid-cols-2 divide-x divide-[#E5E3DD] overflow-hidden rounded-2xl border border-[#E5E3DD] bg-[#F5F4F0] text-center text-xs font-semibold">
                 <div className="grid justify-items-center gap-2 p-4"><RefreshCw size={18} />30-Day Fit Guarantee</div>
                 <div className="grid justify-items-center gap-2 p-4"><Truck size={18} />Complimentary shipping</div>
-              </div>
-
-              <div className="space-y-3 border-t border-[#E5E3DD] pt-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenCustomizer(false)}
-                    disabled={outOfStock || busy}
-                    className="flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-full bg-black px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <div className="flex items-center space-x-2.5">
-                      <ShoppingBag size={16} />
-                      <span>{outOfStock ? c.outOfStockLabel : c.addToBagLabel}</span>
-                    </div>
-                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.addToBagHint}</span>}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenCustomizer(true)}
-                    disabled={outOfStock || busy}
-                    className="flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-full bg-black px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <span>{c.buyNowLabel}</span>
-                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.buyNowHint || c.addToBagHint}</span>}
-                  </button>
-                </div>
-
-                {/* Toast Notification */}
-                {toastVisible && (
-                  <div
-                    role="status"
-                    className={`${toastError ?"bg-red-600" :"bg-black"} text-white p-3.5 rounded-full text-center text-xs font-bold tracking-wider animate-in slide-in-from-top-2 duration-300 shadow-lg flex flex-wrap items-center justify-center gap-2`}
-                  >
-                    {toastError ? <AlertCircle size={16} /> : <Check size={16} />}
-                    <span>{toastMessage}</span>
-                    {!toastError && (
-                      <Link href="/cart" className="underline underline-offset-2 hover:text-white/80">
-                        {c.viewBagLabel}
-                      </Link>
-                    )}
-                  </div>
-                )}
               </div>
 
               {activeProduct.customizable && (
@@ -695,7 +695,7 @@ export default function ProductDetailPage() {
       {/* Comprehensive Luxury E-Commerce Footer */}
       <Footer />
 
-      {/* 6-Step Bespoke Customization Popup Modal */}
+      {/* 7-Step Bespoke Customization Popup Modal */}
       <CustomizationModal
         isOpen={isCustomizerOpen}
         buyNow={buyNowMode}
