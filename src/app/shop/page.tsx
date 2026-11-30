@@ -13,10 +13,11 @@ import { getShopCollectionId, shopCategoryHref, shopCollections } from "@/data/s
 
 function ShopContent() {
   const selectedCategory = useSearchParams().get("category") || "all";
+  const isDarkHero = selectedCategory === "executive-linen-shirts" || selectedCategory === "linen_collection" || selectedCategory === "stripe-cotton-shirts" || selectedCategory === "formal_stripes" || selectedCategory === "plain-formal-shirts" || selectedCategory === "handcrafted-shirts";
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#ECEAE5] text-black antialiased selection:bg-black selection:text-white">
-      <Header activeTab="shop" forceSolid />
+      <Header activeTab="shop" forceSolid navTheme={isDarkHero ? "white" : "dark"} />
       <ShopCatalog key={selectedCategory} selectedCategory={selectedCategory} />
       <CommonAtelierShowcase />
       <Footer />
@@ -76,7 +77,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           <ShopNatureHeroBanner />
         </>
       ) : isStripedCollection || isHandcraftedCollection || isLinenCollection || collection?.id === "plain-formal-shirts" ? (
-        <section className={`relative w-full overflow-hidden bg-[#211b16] ${isHandcraftedCollection ? "h-screen" : "h-[100dvh]"}`}>
+        <section className="relative w-full h-[100dvh] overflow-hidden bg-[#211b16]">
           <h1 className="sr-only">{currentCategoryName}</h1>
           {!isHandcraftedCollection && (
             <div
@@ -94,7 +95,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             <img
               src={collectionHeroImage}
               alt={isLinenCollection ? "Two models wearing pink and cream linen shirts in a garden lounge" : isHandcraftedCollection ? "Tailor hand-stitching a striped shirt in a showroom" : isStripedCollection ? "Two models in red and blue striped formal shirts in a showroom" : "Two models wearing blue and white formal shirts"}
-              className={`h-full w-full ${isHandcraftedCollection ? "object-cover object-[42%_center] md:object-[65%_center]" : "object-contain"} ${collection?.id === "plain-formal-shirts" ? "p-[2vmin]" : ""}`}
+              className={`h-full w-full ${isHandcraftedCollection || isLinenCollection ? "object-cover object-center" : "object-contain"} ${collection?.id === "plain-formal-shirts" ? "p-[2vmin]" : ""}`}
               fetchPriority="high"
             />
             {isHandcraftedCollection && (

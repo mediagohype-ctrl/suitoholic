@@ -21,6 +21,8 @@ interface HeaderProps {
   cartCount?: number;
   /** Force solid opaque background (essential when pages have dark hero banners) */
   forceSolid?: boolean;
+  /** Theme for navbar links/icons: "dark" (default) or "white" */
+  navTheme?: "dark" | "white";
 }
 
 const TAB_PATHS: Record<string, string> = {
@@ -32,7 +34,8 @@ const TAB_PATHS: Record<string, string> = {
 
 const emptySubscribe = () => () => {};
 
-export default function Header({ activeTab, cartCount }: HeaderProps) {
+export default function Header({ activeTab, cartCount, navTheme = "dark" }: HeaderProps) {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -125,6 +128,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
         setVisible(true);
       }
 
+      setIsScrolled(currentScrollY > 60);
       lastScrollY = currentScrollY;
     };
 
@@ -133,9 +137,12 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
   }, []);
 
   // Highlight the link for the explicit tab, or the one whose path matches the current route
+  const isLightText = navTheme === "white" && !isScrolled;
   const activePath = activeTab !== undefined ? TAB_PATHS[activeTab] ??"" : pathname ??"";
   const useBoldDesktopNav = activePath === TAB_PATHS["custom-fit"] || activePath === TAB_PATHS.about;
-  const inactiveDesktopLinkColor = useBoldDesktopNav ? "text-neutral-900" : "text-[#666666]";
+  const inactiveDesktopLinkColor = isLightText 
+    ? "text-white/80 hover:text-white" 
+    : (useBoldDesktopNav ? "text-neutral-900" : "text-[#666666]");
   const isActive = (href: string) =>
     !href.includes("#") && href !=="/" && (activePath === href || activePath.startsWith(`${href}/`));
 
@@ -173,7 +180,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
           <div className="flex items-center lg:hidden z-10 w-8">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1 text-[#1F1C18] hover:text-[#9E774C] transition-colors focus:outline-none cursor-pointer"
+              className={`p-1 ${isLightText ? "text-white hover:text-white/80" : "text-[#1F1C18] hover:text-[#9E774C]"} transition-colors focus:outline-none cursor-pointer`}
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X size={22} strokeWidth={1.75} /> : <Menu size={22} strokeWidth={1.75} />}
@@ -190,7 +197,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
                 width={280}
                 height={220}
                 priority
-                className="h-10 sm:h-12 lg:h-[52px] w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+                className={`h-10 sm:h-12 lg:h-[52px] w-auto object-contain transition-all duration-200 group-hover:opacity-85 ${isLightText ? "brightness-0 invert" : ""}`}
               />
             </Link>
           </div>
@@ -221,8 +228,8 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
                   >
                     <div className={`relative flex items-center pb-1 ${
                       active || isShopMenuOpen
-                        ? "text-black after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-black"
-                        : `${inactiveDesktopLinkColor} hover:text-black`
+                        ? (isLightText ? "text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-white" : "text-black after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-black")
+                        : `${inactiveDesktopLinkColor} ${isLightText ? "hover:text-white" : "hover:text-black"}`
                     }`}>
                       <Link href={link.href} onClick={closeShopMenu} className="leading-none">
                         {link.label}
@@ -299,8 +306,8 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
                   onMouseEnter={closeShopMenu}
                   className={`transition-colors duration-200 pb-1 relative ${
                     active
-                      ?"text-[#000000] after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#000000]"
-                      :`${inactiveDesktopLinkColor} hover:text-black`
+                      ? (isLightText ? "text-white after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-white" : "text-[#000000] after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#000000]")
+                      : `${inactiveDesktopLinkColor} ${isLightText ? "hover:text-white" : "hover:text-black"}`
                   }`}
                 >
                   {link.label}
@@ -310,7 +317,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
           </nav>
 
           {/* Header Right Icons */}
-          <div className="flex items-center space-x-2 sm:space-x-3.5 text-[#000000] z-10">
+          <div className={`flex items-center space-x-2 sm:space-x-3.5 ${isLightText ? "text-white" : "text-[#000000]"} z-10`}>
             {/* Search Button */}
             <button
               onClick={() => setSearchModalOpen(true)}
@@ -326,7 +333,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
               className="relative p-1 hover:text-[#726254] transition-colors cursor-pointer"
               aria-label={`Wishlist, ${wishlistCount} saved items`}
             >
-              <Heart size={18} strokeWidth={1.75} className={wishlistCount > 0 ?"fill-black text-black" :""} />
+              <Heart size={18} strokeWidth={1.75} className={wishlistCount > 0 ? (isLightText ? "fill-white text-white" : "fill-black text-black") : ""} />
               {wishlistCount > 0 && (
                 <span className="absolute -top-1 -right-1.5 min-w-4 h-4 px-0.5 bg-[#8C7355] text-white text-[8.5px] font-sans font-bold rounded-full flex items-center justify-center shadow-xs">
                   {wishlistCount}
@@ -439,7 +446,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
             >
               <ShoppingBag size={18} strokeWidth={1.75} />
               <span
-                className="absolute -top-1 -right-1.5 min-w-4 h-4 px-0.5 bg-[#000000] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs"
+                className={`absolute -top-1 -right-1.5 min-w-4 h-4 px-0.5 ${isLightText ? "bg-white text-black" : "bg-[#000000] text-white"} text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs`}
                 suppressHydrationWarning
               >
                 {bagCount > 99 ?"99+" : bagCount}

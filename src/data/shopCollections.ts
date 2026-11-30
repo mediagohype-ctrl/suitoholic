@@ -3,7 +3,7 @@ import type { ProductItem } from "@/lib/types";
 export const shopCollections = [
   { id: "plain-formal-shirts", title: "Plain Formal Shirts", heroImage: "/banners/plain-formal-shirts-fullscreen.webp" },
   { id: "stripe-cotton-shirts", title: "Stripe Cotton Shirts", heroImage: "/banners/striped-formal-shirts-fullscreen.webp" },
-  { id: "executive-linen-shirts", title: "Executive Linen Shirts", heroImage: "/banners/linen-formal-shirts-fullscreen.webp" },
+  { id: "executive-linen-shirts", title: "Executive Linen Shirts", heroImage: "/banners/linen-formal-shirts-fullscreen-v2.webp" },
   { id: "handcrafted-shirts", title: "Handcrafted Shirts", heroImage: "/banners/handcrafted-shirts-fullscreen.jpg" },
 ] as const;
 
