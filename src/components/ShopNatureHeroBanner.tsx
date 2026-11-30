@@ -9,13 +9,13 @@ export default function ShopNatureHeroBanner() {
   return (
     <section
       aria-label="Shop Collection Hero Banner"
-      className="relative h-[100dvh] w-full overflow-hidden bg-[#e4d5bf]"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#e6dfd5]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={bannerImage}
         alt="Three men in tailored shirts sharing tea in a sunlit sitting room."
-        className="absolute inset-0 h-full w-full object-contain [@media(min-aspect-ratio:8/5)_and_(max-aspect-ratio:5/2)]:object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-center"
         fetchPriority="high"
       />
 

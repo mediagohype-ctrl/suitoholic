@@ -638,7 +638,7 @@ export default function CustomizationModal({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start w-full">
 
               {/* LEFT COLUMN: 3D Interactive Mannequin Shirt Viewer & Selection Panel */}
-              <div className="lg:col-span-6 flex flex-col justify-start relative transition-all duration-300">
+              <div className={`${currentStep === 7 ? "lg:col-span-5" : "lg:col-span-6"} flex flex-col justify-start relative transition-all duration-300`}>
 
                 {/* Top Row: Inscription & Selection Summary (Shown from Step 1 onwards) */}
                 <div className={`relative z-10 pl-1 animate-in fade-in duration-300 ${currentStep === 6 ? "mb-1" : "mb-2 h-40 sm:h-30"}`}>
@@ -763,9 +763,9 @@ export default function CustomizationModal({
               </div>
 
               {/* RIGHT COLUMN: 7-Step Interactive Configurator Box */}
-              <div className={`lg:col-span-6 relative flex flex-col items-end w-full transition-all duration-300 -mt-1 sm:-mt-1.5 ${currentStep === 7 ? "lg:-mt-9" : "lg:-mt-2"}`}>
+              <div className={`${currentStep === 7 ? "lg:col-span-7" : "lg:col-span-6"} relative flex flex-col items-end w-full transition-all duration-300 -mt-1 sm:-mt-1.5 ${currentStep === 7 ? "lg:-mt-9" : "lg:-mt-2"}`}>
 
-                <div className={`bg-gradient-to-b from-[#FAF3EA] via-[#F8EFE4] to-[#FAF3EA] border border-[#E7D6C6] rounded-[24px] sm:rounded-[32px] p-4 shadow-[0_20px_50px_rgba(120,70,30,0.1)] relative z-10 flex flex-col justify-between w-full max-w-[550px] lg:ml-auto shrink-0 ${currentStep === 6 ? "lg:px-5 lg:py-3.5" : "sm:p-5 lg:p-6"} ${currentStep === 7 ? "sm:pt-3 lg:pt-3" : ""} ${isStyleCard ? "lg:max-h-[calc(97dvh-90px)]" : ""} ${cardHeight}`}>
+                <div className={`bg-gradient-to-b from-[#FAF3EA] via-[#F8EFE4] to-[#FAF3EA] border border-[#E7D6C6] rounded-[24px] sm:rounded-[32px] p-4 shadow-[0_20px_50px_rgba(120,70,30,0.1)] relative z-10 flex flex-col justify-between w-full ${currentStep === 7 ? "max-w-[680px]" : "max-w-[550px]"} lg:ml-auto shrink-0 ${currentStep === 6 ? "lg:px-5 lg:py-3.5" : "sm:p-5 lg:p-6"} ${currentStep === 7 ? "sm:pt-3 lg:pt-3" : ""} ${isStyleCard ? "lg:max-h-[calc(97dvh-90px)]" : ""} ${cardHeight}`}>
 
                   {/* Stepper Header with Brand Accent */}
                   <div className="shrink-0 mb-0.5 sm:mb-1">
