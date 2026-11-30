@@ -444,7 +444,7 @@ export default function CheckoutPage() {
           <ul className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
             {items.map((item) => (
               <li key={item.id} className="flex gap-3">
-                <div className="relative w-14 h-16 rounded-xl overflow-hidden bg-[#ECEAE5] shrink-0 border border-[#E5E3DD]">
+                <div className="relative w-14 h-16 rounded-xl overflow-hidden bg-[#FBF9F4] shrink-0 border border-[#E5E3DD]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.image} alt="" className="w-full h-full object-cover object-top" />
                   <span className="absolute -top-0 -right-0 bg-black text-white text-[9px] font-bold min-w-4 h-4 px-1 rounded-bl-md flex items-center justify-center">

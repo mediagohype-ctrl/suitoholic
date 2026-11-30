@@ -202,7 +202,7 @@ export default function BespokeJourneySection() {
   return (
     <section
       id="bespoke-journey"
-      className="relative w-full py-16 sm:py-24 lg:py-28 bg-[#ECEAE5] border-b border-[#E5E3DD] overflow-hidden"
+      className="relative w-full py-16 sm:py-24 lg:py-28 bg-[#FBF9F4] border-b border-[#E5E3DD] overflow-hidden"
     >
       <div className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
         {/* Header: Uniform Luxury Serif Headline */}

@@ -105,7 +105,7 @@ export default function BespokePillarsBanner() {
               {/* CONTENT COLUMN */}
               <div
                 className={`w-full flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-16 xl:px-24 py-12 sm:py-16 lg:py-20 ${
-                  isTint ? "bg-[#ECEAE5] text-black" : "bg-white text-black"
+                  isTint ? "bg-[#FBF9F4] text-black" : "bg-white text-black"
                 } ${isImageLeft ? "order-2" : "order-2 lg:order-1"}`}
               >
                 <div className="max-w-xl mx-auto lg:mx-0 flex flex-col items-start space-y-4 sm:space-y-5">

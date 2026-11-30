@@ -217,7 +217,7 @@ export default function FabricsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#ECEAE5] text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FBF9F4] text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
       {/* Header with active 'fabrics' tab indicator (forceSolid guarantees high-contrast solid white navbar) */}
       <Header activeTab="fabrics" forceSolid />
 
@@ -309,7 +309,7 @@ export default function FabricsPage() {
             </div>
 
             {/* Magnified Image Container */}
-            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#ECEAE5] border border-[#E5E3DD]">
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#FBF9F4] border border-[#E5E3DD]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeFabric.image}

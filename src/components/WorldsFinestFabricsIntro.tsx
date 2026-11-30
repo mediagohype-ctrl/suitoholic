@@ -6,7 +6,7 @@ export default function WorldsFinestFabricsIntro() {
   return (
     <section 
       aria-label="World's Finest Fabrics Atelier Preface"
-      className="relative w-full bg-[#ECEAE5] text-black py-14 sm:py-20 px-6 sm:px-10 lg:px-16 border-b border-[#E5E3DD] overflow-hidden"
+      className="relative w-full bg-[#FBF9F4] text-black py-14 sm:py-20 px-6 sm:px-10 lg:px-16 border-b border-[#E5E3DD] overflow-hidden"
     >
       <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
         {/* Centered Luxury Headline */}

@@ -87,7 +87,7 @@ export default function Footer() {
   const c = useContent("footer");
 
   return (
-    <footer className="w-full bg-gradient-to-b from-[#FFFFFF] via-[#FAF9F6] to-[#ECEAE5] text-[#14110E] rounded-t-[28px] sm:rounded-t-[42px] lg:rounded-t-[52px] border-t border-[#E5E3DD] font-sans antialiased relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.03)] overflow-hidden mt-8 sm:mt-12 flex flex-col justify-between">
+    <footer className="w-full bg-gradient-to-b from-[#FFFFFF] via-[#FAF9F6] to-[#FBF9F4] text-[#14110E] rounded-t-[28px] sm:rounded-t-[42px] lg:rounded-t-[52px] border-t border-[#E5E3DD] font-sans antialiased relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.03)] overflow-hidden mt-8 sm:mt-12 flex flex-col justify-between">
 
       {/* ========================================================================= */}
       {/* 2. MAIN TIER: REFINED 4-COLUMN EDITORIAL DIRECTORY                        */}
