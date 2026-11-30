@@ -118,6 +118,9 @@ function getCoralFoldedVariant(collarStyle: string, cuffStyle: string) {
 type CoralFoldedVariant = ReturnType<typeof getCoralFoldedVariant>;
 
 function coralFoldedPhoto(variant: CoralFoldedVariant) {
+  if (variant.endsWith("-french")) {
+    return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-classic-pose.webp?v=2`;
+  }
   const finish = variant.startsWith("buttondown-") ? "clean" : "refined";
   return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-${finish}.webp`;
 }
@@ -129,11 +132,11 @@ export function getCoralFoldedPreview(collarStyle: string, cuffStyle: string) {
 // Match the red and white chest stripes to the Button-Down Classic photo.
 const coralFoldedColorFilters = {
   "buttondown-classic": "saturate(0.88) contrast(0.72) brightness(1.20)",
-  "buttondown-french": "saturate(0.86) contrast(0.725) brightness(1.195)",
+  "buttondown-french": "saturate(0.88) contrast(0.72) brightness(1.20)",
   "cutaway-classic": "saturate(0.87) contrast(0.665) brightness(1.235)",
-  "cutaway-french": "saturate(0.85) contrast(0.655) brightness(1.235)",
+  "cutaway-french": "saturate(0.87) contrast(0.665) brightness(1.235)",
   "mandarin-classic": "saturate(0.87) contrast(0.685) brightness(1.22)",
-  "mandarin-french": "saturate(0.83) contrast(0.70) brightness(1.215)",
+  "mandarin-french": "saturate(0.87) contrast(0.685) brightness(1.22)",
 };
 
 export function getCoralFoldedColorFilter(collarStyle: string, cuffStyle: string) {
