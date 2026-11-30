@@ -41,6 +41,10 @@ interface NavItem {
 const NAV: { section?: string; items: NavItem[] }[] = [
   { items: [{ href: "/admin", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> }] },
   {
+    section: "Banners",
+    items: [{ href: "/admin/banners", label: "Page Banners", icon: <ImageIcon className="h-4 w-4" /> }],
+  },
+  {
     section: "Sales",
     items: [
       { href: "/admin/orders", label: "Orders", icon: <ClipboardList className="h-4 w-4" /> },

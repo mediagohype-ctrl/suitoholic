@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { useCatalog, useContent } from "@/context/SiteDataProvider";
+import { useBannerMedia, useCatalog, useContent } from "@/context/SiteDataProvider";
 import ModernProductCard from "@/components/ModernProductCard";
 import CommonAtelierShowcase from "@/components/CommonAtelierShowcase";
 import ShopNatureHeroBanner from "@/components/ShopNatureHeroBanner";
@@ -64,9 +64,9 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
 
   const heroCollectionId = isStripedCollection ? "stripe-cotton-shirts" : isLinenCollection ? "executive-linen-shirts" : selectedCategory;
   const heroCollection = shopCollections.find(({ id }) => id === heroCollectionId);
-  const collectionHeroImage =
-    heroCollection?.heroImage || legacyCategory?.bgImage || legacyCategory?.image ||
-    "/banners/shop_hero_banner_hd.jpg";
+  const bannerMedia = useBannerMedia();
+  const collectionHeroImage = bannerMedia(`shop-${selectedCategory}`,
+    heroCollection?.heroImage || legacyCategory?.bgImage || legacyCategory?.image || "/banners/shop_hero_banner_hd.jpg");
 
   return (
     <main className="relative flex-1 pb-12 sm:pb-20">

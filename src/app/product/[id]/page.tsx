@@ -305,7 +305,7 @@ export default function ProductDetailPage() {
 
       {/* Main Studio Content */}
       <div className="relative flex-1 w-full">
-        <main className="relative z-10 mx-auto w-full max-w-[1800px] space-y-4 px-4 pb-8 pt-28 sm:px-8 sm:pb-16 sm:pt-32 lg:px-12 lg:pt-36">
+        <main className="relative z-10 mx-auto w-full max-w-[1800px] space-y-4 px-4 pb-8 pt-28 sm:px-8 sm:pb-16 sm:pt-32 lg:px-12 lg:pt-32">
 
           {/* Top Bar Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -325,52 +325,62 @@ export default function ProductDetailPage() {
 
               {/* Main Display Box */}
               <div
-                className={"relative w-fit max-w-full justify-self-center overflow-hidden lg:col-start-2 lg:row-start-1"}
+                className="relative aspect-[8/11] w-full max-w-[min(600px,59.64svh)] justify-self-center overflow-hidden lg:col-start-2 lg:row-start-1"
               >
-                {selectedWoven ? (
-                  <figure>
-                    <WovenStripePortrait key={selectedImage} photo={selectedWoven} color={modelColor}
-                      alt={`${activeProduct.name} fabric preview · ${selectedWoven.label}`} />
-                    <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
-                      Color preview
-                    </figcaption>
-                  </figure>
-                ) : selectedModel ? (
-                  <figure>
-                    <ProductModelPreview
-                      photo={selectedModel}
-                      color={modelColor}
-                      pattern={modelPattern}
-                      fabric={modelFabric}
-                      stripeStyle={modelStripeStyle}
-                      stripeColor={stripeColor}
-                      alt={selectedModel.label + " · " + (modelColor ? activeProduct.name + " color preview" : "fit reference")}
-                    />
-                    <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
-                      {modelColor ? "Color preview" : "Fit reference"}
-                    </figcaption>
-                  </figure>
-                ) : <CatalogImage
+                <div
                   key={selectedImage}
-                  src={selectedImage}
-                  alt={selectedImage === armchairModelPhoto ? `${activeProduct.name} worn with rolled sleeves by a model in an armchair` : selectedImage === studioModelPhoto ? `${activeProduct.name} with a band collar, worn by a seated studio model` : selectedImage === onModelPhoto ? `${activeProduct.name} worn by a seated model` : selectedImage.includes("coral-bengal-stripe-model-garden") ? `${activeProduct.name} worn by model at an outdoor garden party` : activeProduct.name}
-                  sizes="(max-width: 1023px) 100vw, 50vw"
-                  className="block h-auto max-h-[min(82svh,820px)] w-auto max-w-full"
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  onError={(e) => {
-                    const target = e.currentTarget as HTMLImageElement;
-                    if (!target.dataset.retried) {
-                      target.dataset.retried = "1";
-                      if (target.src.endsWith(".png")) target.src = target.src.replace(/\.png$/i, ".jpg");
-                      else if (target.src.endsWith(".jpg")) target.src = target.src.replace(/\.jpg$/i, ".png");
-                      else target.src = "/shirt_classic_white.jpg";
-                    } else {
-                      target.src = "/shirt_classic_white.jpg";
-                    }
+                  className="absolute inset-0"
+                  onLoadCapture={(event) => {
+                    const layer = event.currentTarget;
+                    if (layer.dataset.loaded || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                    layer.dataset.loaded = "true";
+                    layer.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
                   }}
-                />}
+                >
+                  {selectedWoven ? (
+                    <figure className="size-full">
+                      <WovenStripePortrait photo={selectedWoven} color={modelColor}
+                        alt={`${activeProduct.name} fabric preview · ${selectedWoven.label}`} />
+                      <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
+                        Color preview
+                      </figcaption>
+                    </figure>
+                  ) : selectedModel ? (
+                    <figure className="size-full">
+                      <ProductModelPreview
+                        photo={selectedModel}
+                        color={modelColor}
+                        pattern={modelPattern}
+                        fabric={modelFabric}
+                        stripeStyle={modelStripeStyle}
+                        stripeColor={stripeColor}
+                        alt={selectedModel.label + " · " + (modelColor ? activeProduct.name + " color preview" : "fit reference")}
+                      />
+                      <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
+                        {modelColor ? "Color preview" : "Fit reference"}
+                      </figcaption>
+                    </figure>
+                  ) : <CatalogImage
+                    src={selectedImage}
+                    alt={selectedImage === armchairModelPhoto ? `${activeProduct.name} worn with rolled sleeves by a model in an armchair` : selectedImage === studioModelPhoto ? `${activeProduct.name} with a band collar, worn by a seated studio model` : selectedImage === onModelPhoto ? `${activeProduct.name} worn by a seated model` : selectedImage.includes("coral-bengal-stripe-model-garden") ? `${activeProduct.name} worn by model at an outdoor garden party` : activeProduct.name}
+                    sizes="(max-width: 1023px) 100vw, 50vw"
+                    className="block size-full object-cover"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    onError={(e) => {
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (!target.dataset.retried) {
+                        target.dataset.retried = "1";
+                        if (target.src.endsWith(".png")) target.src = target.src.replace(/\.png$/i, ".jpg");
+                        else if (target.src.endsWith(".jpg")) target.src = target.src.replace(/\.jpg$/i, ".png");
+                        else target.src = "/shirt_classic_white.jpg";
+                      } else {
+                        target.src = "/shirt_classic_white.jpg";
+                      }
+                    }}
+                  />}
+                </div>
 
                 {/* Wishlist Button */}
                 <button

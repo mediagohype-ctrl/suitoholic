@@ -1,5 +1,6 @@
 "use client";
 
+import { useBannerMedia } from "@/context/SiteDataProvider";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Scissors, Crown } from "lucide-react";
@@ -67,6 +68,7 @@ const PILLARS: PillarItem[] = [
 ];
 
 export default function BespokePillarsBanner() {
+  const bannerMedia = useBannerMedia();
   return (
     <section
       id="bespoke-pillars"
@@ -91,7 +93,7 @@ export default function BespokePillarsBanner() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={pillar.image}
+                  src={bannerMedia(`custom-fit-${pillar.id}`, pillar.image)}
                   alt={pillar.imageAlt}
                   className="w-full h-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-105"
                   loading="lazy"

@@ -75,7 +75,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    apiFetch<AdminUser>("/admin/auth/me", { token })
+    apiFetch<AdminUser>("/admin/auth/me", { token, retryReads: true })
       .then((user) => {
         if (!cancelled) setMe({ token, user });
       })

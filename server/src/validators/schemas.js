@@ -176,7 +176,7 @@ export const orderUpdate = z.object({
 
 // --------------------------------------------------------------- content
 
-export const contentKey = z.object({ key: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/, "Invalid section key") });
+export const contentKey = z.object({ key: z.string().regex(/^(?:[a-zA-Z][a-zA-Z0-9_-]{0,63}|banner-shop-[a-z0-9][a-z0-9_-]{0,63})$/, "Invalid section key") });
 export const contentBody = z.object({ data: z.record(z.string(), z.unknown()) });
 
 // -------------------------------------------------------------- settings

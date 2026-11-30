@@ -29,10 +29,27 @@ type FetchOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   token?: string | null;
   timeoutMs?: number;
+  retryReads?: boolean;
 };
 
+export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
+  const { retryReads, ...request } = options;
+  const delays = retryReads && (request.method ?? "GET").toUpperCase() === "GET" ? [400, 1200] : [];
+
+  for (const delay of delays) {
+    try {
+      return await fetchJson<T>(path, request);
+    } catch (error) {
+      if (request.signal?.aborted || !(error instanceof ApiError) || ![0, 502, 503, 504].includes(error.status)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  return fetchJson<T>(path, request);
+}
+
 /** JSON fetch against the API. Throws ApiError with the server's message on non-2xx. */
-export async function apiFetch<T>(path: string, { body, token, timeoutMs = 15000, headers, ...init }: FetchOptions = {}): Promise<T> {
+async function fetchJson<T>(path: string, { body, token, timeoutMs = 15000, headers, ...init }: Omit<FetchOptions, "retryReads">): Promise<T> {
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   let res: Response;
   const url = `${API_URL}/api${path}`;

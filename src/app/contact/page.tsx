@@ -1,5 +1,6 @@
 "use client";
 
+import { useBannerMedia } from "@/context/SiteDataProvider";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -42,6 +43,8 @@ const CONTACT_METHODS: Record<string, string> = {
 // =========================================================================
 
 export default function ContactPage() {
+  const bannerMedia = useBannerMedia();
+  const bannerImage = bannerMedia("contact-hero", "/banners/contact-tailoring-banner.jpg");
   // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -110,10 +113,11 @@ export default function ContactPage() {
         <section aria-labelledby="contact-hero-heading" className="relative h-svh w-full overflow-hidden bg-[#ECEAE5]">
           <div
             aria-hidden="true"
-            className="absolute inset-0 scale-110 bg-[url('/banners/contact-tailoring-with-care-and-precision.png')] bg-cover bg-center opacity-50 blur-2xl landscape:hidden"
+            style={{ backgroundImage: `url(${JSON.stringify(bannerImage)})` }}
+            className="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-2xl landscape:hidden"
           />
           <Image
-            src="/banners/contact-tailoring-with-care-and-precision.png"
+            src={bannerImage}
             alt="Tailoring with Care and Precision. A master tailor cuts blue striped fabric at his worktable."
             fill
             unoptimized

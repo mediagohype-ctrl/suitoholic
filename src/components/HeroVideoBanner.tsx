@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from"react";
 import Link from"next/link";
-import { useContent } from"@/context/SiteDataProvider";
+import { useBannerMedia, useContent } from "@/context/SiteDataProvider";
 
 const swatchGradient = (from: string, to: string) => `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
 const STOCK_HERO_VIDEO = "/video/suitoholic-hero-v1.mp4";
@@ -12,7 +12,8 @@ export default function HeroVideoBanner() {
   const c = useContent("homeHero");
   const variants = c.variants;
   const usingStockVideo = !c.video || [LEGACY_HERO_VIDEO, "/video/Suitoholic Approved.mp4", "/video/Suitoholic_Approved.mp4", STOCK_HERO_VIDEO].includes(c.video);
-  const videoSource = usingStockVideo ? STOCK_HERO_VIDEO : c.video;
+  const bannerMedia = useBannerMedia();
+  const videoSource = bannerMedia("home-hero", usingStockVideo ? STOCK_HERO_VIDEO : c.video);
   // Position of a variant on the vertical tracker (0–100%).
   const lastIndex = Math.max(variants.length - 1, 1);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
@@ -92,7 +93,7 @@ export default function HeroVideoBanner() {
         <video
           key={videoSource}
           ref={videoRef}
-          poster={usingStockVideo ? "/banners/suitoholic-hero-poster-v1.webp" : undefined}
+          poster={videoSource === STOCK_HERO_VIDEO ? "/banners/suitoholic-hero-poster-v1.webp" : undefined}
           autoPlay
           loop
           muted

@@ -126,12 +126,12 @@ export default function WovenStripePortrait({ photo, color, alt, thumbnail = fal
   }, [color, photo]);
 
   return (
-    <div className={thumbnail ? "relative mx-auto flex h-full items-center [container-type:size]" : "relative max-w-full"}>
-      <div className="relative mx-auto"
-        style={thumbnail ? { width: `min(100%, ${photo.width / photo.height * 100}cqh)` } : undefined}>
+    <div className="relative mx-auto flex size-full items-center justify-center overflow-hidden [container-type:size]">
+      <div className="relative shrink-0"
+        style={{ width: `${thumbnail ? "min" : "max"}(100%, ${photo.width / photo.height * 100}cqh)` }}>
         <Image src={photo.src} alt={alt} width={photo.width} height={photo.height} unoptimized
           loading={thumbnail ? "lazy" : "eager"}
-          className={thumbnail ? "block h-auto w-full" : "block h-auto max-h-[min(82svh,820px)] w-auto max-w-full"} />
+          className="block h-auto w-full" />
         <canvas ref={canvas} aria-hidden="true" data-woven-yarn={color} width={photo.width} height={photo.height}
           className="pointer-events-none absolute inset-0 size-full" />
       </div>

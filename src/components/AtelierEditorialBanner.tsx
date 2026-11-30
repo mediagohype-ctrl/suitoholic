@@ -2,7 +2,7 @@
 
 import { useIsClient } from "@/lib/useIsClient";
 import React, { useRef, useEffect, useState } from "react";
-import { useContent } from "@/context/SiteDataProvider";
+import { useBannerMedia, useContent } from "@/context/SiteDataProvider";
 
 export default function AtelierEditorialBanner() {
   const c = useContent("atelierBanner");
@@ -15,7 +15,8 @@ export default function AtelierEditorialBanner() {
   const isClient = useIsClient();
   const loadVideo = inView || (isClient && !("IntersectionObserver" in window));
 
-  const videoSource = c.video || "/video/create_a_second_premium_shirt_video.mp4";
+  const bannerMedia = useBannerMedia();
+  const videoSource = bannerMedia("atelier-editorial", c.video || "/video/create_a_second_premium_shirt_video.mp4");
 
   useEffect(() => {
     const section = sectionRef.current;

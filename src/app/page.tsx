@@ -13,7 +13,7 @@ import ShopByCategoryGrid from "@/components/ShopByCategoryGrid";
 import NewsletterSection from "@/components/NewsletterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import FaqSection from "@/components/FaqSection";
-import { useCatalog, useContent } from "@/context/SiteDataProvider";
+import { useBannerMedia, useCatalog, useContent } from "@/context/SiteDataProvider";
 import { EXECUTIVE_STRIPED_CARD_IMAGES, HOME_CARD_IMAGES, LATEST_DROP_CARD_IMAGES } from "@/data/homeCardImages";
 
 const Divider = ({ wide = false }: { wide?: boolean }) =>
@@ -35,6 +35,7 @@ const INTERLUDES: React.ComponentType[][] = [
 ];
 
 export default function Home() {
+  const bannerMedia = useBannerMedia();
   const { products, homeCollections } = useCatalog();
   const c = useContent("homePage");
   const interludesAfter = (index: number) => INTERLUDES[index] ?? [];
@@ -62,7 +63,7 @@ export default function Home() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={banner.image}
+                src={bannerMedia(`home-feature-${i}`, banner.image)}
                 alt={banner.alt}
                 className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out opacity-85"
               />

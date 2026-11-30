@@ -11,6 +11,10 @@ const api = spawn(npmCmd, ["--prefix", "server", "run", "dev"], {
   shell: true,
 });
 
+api.on("exit", (code, signal) => {
+  console.error(`[dev:all] API stopped (${signal ?? code}). Check the API logs above before using the admin panel.`);
+});
+
 const next = spawn(npxCmd, ["next", "dev"], {
   stdio: "inherit",
   shell: true,

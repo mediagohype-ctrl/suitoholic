@@ -38,7 +38,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ModernProductCard from "@/components/ModernProductCard";
 import { useWishlist } from "@/context/WishlistProvider";
-import { useCatalog } from "@/context/SiteDataProvider";
+import { useBannerMedia, useCatalog } from "@/context/SiteDataProvider";
 import { allProducts, ProductItem } from "@/data/products";
 import { DEFAULT_LOOKS } from "@/components/CuratedStartingPoints";
 import { LUXURY_CLOTH_ITEMS } from "@/components/LuxuryClothArchiveSection";
@@ -143,6 +143,8 @@ const INITIAL_SAMPLE_ADDRESSES: SavedAddress[] = [
 ];
 
 export default function AccountPage() {
+  const bannerMedia = useBannerMedia();
+  const bannerImage = bannerMedia("account-sign-in", "/banners/outfit_hero_suit_light.jpg");
   const isClient = useIsClient();
   const loading = !isClient;
   const storedUser = useMemo(() => isClient ? readBrowserJson<UserProfile>(STORAGE_USER_KEY) : null, [isClient]);
@@ -731,7 +733,7 @@ export default function AccountPage() {
           <div className="relative hidden md:block w-full md:w-1/2 min-h-[640px] lg:min-h-[720px] self-stretch overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/banners/outfit_hero_suit_light.jpg"
+              src={bannerImage}
               alt="Suitoholic Bespoke Atelier Tailoring"
               className="absolute inset-0 w-full h-full object-cover object-center"
             />

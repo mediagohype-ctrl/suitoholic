@@ -450,9 +450,9 @@ export default function ProductModelPreview({
   const sizes = thumbnail ? "112px" : "(max-width: 1023px) 100vw, 50vw";
 
   return (
-    <div className={thumbnail ? "relative mx-auto flex h-full items-center [container-type:size]" : "relative max-w-full"}>
-      <div className="relative mx-auto"
-        style={thumbnail ? { width: "min(100%, " + (photo.width / photo.height * 100) + "cqh)" } : undefined}>
+    <div className="relative mx-auto flex size-full items-center justify-center overflow-hidden [container-type:size]">
+      <div className="relative shrink-0"
+        style={{ width: `${thumbnail ? "min" : "max"}(100%, ${photo.width / photo.height * 100}cqh)` }}>
         <Image
           src={photo.src}
           alt={alt}
@@ -461,7 +461,7 @@ export default function ProductModelPreview({
           sizes={sizes}
           unoptimized={Boolean(fabric)}
           loading={thumbnail ? "lazy" : "eager"}
-          className={thumbnail ? "block h-auto w-full" : "block h-auto max-h-[min(82svh,820px)] w-auto max-w-full"}
+          className="block h-auto w-full"
         />
         {color && fabric ? (
           <FabricOnModel key={photo.src} photo={photo} color={color} fabric={fabric} stripeStyle={stripeStyle} stripeColor={stripeColor} />

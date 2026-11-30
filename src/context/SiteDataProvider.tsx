@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useMemo } from "react";
 import { mergeContent } from "@/content/merge";
+import { bannerContentKey, readBannerOverride } from "@/content/bannerMedia";
 import { contentDefaults, type ContentKey, type ContentOf } from "@/content/registry";
 import type { Category, CollectionCategory, ProductItem, SiteBundle } from "@/lib/types";
 
@@ -26,6 +27,11 @@ export function useContent<K extends ContentKey>(key: K): ContentOf<K> {
 
 export function useSettings() {
   return useSiteData().settings;
+}
+
+export function useBannerMedia() {
+  const { content } = useSiteData();
+  return (id: string, fallback: string) => readBannerOverride(content[bannerContentKey(id)]).src || fallback;
 }
 
 export interface Catalog {

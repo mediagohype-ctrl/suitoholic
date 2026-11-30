@@ -1,5 +1,6 @@
 "use client";
 
+import { useBannerMedia } from "@/context/SiteDataProvider";
 import React, { useState, useRef, MouseEvent } from "react";
 import { ZoomIn } from "lucide-react";
 
@@ -106,6 +107,9 @@ export default function FabricHeroShowcaseBanner({
     HERO_FABRIC_ITEMS.find((f) => f.id === selectedFabricId || f.code === selectedFabricId) ||
     HERO_FABRIC_ITEMS[0];
 
+  const bannerMedia = useBannerMedia();
+  const fabricImage = bannerMedia(`fabrics-${activeFabric.id}`, activeFabric.image);
+
   // Magnifier inspection state
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const [isHovering, setIsHovering] = useState(false);
@@ -184,8 +188,8 @@ export default function FabricHeroShowcaseBanner({
             {/* Base Fabric Texture with Dynamic Zoom Origin */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              key={activeFabric.image}
-              src={activeFabric.image}
+              key={fabricImage}
+              src={fabricImage}
               alt={`${activeFabric.title} Weave Texture`}
               className="w-full h-full object-cover object-center transition-transform duration-150 ease-out will-change-transform"
               style={{

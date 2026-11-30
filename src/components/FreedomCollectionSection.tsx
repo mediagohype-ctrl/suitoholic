@@ -1,10 +1,13 @@
 "use client";
 
+import { useBannerMedia } from "@/context/SiteDataProvider";
 import React from "react";
 import Link from "next/link";
 import { useCustomizer } from "@/context/CustomizerModalProvider";
 
 export default function FreedomCollectionSection() {
+  const bannerMedia = useBannerMedia();
+  const bannerImage = bannerMedia("custom-fit-freedom", "/banners/shop_hero_banner_hd.jpg");
   const { openCustomizer } = useCustomizer();
 
   const handleCustomise = (
@@ -43,7 +46,7 @@ export default function FreedomCollectionSection() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/banners/shop_hero_banner_hd.jpg"
+            src={bannerImage}
             alt="Suitoholic Bespoke Freedom Collection - Master Atelier Tailoring"
             loading="lazy"
             decoding="async"

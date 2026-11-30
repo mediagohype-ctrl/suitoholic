@@ -134,6 +134,8 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
 
   // Highlight the link for the explicit tab, or the one whose path matches the current route
   const activePath = activeTab !== undefined ? TAB_PATHS[activeTab] ??"" : pathname ??"";
+  const useBoldDesktopNav = activePath === TAB_PATHS["custom-fit"] || activePath === TAB_PATHS.about;
+  const inactiveDesktopLinkColor = useBoldDesktopNav ? "text-neutral-900" : "text-[#666666]";
   const isActive = (href: string) =>
     !href.includes("#") && href !=="/" && (activePath === href || activePath.startsWith(`${href}/`));
 
@@ -194,7 +196,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
           </div>
 
           {/* Desktop Navigation Links (Center) */}
-          <nav className="hidden lg:flex items-center space-x-9 font-sans text-[11px] font-semibold tracking-[0.2em] uppercase">
+          <nav className={`hidden lg:flex items-center space-x-9 font-sans text-[11px] tracking-[0.2em] uppercase ${useBoldDesktopNav ? "font-bold" : "font-semibold"}`}>
             {c.navLinks.map((link, i) => {
               const isShop = link.href ==="/shop" || link.label.toLowerCase() ==="shop";
               const active = isActive(link.href);
@@ -220,7 +222,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
                     <div className={`relative flex items-center pb-1 ${
                       active || isShopMenuOpen
                         ? "text-black after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-black"
-                        : "text-[#666666] hover:text-black"
+                        : `${inactiveDesktopLinkColor} hover:text-black`
                     }`}>
                       <Link href={link.href} onClick={closeShopMenu} className="leading-none">
                         {link.label}
@@ -298,7 +300,7 @@ export default function Header({ activeTab, cartCount }: HeaderProps) {
                   className={`transition-colors duration-200 pb-1 relative ${
                     active
                       ?"text-[#000000] after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#000000]"
-                      :"text-[#666666] hover:text-[#000000]"
+                      :`${inactiveDesktopLinkColor} hover:text-black`
                   }`}
                 >
                   {link.label}

@@ -27,7 +27,7 @@ export function useAdminApi() {
   return useCallback(
     async <T,>(path: string, options: RequestOptions = {}): Promise<T> => {
       try {
-        return await apiFetch<T>(`/admin${path}`, { ...options, token });
+        return await apiFetch<T>(`/admin${path}`, { ...options, token, retryReads: true });
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           const next = loginRedirectPath();
