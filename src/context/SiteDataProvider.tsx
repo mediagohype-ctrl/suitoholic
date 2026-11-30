@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useMemo } from "react";
 import { mergeContent } from "@/content/merge";
+import { withStitchFinishStep } from "@/content/customizerSteps";
 import { bannerContentKey, readBannerOverride } from "@/content/bannerMedia";
 import { contentDefaults, type ContentKey, type ContentOf } from "@/content/registry";
 import type { Category, CollectionCategory, ProductItem, SiteBundle } from "@/lib/types";
@@ -22,7 +23,7 @@ export function useSiteData(): SiteBundle {
 export function useContent<K extends ContentKey>(key: K): ContentOf<K> {
   const { content } = useSiteData();
   const override = content[key];
-  return useMemo(() => mergeContent(contentDefaults[key], override), [key, override]);
+  return useMemo(() => mergeContent(contentDefaults[key], key === "customizer" ? withStitchFinishStep(override) : override), [key, override]);
 }
 
 export function useSettings() {

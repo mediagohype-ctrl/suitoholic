@@ -1,10 +1,9 @@
 import { many, one, query } from "../db/pool.js";
 import { ApiError } from "../utils/ApiError.js";
 import { formatPrice, roundMoney } from "../utils/format.js";
-import { getSettings } from "./settings.service.js";
+import { DEFAULT_SETTINGS, getSettings } from "./settings.service.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const HAND_STITCH_FEE = 400;
 
 /**
  * Prices a list of { quantity, unit_price, customization } lines with the store settings.
@@ -15,7 +14,8 @@ export function priceLines(lines, settings) {
   let customizationTotal = 0;
   const priced = lines.map((l) => {
     const bespokeFee = l.customization ? Number(settings.customizationFee) || 0 : 0;
-    const customizationFee = bespokeFee + (l.customization?.stitchFinish === "hand" ? HAND_STITCH_FEE : 0);
+    const handStitchFee = Number(l.hand_stitch_fee ?? settings.handStitchFee ?? DEFAULT_SETTINGS.handStitchFee);
+    const customizationFee = bespokeFee + (l.customization?.stitchFinish === "hand" ? handStitchFee : 0);
     const lineTotal = roundMoney((Number(l.unit_price) + customizationFee) * l.quantity);
     subtotal += Number(l.unit_price) * l.quantity;
     customizationTotal += customizationFee * l.quantity;
@@ -29,6 +29,12 @@ export function priceLines(lines, settings) {
     priced.length === 0 || (threshold > 0 && merchandise >= threshold) ? 0 : Number(settings.shippingFee) || 0;
   const total = roundMoney(merchandise + shippingFee);
   return { lines: priced, subtotal, customizationTotal, shippingFee, total };
+}
+
+export function assertStitchFinish(product, customization) {
+  if (customization && product.stitch_finishes && !product.stitch_finishes.includes(customization.stitchFinish ?? "standard")) {
+    throw ApiError.badRequest(`The selected stitch finish is unavailable for ${product.name}.`);
+  }
 }
 
 function assertCartId(cartId) {
@@ -53,7 +59,7 @@ export async function getCart(cartId, client) {
   const cart = await loadCartRow(cartId, client);
   const rows = await many(
     `SELECT ci.id, ci.product_id, ci.quantity, ci.size, ci.customization, ci.created_at,
-            p.slug, p.name, p.image, p.category_key, p.price AS unit_price, p.active, p.stock
+            p.slug, p.name, p.image, p.category_key, p.price AS unit_price, p.active, p.stock, p.hand_stitch_fee
      FROM cart_items ci JOIN products p ON p.id = ci.product_id
      WHERE ci.cart_id = $1 ORDER BY ci.id`,
     [cartId],
@@ -120,6 +126,7 @@ export async function addItem(cartId, { productId, slug, quantity, size, customi
   await requireActiveCart(cartId);
   const product = await findProduct({ productId, slug });
   if (customization && !product.customizable) throw ApiError.badRequest("This product cannot be customised");
+  assertStitchFinish(product, customization);
 
   // Standard-size lines of the same product and size are merged; bespoke lines are always separate.
   const existing = customization
@@ -180,6 +187,7 @@ export async function listCartsAdmin({ status, onlyWithItems = true, limit, offs
   const hours = Math.max(1, Math.floor(Number(settings.abandonedCartHours) || 24));
   const stale = `c.updated_at < now() - interval '${hours} hours'`;
   const fee = Math.max(0, Number(settings.customizationFee) || 0);
+  const handStitchFee = Math.max(0, Number(settings.handStitchFee) || 0);
   const where = [];
   if (status === "abandoned") {
     where.push(`c.status = 'active' AND ${stale}`);
@@ -196,7 +204,7 @@ export async function listCartsAdmin({ status, onlyWithItems = true, limit, offs
     LEFT JOIN LATERAL (
       SELECT coalesce(sum(ci.quantity), 0) AS item_count,
              coalesce(sum(ci.quantity * (p.price + CASE WHEN ci.customization IS NOT NULL THEN ${fee} ELSE 0 END
-               + CASE WHEN ci.customization->>'stitchFinish' = 'hand' THEN ${HAND_STITCH_FEE} ELSE 0 END)), 0) AS value,
+               + CASE WHEN ci.customization->>'stitchFinish' = 'hand' THEN coalesce(p.hand_stitch_fee, ${handStitchFee}) ELSE 0 END)), 0) AS value,
              count(*) FILTER (WHERE ci.customization IS NOT NULL) AS bespoke_lines
       FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE ci.cart_id = c.id
     ) t ON true

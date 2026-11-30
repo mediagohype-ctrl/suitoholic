@@ -1,12 +1,12 @@
 import { many, one } from "../db/pool.js";
 import { getSettings } from "./settings.service.js";
-import { HAND_STITCH_FEE } from "./cart.service.js";
 
 /** Headline numbers and charts for the admin dashboard. */
 export async function getDashboard() {
   const settings = await getSettings();
   const hours = Math.max(1, Math.floor(Number(settings.abandonedCartHours) || 24));
   const fee = Math.max(0, Number(settings.customizationFee) || 0);
+  const handStitchFee = Math.max(0, Number(settings.handStitchFee) || 0);
 
   const [totals, byStatus, bags, catalog, subscribers, revenueByDay, topProducts, recentOrders] = await Promise.all([
     one(`SELECT
@@ -25,7 +25,7 @@ export async function getDashboard() {
          FROM (
            SELECT c.updated_at < now() - interval '${hours} hours' AS stale,
                   sum(ci.quantity * (p.price + CASE WHEN ci.customization IS NOT NULL THEN ${fee} ELSE 0 END
-                    + CASE WHEN ci.customization->>'stitchFinish' = 'hand' THEN ${HAND_STITCH_FEE} ELSE 0 END)) AS value
+                    + CASE WHEN ci.customization->>'stitchFinish' = 'hand' THEN coalesce(p.hand_stitch_fee, ${handStitchFee}) ELSE 0 END)) AS value
            FROM carts c JOIN cart_items ci ON ci.cart_id = c.id JOIN products p ON p.id = ci.product_id
            WHERE c.status = 'active' GROUP BY c.id
          ) t`),

@@ -16,6 +16,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatMoney } from "@/lib/api";
+import { useSettings } from "@/context/SiteDataProvider";
+import { STITCH_FINISHES, STITCH_LABEL, type StitchFinish } from "@/lib/stitch";
 import { isLegacyShirtCategory } from "@/data/shopCollections";
 import { useAdminApi, useAdminQuery } from "@/lib/admin/api";
 import { errorMessage, fieldErrors } from "@/lib/admin/format";
@@ -182,6 +184,9 @@ export const THREAD_COLOR_OPTIONS: ThreadColorItem[] = [
   { value: "silver", label: "Silver Grey", hex: "#71717A" },
 ];
 
+type WizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+const HAND_STITCH_FIT_SUFFIX = ` · Stitch finish: ${STITCH_LABEL.hand}`;
+
 interface FormState {
   name: string;
   slug: string;
@@ -195,6 +200,8 @@ interface FormState {
   collar: string;
   cuff: string;
   fit: string;
+  stitchFinishes: StitchFinish[];
+  handStitchFee: number | "";
   selectedChest: number | null;
   selectedBodyType: "lean" | "regular" | "tummy" | null;
   selectedHeight: "regular" | "tall" | "extra_tall" | null;
@@ -263,7 +270,9 @@ function toForm(p?: AdminProduct | null): FormState {
     threadCount: p?.threadCount ?? "140/2 Ne Compact Spun",
     collar: p?.collar ?? "English Semi-Spread Collar",
     cuff: p?.cuff ?? "2-Button Rounded Barrel Cuff",
-    fit: p?.fit ?? "",
+    fit: p?.fit?.endsWith(HAND_STITCH_FIT_SUFFIX) ? p.fit.slice(0, -HAND_STITCH_FIT_SUFFIX.length) : p?.fit ?? "",
+    stitchFinishes: p?.stitchFinishes ?? [...STITCH_FINISHES],
+    handStitchFee: p?.handStitchFee ?? "",
     selectedChest: null,
     selectedBodyType: null,
     selectedHeight: null,
@@ -344,6 +353,8 @@ function toBody(f: FormState) {
     collar: collarValue,
     cuff: cuffValue,
     fit: f.fit.trim() || synthesizedFit || "Bespoke Tailored Fit",
+    stitchFinishes: f.stitchFinishes,
+    handStitchFee: f.handStitchFee === "" ? null : f.handStitchFee,
     image: primaryImage,
     gallery: galleryItems,
     colorways: f.colorways.map((c) => ({ name: c.name.trim(), hex: c.hex.trim(), productSlug: c.productSlug })),
@@ -372,7 +383,8 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
   const [baseline, setBaseline] = useState<FormState>(() => toForm(product));
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
+  const [wizardStep, setWizardStep] = useState<WizardStep>(1);
+  const { currencySymbol, handStitchFee } = useSettings();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(baseline), [form, baseline]);
@@ -446,10 +458,11 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
     if (!form.name.trim()) local.name = "Product name is required";
     if (!form.category) local.category = "Category is required";
     if (form.price === "" || Number(form.price) < 0) local.price = "Valid price is required";
+    if (!form.stitchFinishes.length) local.stitchFinishes = "Select at least one stitch finish.";
 
     if (!form.image.trim()) {
       local.image = "Please upload product image in the last step.";
-      setWizardStep(6);
+      setWizardStep(7);
     }
 
     form.colorways.forEach((c, i) => {
@@ -573,7 +586,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
           {/* Step 3: Select Your Height (Regular, Tall, Extra Tall) -> Continue        */}
           {/* Step 4: Select Your Sleeves (Full Sleeves, Half Sleeves) -> Continue       */}
           {/* Step 5: Collar, Cuffs & Details (Full = Collar/Cuff/Monogram; Half = Collar)*/}
-          {/* Step 6: Upload Your Image (Last Step)                                     */}
+          {/* Step 6: Stitch Finish, Step 7: Upload Your Image                         */}
           {/* ========================================================================= */}
           <Card>
             <CardHeader
@@ -588,6 +601,8 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                   ? "Select Your Sleeves & Pockets"
                   : wizardStep === 5
                   ? (form.selectedSleeves === "half" ? "Collar Style & Details" : "Collar, Cuffs & Details")
+                  : wizardStep === 6
+                  ? "Choose Stitch Finish"
                   : "Upload Your Image"
               }
               description={
@@ -601,22 +616,25 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                   ? "Apna sleeve style aur pocket option choose karke Continue karein."
                   : wizardStep === 5
                   ? (form.selectedSleeves === "half" ? "Collar style select karein." : "Collar style, cuff design aur monogram details customize karein.")
+                  : wizardStep === 6
+                  ? "Standard Stitch ya Hand-Stitch select karein."
                   : "Aakhri step me product ki main photo upload karein."
               }
               actions={
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-                  {[
+                  {([
                     { step: 1, label: form.selectedChest ? `1. Chest (${form.selectedChest}")` : `1. Chest` },
                     { step: 2, label: bodyName ? `2. Body (${bodyName.replace(" Fit", "")})` : `2. Body` },
                     { step: 3, label: heightName ? `3. Height (${heightName.replace(" Height", "")})` : `3. Height` },
                     { step: 4, label: sleeveBase ? `4. Sleeves (${sleeveBase.replace(" Sleeves", "")})` : `4. Sleeves & Pockets` },
                     { step: 5, label: collarTitle ? `5. Details (${collarTitle.split(" ")[0]})` : `5. Details` },
-                    { step: 6, label: `6. Image` },
-                  ].map((s) => (
+                    { step: 6, label: "6. Stitch Finish" },
+                    { step: 7, label: "7. Image" },
+                  ] satisfies { step: WizardStep; label: string }[]).map((s) => (
                     <button
                       key={s.step}
                       type="button"
-                      onClick={() => setWizardStep(s.step as 1 | 2 | 3 | 4 | 5 | 6)}
+                      onClick={() => setWizardStep(s.step)}
                       className={cn(
                         "rounded-lg px-2.5 py-1 text-xs font-semibold transition shrink-0 cursor-pointer",
                         wizardStep === s.step
@@ -640,7 +658,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
                       <span className="inline-block rounded-md bg-[#14110E] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                        Step 1 of 6
+                        Step 1 of 7
                       </span>
                       <h4 className="mt-1 font-serif text-base font-bold text-[#14110E]">
                         Select Your Chest Size
@@ -721,7 +739,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="inline-block rounded-md bg-[#14110E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                          Step 2 of 6
+                          Step 2 of 7
                         </span>
                         <span className="rounded-full bg-white border border-[#E5E7EB] px-2.5 py-0.5 text-[10px] font-bold text-[#9E774C]">
                           Chest Size: {form.selectedChest ? `${form.selectedChest}"` : "Not selected"}
@@ -827,7 +845,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="inline-block rounded-md bg-[#14110E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                          Step 3 of 6
+                          Step 3 of 7
                         </span>
                         <span className="rounded-full bg-white border border-[#E5E7EB] px-2.5 py-0.5 text-[10px] font-bold text-[#9E774C]">
                           Chest: {form.selectedChest ? `${form.selectedChest}"` : "—"} · {bodyName || "—"}
@@ -933,7 +951,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="inline-block rounded-md bg-[#14110E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                          Step 4 of 6
+                          Step 4 of 7
                         </span>
                         <span className="rounded-full bg-white border border-[#E5E7EB] px-2.5 py-0.5 text-[10px] font-bold text-[#9E774C]">
                           Chest: {form.selectedChest ? `${form.selectedChest}"` : "—"} · {bodyName || "—"} · {heightName || "—"}
@@ -1211,7 +1229,7 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                   <div className="text-center py-2">
                     <div className="flex items-center justify-center gap-3 mb-2">
                       <span className="text-[11px] font-bold uppercase tracking-widest text-[#6B7280]">
-                        Step 5 of 6
+                        Step 5 of 7
                       </span>
                     </div>
                     <h3 className="font-serif text-2xl font-bold uppercase tracking-wider text-[#14110E]">
@@ -1629,22 +1647,66 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                       className="bg-[#14110E] text-white hover:bg-neutral-800 px-6 font-semibold"
                       icon={<ChevronRight className="h-4 w-4" />}
                     >
-                      Continue to Upload Image
+                      Continue to Stitch Finish
                     </Button>
                   </div>
                 </div>
               )}
 
               {/* ========================================================= */}
-              {/* STEP 6: UPLOAD YOUR IMAGE (LAST STEP)                     */}
-              {/* ========================================================= */}
               {wizardStep === 6 && (
+                <div className="space-y-4 rounded-xl border border-[#E5E7EB] bg-[#FAF8F5] p-4 sm:p-5">
+                  <span className="inline-block rounded-md bg-[#14110E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Step 6 of 7</span>
+                  <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="mb-2 font-semibold">Stitch finish</legend>
+                    {STITCH_FINISHES.map((finish) => (
+                      <label key={finish} className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-white p-3 text-sm font-semibold">
+                        <input
+                          type="checkbox"
+                          name="product-stitch-finish"
+                          value={finish}
+                          checked={form.stitchFinishes.includes(finish)}
+                          onChange={(event) => set("stitchFinishes", event.target.checked
+                            ? [...form.stitchFinishes, finish]
+                            : form.stitchFinishes.filter((option) => option !== finish))}
+                        />
+                        <span>{STITCH_LABEL[finish]}</span>
+                        {finish === "hand" && <span className="ml-auto">+{formatMoney(form.handStitchFee === "" ? handStitchFee : form.handStitchFee, currencySymbol)}</span>}
+                      </label>
+                    ))}
+                  </fieldset>
+                  {!form.stitchFinishes.length && <p className="text-sm text-[#B4402F]">Select at least one stitch finish.</p>}
+                  {form.stitchFinishes.includes("hand") && (
+                    <NumberField
+                      label={`Hand-Stitch surcharge (${currencySymbol})`}
+                      value={form.handStitchFee}
+                      onValue={(value) => set("handStitchFee", value)}
+                      min={0}
+                      max={499999999}
+                      step={0.01}
+                      placeholder={String(handStitchFee)}
+                      error={errors.handStitchFee}
+                      hint={`Leave blank to use the store default of ${formatMoney(handStitchFee, currencySymbol)}. Enter 0 for no extra charge.`}
+                    />
+                  )}
+                  <div className="flex flex-wrap justify-between gap-3">
+                    <Button type="button" variant="secondary" onClick={() => setWizardStep(5)}>Back to Details</Button>
+                    <Button type="button" disabled={!form.stitchFinishes.length} onClick={() => setWizardStep(7)}>Continue to Upload Image</Button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 7: UPLOAD YOUR IMAGE (LAST STEP) */}
+              {wizardStep === 7 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAF8F5] p-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-block rounded-md bg-[#2F6B3B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                          Last Step • Step 6 of 6
+                          Last Step • Step 7 of 7
+                        </span>
+                        <span className="rounded-full bg-[#14110E] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                          {form.stitchFinishes.map((finish) => STITCH_LABEL[finish]).join(" / ")}
                         </span>
                         {form.selectedChest && (
                           <span className="rounded-full bg-[#14110E] px-2.5 py-0.5 text-[10px] font-bold text-white">
@@ -1699,10 +1761,10 @@ export default function ProductForm({ product, onSaved }: { product?: AdminProdu
                       type="button"
                       variant="secondary"
                       size="sm"
-                      onClick={() => setWizardStep(5)}
+                      onClick={() => setWizardStep(6)}
                       icon={<ChevronLeft className="h-3.5 w-3.5" />}
                     >
-                      Back to Details
+                      Back to Stitch Finish
                     </Button>
                   </div>
 

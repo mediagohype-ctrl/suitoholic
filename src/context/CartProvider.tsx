@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ApiError, apiFetch, formatMoney } from "@/lib/api";
 import { allProducts } from "@/data/products";
 import type { Cart, CartItem, CustomFit } from "@/lib/types";
-import { HAND_STITCH_FEE } from "@/lib/stitch";
 import { useCatalog, useSettings } from "@/context/SiteDataProvider";
 
 const STORAGE_KEY = "suitoholic_cart_id";
@@ -148,7 +147,7 @@ const isStaleBag = (err: unknown) => err instanceof ApiError && (err.status === 
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { products } = useCatalog();
-  const { customizationFee: bespokeFee } = useSettings();
+  const { customizationFee: bespokeFee, handStitchFee } = useSettings();
   const isClient = useIsClient();
   const loading = !isClient;
   const storedCart = useMemo(() => {
@@ -315,7 +314,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // 1. Immediately find or synthesize product item
       const product = products.find((p) => p.id === productId) || allProducts.find((p) => p.id === productId) || allProducts[0];
       const unitPrice = product.rawPrice || 2499;
-      const customizationFee = customization ? bespokeFee + (customization.stitchFinish === "hand" ? HAND_STITCH_FEE : 0) : 0;
+      const customizationFee = customization ? bespokeFee + (customization.stitchFinish === "hand" ? (product.handStitchFee ?? handStitchFee) : 0) : 0;
       const lineTotal = (unitPrice + customizationFee) * quantity;
 
       const newItem: CartItem = {
@@ -367,7 +366,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       return updatedCart;
     },
-    [bespokeFee, cart, ensureCart, products, setActiveCart],
+    [bespokeFee, cart, ensureCart, handStitchFee, products, setActiveCart],
   );
 
   const mutate = useCallback(

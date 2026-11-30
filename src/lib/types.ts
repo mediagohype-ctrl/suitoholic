@@ -28,6 +28,7 @@ export interface StoreSettings {
   shippingFee: number;
   freeShippingThreshold: number;
   customizationFee: number;
+  handStitchFee: number;
   codEnabled: boolean;
   upiEnabled: boolean;
   upiId: string;

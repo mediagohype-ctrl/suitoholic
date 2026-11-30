@@ -31,6 +31,8 @@ export interface ProductItem {
   tag?: string;
   stock?: number | null;
   customizable?: boolean;
+  stitchFinishes?: import("@/lib/stitch").StitchFinish[];
+  handStitchFee?: number | null;
   featured?: boolean;
 }
 

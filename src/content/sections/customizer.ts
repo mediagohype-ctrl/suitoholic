@@ -1,4 +1,4 @@
-// Options and copy for the 6-step bespoke "Add to Bag" customizer.
+// Options and copy for the 7-step bespoke "Add to Bag" customizer.
 // Text tokens: {chest} is replaced with the chosen chest size; {chest+2} / {chest-4} add or subtract.
 //
 // The preview on the left changes with every step:
@@ -6,7 +6,8 @@
 //              with the selected product's photo shown as the "fabric" chip
 //   step 4     mannequin switches between full and half sleeve
 //   step 5     the product's own photo with collar, cuff and monogram previews
-//   step 6     the product's photo with the complete selection summary
+//   step 6     standard and hand-stitch finish previews
+//   step 7     the product's photo with the complete selection summary
 // collarStyles[].image / cuffStyles[].image are optional photos; when empty a line illustration is drawn.
 export const customizer = {
   eyebrow: "SUITOHOLIC BESPOKE ATELIER",
@@ -24,6 +25,7 @@ export const customizer = {
       title: "SELECT YOUR COLLAR & CUFF STYLE",
       subtitle: "Choose your preferred collar style and cuff style for your shirt.",
     },
+    { breadcrumb: "STITCH FINISH", title: "Convert to Hand-Stitch Shirt?", subtitle: "Upgrade your shirt with our signature hand-stitch finish." },
     { breadcrumb: "REVIEW & CONFIRM", title: "REVIEW YOUR SELECTION", subtitle: "Your custom shirt summary. Review and confirm your perfect fit." },
   ],
   chestLabel: "CHEST SIZE (IN INCHES)",

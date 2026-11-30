@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
   freeShippingThreshold: 0,
   // Added per unit for items ordered with bespoke customization.
   customizationFee: 0,
+  handStitchFee: 1500,
   codEnabled: false,
   upiEnabled: true,
   upiId: "suitoholic@okaxis",

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Eye, RotateCcw, Save } from "lucide-react";
 import { contentDefaults, contentSections, type ContentKey } from "@/content/registry";
 import { mergeContent } from "@/content/merge";
+import { withStitchFinishStep } from "@/content/customizerSteps";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useAdminApi } from "@/lib/admin/api";
 import { formatDate, toApiError } from "@/lib/admin/format";
@@ -70,7 +71,9 @@ function Editor({ sectionKey, label, description, previewPath }: { sectionKey: C
   }, [sectionKey, nonce]);
 
   const stored = loaded?.stored ?? null;
-  const original = useMemo(() => (stored ? mergeContent(defaults, stored.data) : undefined), [defaults, stored]);
+  const original = useMemo(() => (
+    stored ? mergeContent(defaults, sectionKey === "customizer" ? withStitchFinishStep(stored.data) : stored.data) : undefined
+  ), [defaults, sectionKey, stored]);
   const value = draft === undefined ? original : draft;
   const dirty = draft !== undefined && JSON.stringify(draft) !== JSON.stringify(original);
   useUnsavedChanges(dirty);

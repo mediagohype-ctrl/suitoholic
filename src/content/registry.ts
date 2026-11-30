@@ -70,7 +70,7 @@ export const contentSections: ContentSectionMeta[] = [
   { key: "atelierBanner", label: "Atelier Editorial Banner", group: "Home Page", description: "Full-width editorial banner on the homepage.", previewPath: "/" },
   { key: "shopPage", label: "Shop Page", group: "Shop & Product", description: "Shop headings, filters and sort labels.", previewPath: "/shop" },
   { key: "productPage", label: "Product Page", group: "Shop & Product", description: "Product page labels, assurance badges and detail gallery.", previewPath: "/shop" },
-  { key: "customizer", label: "Bespoke Customizer (Add to Bag)", group: "Bag & Checkout", description: "Steps and options of the 6-step customizer: chest sizes, body types, heights, collars, cuffs, threads.", previewPath: "/shop" },
+  { key: "customizer", label: "Bespoke Customizer (Add to Bag)", group: "Bag & Checkout", description: "Seven steps, including Stitch Finish at step 6 and Review & Confirm at step 7.", previewPath: "/shop" },
   { key: "bag", label: "Bag, Checkout & Tracking", group: "Bag & Checkout", description: "Copy for the bag, checkout, confirmation and order tracking pages.", previewPath: "/cart" },
   { key: "aboutPage", label: "About Us Page", group: "Pages", description: "All sections of the About page.", previewPath: "/about" },
   { key: "customShirtPage", label: "Custom Fit Page", group: "Pages", description: "All sections of the Custom Fit configurator page.", previewPath: "/custom-shirt" },

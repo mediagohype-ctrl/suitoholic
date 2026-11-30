@@ -1,7 +1,7 @@
 import { many, one, withTransaction } from "../db/pool.js";
 import { ApiError } from "../utils/ApiError.js";
 import { formatPrice } from "../utils/format.js";
-import { priceLines } from "./cart.service.js";
+import { assertStitchFinish, priceLines } from "./cart.service.js";
 import { notifyLowStock } from "./notification.service.js";
 import { getSettings } from "./settings.service.js";
 
@@ -92,7 +92,7 @@ export async function checkout({ cartId, customer, shippingAddress, paymentMetho
 
     const lines = await many(
       `SELECT ci.id, ci.product_id, ci.quantity, ci.size, ci.customization,
-              p.slug, p.name, p.image, p.price AS unit_price, p.active, p.stock
+              p.slug, p.name, p.image, p.price AS unit_price, p.active, p.stock, p.stitch_finishes, p.hand_stitch_fee
        FROM cart_items ci JOIN products p ON p.id = ci.product_id
        WHERE ci.cart_id = $1 ORDER BY ci.id FOR UPDATE OF p`,
       [cartId],
@@ -104,6 +104,7 @@ export async function checkout({ cartId, customer, shippingAddress, paymentMetho
     const needed = new Map();
     for (const l of lines) {
       if (!l.active) throw ApiError.conflict(`${l.name} is no longer available. Please remove it from your bag.`);
+      assertStitchFinish(l, l.customization);
       needed.set(l.product_id, (needed.get(l.product_id) ?? 0) + l.quantity);
     }
     for (const l of lines) {

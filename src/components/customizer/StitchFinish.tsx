@@ -42,15 +42,16 @@ export function StitchPreview({ finish, showFabricReference, colorFilterId }: {
   );
 }
 
-export function StitchOptions({ finish, onChange, price, colorFilterId }: {
+export function StitchOptions({ finish, options, onChange, price, colorFilterId }: {
   finish: StitchFinish;
+  options: readonly StitchFinish[];
   onChange: (finish: StitchFinish) => void;
   price: string;
   colorFilterId?: string;
 }) {
   return (
     <div className="space-y-2 py-1.5">
-      <div className="grid grid-cols-3 divide-x divide-[#e3cdbb] border-y border-[#e3cdbb] py-2 text-center">
+      {options.includes("hand") && <div className="grid grid-cols-3 divide-x divide-[#e3cdbb] border-y border-[#e3cdbb] py-2 text-center">
         {benefits.map(({ icon: Icon, title, detail }) => (
           <div key={title} className="px-1.5 sm:px-3">
             <Icon aria-hidden="true" className="mx-auto mb-1 text-[#a66032]" size={21} />
@@ -58,10 +59,10 @@ export function StitchOptions({ finish, onChange, price, colorFilterId }: {
             <p className="mt-1 font-serif-luxury text-[11px] italic leading-tight sm:text-sm">{detail}</p>
           </div>
         ))}
-      </div>
+      </div>}
       <fieldset className="space-y-2">
         <legend className="sr-only">Choose a stitch finish</legend>
-        {finishes.map((option) => (
+        {finishes.filter((option) => options.includes(option)).map((option) => (
           <label key={option} className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2 sm:gap-3 sm:px-4 ${finish === option ? "border-[#b87851] bg-[#fff8ef]" : "border-[#e9d8c7] bg-[#fffaf4]/50"}`}>
             <input
               type="radio"

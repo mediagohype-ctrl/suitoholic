@@ -49,6 +49,8 @@ export interface AdminProduct {
   tag?: string;
   stock: number | null;
   customizable: boolean;
+  stitchFinishes?: import("@/lib/stitch").StitchFinish[];
+  handStitchFee?: number | null;
   featured: boolean;
   active: boolean;
   sortOrder: number;
@@ -173,6 +175,7 @@ export interface AdminSettings {
   shippingFee: number;
   freeShippingThreshold: number;
   customizationFee: number;
+  handStitchFee: number;
   codEnabled: boolean;
   upiEnabled: boolean;
   upiId: string;

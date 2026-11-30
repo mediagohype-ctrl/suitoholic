@@ -13,7 +13,7 @@ import { useWishlist } from "@/context/WishlistProvider";
 import { formatMoney } from "@/lib/api";
 import { StitchOptions, StitchPreview } from "@/components/customizer/StitchFinish";
 import { StitchPhotoColor, stitchPhotoFilter } from "@/components/customizer/StitchPhotoColor";
-import { getStitchDetailPhoto, HAND_STITCH_FEE, STITCH_LABEL, type StitchFinish } from "@/lib/stitch";
+import { getStitchDetailPhoto, STITCH_FINISHES, STITCH_LABEL, type StitchFinish } from "@/lib/stitch";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import type { CustomFit, ProductItem } from "@/lib/types";
 
@@ -32,6 +32,8 @@ export interface CustomizationModalProduct {
   category?: string;
   fabric?: string;
   colorways?: ProductItem["colorways"];
+  stitchFinishes?: ProductItem["stitchFinishes"];
+  handStitchFee?: ProductItem["handStitchFee"];
 }
 
 interface CustomizationModalProps {
@@ -300,7 +302,7 @@ export default function CustomizationModal({
   onConfirmCustomization,
 }: CustomizationModalProps) {
   const c = useContent("customizer");
-  const { currencySymbol } = useSettings();
+  const { currencySymbol, handStitchFee } = useSettings();
   const { products } = useCatalog();
   const { addItem } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -320,7 +322,7 @@ export default function CustomizationModal({
     shirtColor: "white",
   });
 
-  const [stitchFinish, setStitchFinish] = useState<StitchFinish>("standard");
+  const [selectedStitchFinish, setStitchFinish] = useState<StitchFinish>("standard");
   const [currentStep, setCurrentStep] = useState<number>(1);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const [activeItem, setActiveItem] = useState<CustomizationModalProduct | ProductItem | null>(() => product);
@@ -353,6 +355,9 @@ export default function CustomizationModal({
     }
   }
   const isFullSleeve = customFit.sleeveType === "full";
+  const stitchFinishes = activeItem?.stitchFinishes ?? STITCH_FINISHES;
+  const stitchFinish = stitchFinishes.includes(selectedStitchFinish) ? selectedStitchFinish : stitchFinishes[0];
+  const stitchFee = activeItem?.handStitchFee ?? handStitchFee;
   const stitchColorFilterId = activeItem?.slug === CORAL_PRODUCT_SLUG ? stitchColorId : undefined;
   const includesInitials = isFullSleeve && wantsInitials;
   const showInitialsPanel = currentStep === 5 && includesInitials;
@@ -427,6 +432,10 @@ export default function CustomizationModal({
     e.stopPropagation();
     setAddingId(sister.id);
     try {
+      const availableFinishes = sister.stitchFinishes ?? STITCH_FINISHES;
+      if (!availableFinishes.includes(stitchFinish)) {
+        throw new Error(`${sister.name} is unavailable with ${STITCH_LABEL[stitchFinish]}. Select the shirt to review its finish options.`);
+      }
       await addItem({
         productId: sister.id,
         quantity: 1,
@@ -485,7 +494,7 @@ export default function CustomizationModal({
   if (!isOpen) return null;
 
   const totalSteps = 7;
-  const stepCopy = (n: number) => c.steps[n === 7 && c.steps.length === 6 ? 5 : n - 1] ?? { breadcrumb: "REVIEW & CONFIRM", title: "REVIEW YOUR SELECTION", subtitle: "Review and confirm your perfect fit." };
+  const stepCopy = (n: number) => c.steps[n - 1] ?? { breadcrumb: "REVIEW & CONFIRM", title: "REVIEW YOUR SELECTION", subtitle: "Review and confirm your perfect fit." };
 
   // Selections in"YOUR SELECTION" are shown strictly up to the active step;
   // going back (e.g. from Step 6 to Step 2) dynamically hides future step choices.
@@ -794,7 +803,7 @@ export default function CustomizationModal({
                       {currentStep !== 7 && <p className="font-['Playfair_Display',Georgia,serif] italic font-bold text-[12.5px] sm:text-[13.5px] lg:text-[14px] text-[#140D09] text-center mt-1 sm:mt-1.5 mb-1 sm:mb-1.5 leading-snug tracking-tight sm:tracking-normal sm:whitespace-nowrap">
                         {currentStep === 5 && !isFullSleeve
                           ? "Tailor the perfect collar curvature for your half sleeve shirt."
-                          : currentStep === 6 ? "Upgrade your shirt with our signature hand-stitch finish." : stepCopy(currentStep).subtitle}
+                          : stepCopy(currentStep).subtitle}
                       </p>}
                     </div>
                   </div>
@@ -1385,7 +1394,7 @@ export default function CustomizationModal({
                     )}
 
                     {currentStep === 6 && (
-                      <StitchOptions finish={stitchFinish} onChange={setStitchFinish} price={formatMoney(HAND_STITCH_FEE, currencySymbol)} colorFilterId={stitchColorFilterId} />
+                      <StitchOptions finish={stitchFinish} options={stitchFinishes} onChange={setStitchFinish} price={formatMoney(stitchFee, currencySymbol)} colorFilterId={stitchColorFilterId} />
                     )}
 
                     {/* STEP 7: REVIEW */}
@@ -1624,7 +1633,7 @@ export default function CustomizationModal({
                                   6. Stitch Finish
                                 </span>
                                 <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                  {STITCH_LABEL[stitchFinish]}{stitchFinish === "hand" && ` · +${formatMoney(HAND_STITCH_FEE, currencySymbol)}`}
+                                  {STITCH_LABEL[stitchFinish]}{stitchFinish === "hand" && ` · +${formatMoney(stitchFee, currencySymbol)}`}
                                 </span>
                               </div>
                             </div>

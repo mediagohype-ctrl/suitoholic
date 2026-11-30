@@ -44,7 +44,7 @@ const CONTACT_METHODS: Record<string, string> = {
 
 export default function ContactPage() {
   const bannerMedia = useBannerMedia();
-  const bannerImage = bannerMedia("contact-hero", "/banners/contact-tailoring-banner.jpg");
+  const bannerImage = bannerMedia("contact-hero", "/banners/contact-tailoring-studio.png");
   // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");

@@ -40,7 +40,7 @@ export default function AdminBannersPage() {
     },
     {
       name: "Shop", href: "/shop", banners: [
-        { id: "shop-all", label: "Shop All", image: "/banners/shop-warm-conversation-over-tea.webp" },
+        { id: "shop-all", label: "Shop All", image: "/banners/shop-tailored-shirts-tea.png" },
         ...shopCollections.map(({ title, id, heroImage }) => ({ id: `shop-${id}`, label: title, href: shopCategoryHref(id), image: heroImage })),
         ...categories.filter(({ id }) => id !== "all" && !shopCollections.some((collection) => collection.id === id))
           .map(({ title, id, bgImage, image }) => ({
@@ -63,7 +63,7 @@ export default function AdminBannersPage() {
     },
     {
       name: "Fabrics", href: "/fabrics", banners: [
-        { id: "fabrics-hero", label: "Formal Fabrics", image: "/banners/formal-fabrics-hero.jpg" },
+        { id: "fabrics-hero", label: "Formal Fabrics", image: "/banners/formal-fabrics-studio.png" },
         ...HERO_FABRIC_ITEMS.map(({ id, title, image }) => ({ id: `fabrics-${id}`, label: title, image })),
       ],
     },
@@ -73,7 +73,7 @@ export default function AdminBannersPage() {
         { id: "about-commitment", label: "Our Commitment", image: "/about_commitment_light_banner.jpg" },
       ],
     },
-    { name: "Contact", href: "/contact", banners: [{ id: "contact-hero", label: "Main Hero", image: "/banners/contact-tailoring-banner.jpg" }] },
+    { name: "Contact", href: "/contact", banners: [{ id: "contact-hero", label: "Main Hero", image: "/banners/contact-tailoring-studio.png" }] },
     { name: "Account", href: "/account", banners: [{ id: "account-sign-in", label: "Sign-in Banner", image: "/banners/outfit_hero_suit_light.jpg" }] },
   ];
 

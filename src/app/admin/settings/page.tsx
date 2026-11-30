@@ -33,11 +33,12 @@ export default function SettingsPage() {
 
 type Form = Omit<
   AdminSettings,
-  "shippingFee" | "freeShippingThreshold" | "customizationFee" | "abandonedCartHours" | "lowStockThreshold" | "advancePaymentPercentage"
+  "shippingFee" | "freeShippingThreshold" | "customizationFee" | "handStitchFee" | "abandonedCartHours" | "lowStockThreshold" | "advancePaymentPercentage"
 > & {
   shippingFee: number | "";
   freeShippingThreshold: number | "";
   customizationFee: number | "";
+  handStitchFee: number | "";
   abandonedCartHours: number | "";
   lowStockThreshold: number | "";
   advancePaymentPercentage: number | "";
@@ -49,6 +50,7 @@ function SettingsForm({ initial, onSaved }: { initial: AdminSettings; onSaved: (
   const { isAdmin } = useAdminAuth();
   const normalizedInitial: Form = {
     ...initial,
+    handStitchFee: initial.handStitchFee ?? 1500,
     lowStockThreshold: initial.lowStockThreshold ?? 10,
     lowStockNotifyEmail: initial.lowStockNotifyEmail ?? true,
     lowStockNotifyWhatsapp: initial.lowStockNotifyWhatsapp ?? false,
@@ -77,6 +79,7 @@ function SettingsForm({ initial, onSaved }: { initial: AdminSettings; onSaved: (
         shippingFee: num(form.shippingFee),
         freeShippingThreshold: num(form.freeShippingThreshold),
         customizationFee: num(form.customizationFee),
+        handStitchFee: num(form.handStitchFee),
         abandonedCartHours: Math.round(num(form.abandonedCartHours)) || 24,
         lowStockThreshold: Math.max(1, Math.round(num(form.lowStockThreshold))) || 10,
         advancePaymentPercentage: Math.min(99, Math.max(1, Math.round(num(form.advancePaymentPercentage)))) || 20,
@@ -84,6 +87,7 @@ function SettingsForm({ initial, onSaved }: { initial: AdminSettings; onSaved: (
       const saved = await request<AdminSettings>("/settings", { method: "PUT", body });
       const normalizedSaved: Form = {
         ...saved,
+        handStitchFee: saved.handStitchFee ?? 1500,
         lowStockThreshold: saved.lowStockThreshold ?? 10,
         lowStockNotifyEmail: saved.lowStockNotifyEmail ?? true,
         lowStockNotifyWhatsapp: saved.lowStockNotifyWhatsapp ?? false,
@@ -143,6 +147,16 @@ function SettingsForm({ initial, onSaved }: { initial: AdminSettings; onSaved: (
               min={0}
               step="any"
               hint="Added for each customised piece."
+              disabled={readOnly}
+            />
+            <NumberField
+              label="Hand-Stitch surcharge (per shirt)"
+              value={form.handStitchFee}
+              onValue={(value) => set("handStitchFee", value)}
+              error={errors.handStitchFee}
+              min={0}
+              step={0.01}
+              hint="Shown in step 6 of 7. Enter 0 to offer Hand-Stitch at no extra charge."
               disabled={readOnly}
             />
             <NumberField

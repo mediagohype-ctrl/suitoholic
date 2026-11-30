@@ -52,6 +52,8 @@ export function toProduct(row, currencySymbol = "₹") {
     tag: row.tag || undefined,
     stock: row.stock,
     customizable: row.customizable,
+    stitchFinishes: row.stitch_finishes,
+    handStitchFee: row.hand_stitch_fee,
     featured: row.featured,
     active: row.active,
     sortOrder: row.sort_order,
@@ -97,12 +99,14 @@ const PRODUCT_COLUMNS = {
   tag: "tag",
   stock: "stock",
   customizable: "customizable",
+  stitchFinishes: "stitch_finishes",
+  handStitchFee: "hand_stitch_fee",
   featured: "featured",
   active: "active",
   sortOrder: "sort_order",
 };
 
-const JSON_COLUMNS = new Set(["mobile_title", "gallery", "colorways"]);
+const JSON_COLUMNS = new Set(["mobile_title", "gallery", "colorways", "stitch_finishes"]);
 
 /** Builds column/value lists from a camelCase input object for INSERT/UPDATE. */
 function toColumns(input, map) {
