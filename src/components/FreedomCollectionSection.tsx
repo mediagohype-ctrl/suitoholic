@@ -26,7 +26,7 @@ export default function FreedomCollectionSection() {
   };
 
   return (
-    <section aria-labelledby="collection-freedom" className="w-full bg-[#FBF9F4] border-b border-[#E5E3DD]">
+    <section aria-labelledby="collection-freedom" className="w-full bg-[#F1ECE1] border-b border-[#E5E3DD]">
       {/* Section Header */}
       <h2
         id="collection-freedom"

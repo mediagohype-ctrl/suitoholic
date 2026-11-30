@@ -13,14 +13,14 @@ export default function AboutPage() {
   const bannerImage = bannerMedia("about-hero", "/banners/tailoring-with-care-and-precision.png");
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#FBF9F4] text-black antialiased">
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F1ECE1] text-black antialiased">
       {/* Global Header */}
       <Header activeTab="about" forceSolid />
 
       {/* ========================================================================= */}
       {/* 1. HERO SECTION:"Tailoring with Care and Precision" (Light Atelier Aesthetic) */}
       {/* ========================================================================= */}
-      <section aria-labelledby="about-hero-heading" className="relative h-svh w-full overflow-hidden bg-[#FBF9F4]">
+      <section aria-labelledby="about-hero-heading" className="relative h-svh w-full overflow-hidden bg-[#F1ECE1]">
         <div
           aria-hidden="true"
           style={{ backgroundImage: `url(${JSON.stringify(bannerImage)})` }}

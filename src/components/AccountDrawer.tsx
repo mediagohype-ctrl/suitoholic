@@ -37,7 +37,7 @@ export default function AccountDrawer({ isOpen, onClose }: AccountDrawerProps) {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-[#FBF9F4] border-l border-[#E5E3DD] shadow-2xl flex flex-col text-black relative z-10 animate-in slide-in-from-right duration-300">
+        <div className="w-screen max-w-md bg-[#F1ECE1] border-l border-[#E5E3DD] shadow-2xl flex flex-col text-black relative z-10 animate-in slide-in-from-right duration-300">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4.5 bg-white border-b border-[#E5E3DD]">
             <div className="flex items-center gap-2.5">

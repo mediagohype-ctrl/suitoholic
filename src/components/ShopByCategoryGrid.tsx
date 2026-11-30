@@ -114,7 +114,7 @@ export default function ShopByCategoryGrid() {
               <Link
                 key={`${index}-${item.title}`}
                 href={item.href ||"/shop"}
-                className="relative w-full min-w-[85vw] sm:min-w-[calc((100vw-5px)/2)] lg:min-w-[calc((100vw-10px)/3)] lg:w-[calc((100vw-10px)/3)] aspect-[3/4.2] sm:aspect-[3/4] lg:aspect-[3/3.8] shrink-0 overflow-hidden bg-[#FBF9F4] group/card block cursor-pointer"
+                className="relative w-full min-w-[85vw] sm:min-w-[calc((100vw-5px)/2)] lg:min-w-[calc((100vw-10px)/3)] lg:w-[calc((100vw-10px)/3)] aspect-[3/4.2] sm:aspect-[3/4] lg:aspect-[3/3.8] shrink-0 overflow-hidden bg-[#F1ECE1] group/card block cursor-pointer"
               >
                 {/* Default Portrait Image */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -129,7 +129,7 @@ export default function ShopByCategoryGrid() {
 
                 {/* Hover Image: Full Tailored Shirt View */}
                 {hoverImage && (
-                  <div className="absolute inset-0 w-full h-full bg-[#FBF9F4] opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 ease-out z-10 overflow-hidden pointer-events-none">
+                  <div className="absolute inset-0 w-full h-full bg-[#F1ECE1] opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 ease-out z-10 overflow-hidden pointer-events-none">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={hoverImage}

@@ -21,7 +21,7 @@ export default function AtelierConsultationBanner({
   ctaHref ="/custom-shirt#appointment-booking",
 }: AtelierConsultationBannerProps) {
   return (
-    <section className="relative w-full bg-[#FBF9F4] py-10 sm:py-14">
+    <section className="relative w-full bg-[#F1ECE1] py-10 sm:py-14">
       <div className="max-w-[1740px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border border-[#E5E3DD] rounded-[24px] sm:rounded-[36px] py-16 sm:py-24 px-6 sm:px-12 text-center flex flex-col items-center shadow-sm">
           {/* Main Headline */}

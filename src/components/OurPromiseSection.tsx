@@ -21,7 +21,7 @@ export default function OurPromiseSection({
   ctaHref ="/custom-shirt#appointment-booking",
 }: OurPromiseSectionProps) {
   return (
-    <section className="relative w-full bg-[#FBF9F4] flex items-center justify-center overflow-hidden py-16 sm:py-20 lg:py-24 border-t border-[#E5E3DD]">
+    <section className="relative w-full bg-[#F1ECE1] flex items-center justify-center overflow-hidden py-16 sm:py-20 lg:py-24 border-t border-[#E5E3DD]">
       {/* Central Editorial Content */}
       <div className="relative z-10 w-full max-w-4xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center">
         {/* Main Headline: Two-tone luxury typography matching website color palette */}

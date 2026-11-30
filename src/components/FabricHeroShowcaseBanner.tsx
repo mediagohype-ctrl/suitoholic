@@ -142,7 +142,7 @@ export default function FabricHeroShowcaseBanner({
   return (
     <section
       aria-label="Interactive Bespoke Fabric Weave Showcase"
-      className="relative w-full bg-[#FBF9F4] py-12 sm:py-16 lg:py-20 border-b border-[#E5E3DD]"
+      className="relative w-full bg-[#F1ECE1] py-12 sm:py-16 lg:py-20 border-b border-[#E5E3DD]"
     >
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -183,7 +183,7 @@ export default function FabricHeroShowcaseBanner({
             onTouchStart={() => setIsHovering(true)}
             onTouchEnd={() => setIsHovering(false)}
             onTouchMove={handleTouchMove}
-            className="relative w-full h-full overflow-hidden bg-[#FBF9F4] cursor-crosshair group"
+            className="relative w-full h-full overflow-hidden bg-[#F1ECE1] cursor-crosshair group"
           >
             {/* Base Fabric Texture with Dynamic Zoom Origin */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

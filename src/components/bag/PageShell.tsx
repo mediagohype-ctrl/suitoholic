@@ -19,7 +19,7 @@ export default function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF9F4] text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
       <Header />
       <main className="relative z-10 flex-1 w-full max-w-[1300px] mx-auto px-4 sm:px-8 lg:px-12 pt-36 sm:pt-44 lg:pt-48 pb-10">
         <div className="text-center mb-8 sm:mb-10">

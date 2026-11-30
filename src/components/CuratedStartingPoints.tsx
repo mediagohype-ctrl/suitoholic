@@ -80,7 +80,7 @@ export default function CuratedStartingPoints({
   const { openCustomizer } = useCustomizer();
 
   return (
-    <section id="curated-starting-points" className="relative w-full pt-14 sm:pt-20 lg:pt-24 pb-12 sm:pb-16 lg:pb-20 border-b border-[#E5E3DD] bg-[#FBF9F4] overflow-hidden px-0">
+    <section id="curated-starting-points" className="relative w-full pt-14 sm:pt-20 lg:pt-24 pb-12 sm:pb-16 lg:pb-20 border-b border-[#E5E3DD] bg-[#F1ECE1] overflow-hidden px-0">
       {/* Section Header: Refined Modern Luxury Heading (Aligned Left) */}
       <div className="text-left mb-6 sm:mb-8 lg:mb-10 px-4 sm:px-6 lg:px-8">
         <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
@@ -98,7 +98,7 @@ export default function CuratedStartingPoints({
             {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (10px Radius) */}
             <div
               onClick={() => onSelectLook(item)}
-              className="relative w-full aspect-[254/350] rounded-[10px] overflow-hidden bg-[#FBF9F4] transition-all duration-300 cursor-pointer block"
+              className="relative w-full aspect-[254/350] rounded-[10px] overflow-hidden bg-[#F1ECE1] transition-all duration-300 cursor-pointer block"
             >
               {/* Top-Right Floating Outline Heart Wishlist Icon */}
               <button
@@ -135,7 +135,7 @@ export default function CuratedStartingPoints({
 
               {/* Hover Image */}
               {item.hoverImage && (
-                <div className="absolute inset-0 w-full h-full bg-[#FBF9F4] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out z-10 overflow-hidden pointer-events-none">
+                <div className="absolute inset-0 w-full h-full bg-[#F1ECE1] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out z-10 overflow-hidden pointer-events-none">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.hoverImage}

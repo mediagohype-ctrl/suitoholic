@@ -171,7 +171,7 @@ export default function OrderConfirmationPage() {
                 <ul className="divide-y divide-[#E5E3DD]">
                   {(order.items ?? []).map((item) => (
                     <li key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                      <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-[#FBF9F4] border border-[#E5E3DD] shrink-0">
+                      <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-[#F1ECE1] border border-[#E5E3DD] shrink-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.image} alt={item.name} className="w-full h-full object-cover object-top" />
                       </div>

@@ -157,7 +157,7 @@ export function CustomizerModalProvider({ children }: { children: React.ReactNod
 
             {/* Header With Product Info */}
             <div className="flex items-center gap-4 border-b border-[#E5E3DD] pb-5 pr-10">
-              <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#FBF9F4] border border-[#E5E3DD] shrink-0">
+              <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#F1ECE1] border border-[#E5E3DD] shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={getProductImage(choiceProduct)}
@@ -192,7 +192,7 @@ export function CustomizerModalProvider({ children }: { children: React.ReactNod
               {/* OPTION 1: Add With Current Customization (Direct To Bag) */}
               <div
                 onClick={() => handleAddWithCurrentSelection(choiceProduct)}
-                className="group relative p-4 sm:p-5 rounded-2xl border-2 border-black bg-[#F5F4F0] hover:bg-[#FBF9F4] transition-all cursor-pointer shadow-sm hover:shadow"
+                className="group relative p-4 sm:p-5 rounded-2xl border-2 border-black bg-[#F5F4F0] hover:bg-[#F1ECE1] transition-all cursor-pointer shadow-sm hover:shadow"
               >
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
@@ -247,7 +247,7 @@ export function CustomizerModalProvider({ children }: { children: React.ReactNod
                       Option 2 • Start From Step 1
                     </span>
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-[#FBF9F4] group-hover:bg-black text-black group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                      <div className="w-7 h-7 rounded-full bg-[#F1ECE1] group-hover:bg-black text-black group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                         <Scissors size={14} />
                       </div>
                       <h4 className="text-sm font-bold text-black uppercase tracking-wide">

@@ -418,7 +418,7 @@ export default function PrestigeMillsGrid() {
       ref={sectionRef}
       onMouseMove={handleSectionMouseMove}
       aria-label="World-Renowned Textile Mills Partner Showcase"
-      className="relative w-full bg-[#FBF9F4] py-14 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12 xl:px-16 border-b border-[#E5E3DD] overflow-hidden"
+      className="relative w-full bg-[#F1ECE1] py-14 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12 xl:px-16 border-b border-[#E5E3DD] overflow-hidden"
     >
       {/* Loom Thread Guide Lines (Static Texture) */}
       <div

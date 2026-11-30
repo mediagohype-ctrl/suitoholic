@@ -120,7 +120,7 @@ export default function SeeBeforeYouStitchSection() {
   return (
     <section 
       aria-label="See Before You Stitch"
-      className="relative w-full bg-[#FBF9F4] min-h-[100dvh] md:h-[100dvh] md:max-h-[100dvh] flex flex-col justify-between py-2 sm:py-3 md:py-4 px-4 sm:px-6 lg:px-8 border-b border-[#E5E3DD] overflow-hidden font-sans"
+      className="relative w-full bg-[#F1ECE1] min-h-[100dvh] md:h-[100dvh] md:max-h-[100dvh] flex flex-col justify-between py-2 sm:py-3 md:py-4 px-4 sm:px-6 lg:px-8 border-b border-[#E5E3DD] overflow-hidden font-sans"
     >
       <div className="w-full max-w-[1280px] mx-auto flex flex-col justify-between h-full my-auto">
         

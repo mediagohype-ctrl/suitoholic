@@ -71,7 +71,7 @@ export default function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-8">
-        <div className="w-screen max-w-[95vw] sm:max-w-[560px] md:max-w-[620px] lg:max-w-[660px] bg-[#FBF9F4] border-l border-[#E5E3DD] shadow-2xl flex flex-col text-black relative z-10 animate-in slide-in-from-right duration-300">
+        <div className="w-screen max-w-[95vw] sm:max-w-[560px] md:max-w-[620px] lg:max-w-[660px] bg-[#F1ECE1] border-l border-[#E5E3DD] shadow-2xl flex flex-col text-black relative z-10 animate-in slide-in-from-right duration-300">
           {/* Drawer Header */}
           <div className="flex items-center justify-between px-6 py-4.5 bg-white border-b border-[#E5E3DD]">
             <div className="flex items-center gap-2.5">

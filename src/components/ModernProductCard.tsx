@@ -58,7 +58,7 @@ export default function ModernProductCard({
   return (
     <div className="flex flex-col w-full">
       {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (or 508:350 for Wide Span) */}
-      <div className={`relative w-full ${imageAspect} rounded-[10px] overflow-hidden bg-[#FBF9F4]`}>
+      <div className={`relative w-full ${imageAspect} rounded-[10px] overflow-hidden bg-[#F1ECE1]`}>
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}
@@ -69,7 +69,7 @@ export default function ModernProductCard({
               onCardClick(product);
             }
           }}
-          className="block relative w-full h-full overflow-hidden rounded-[10px] bg-[#FBF9F4]"
+          className="block relative w-full h-full overflow-hidden rounded-[10px] bg-[#F1ECE1]"
         >
           {/* Default Image */}
           <CatalogImage

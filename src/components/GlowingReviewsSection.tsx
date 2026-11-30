@@ -128,7 +128,7 @@ export default function GlowingReviewsSection() {
               className="flex flex-col h-full group"
             >
               {/* Individual Image */}
-              <div className="relative aspect-[3/3.9] sm:aspect-[3/4] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#FBF9F4] border border-[#E5E3DD] shadow-xs">
+              <div className="relative aspect-[3/3.9] sm:aspect-[3/4] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#F1ECE1] border border-[#E5E3DD] shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}

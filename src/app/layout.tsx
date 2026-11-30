@@ -85,7 +85,7 @@ export default async function RootLayout({
           {fontStylesheets.map((href) => <link key={href} rel="stylesheet" href={href} />)}
         </noscript>
       </head>
-      <body suppressHydrationWarning className="min-h-full w-full flex flex-col bg-[#FBF9F4] text-[#000000] relative selection:bg-[#000000] selection:text-white font-sans">
+      <body suppressHydrationWarning className="min-h-full w-full flex flex-col bg-[#F1ECE1] text-[#000000] relative selection:bg-[#000000] selection:text-white font-sans">
         {/* Global BLUORNG Warm Alabaster Canvas Atmosphere */}
         <StudioBackground />
 
