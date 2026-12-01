@@ -770,7 +770,7 @@ export default function CustomizationModal({
                   {/* Stepper Header with Brand Accent */}
                   <div className="shrink-0 mb-0.5 sm:mb-1">
                     {/* SUITOHOLIC Brand Strip matching Reference Design */}
-                    <div className={currentStep === 7 ? "hidden" : "flex items-center justify-center gap-3 w-full mb-1"}>
+                    <div className="flex items-center justify-center gap-3 w-full mb-1">
                       <div className="h-[1.5px] w-14 sm:w-20 bg-[#8E6F57]" />
                       <span className="font-['Playfair_Display',Georgia,serif] text-[10.5px] sm:text-[11.5px] tracking-[0.28em] uppercase text-[#32241C] font-semibold">
                         SUITOHOLIC™
@@ -1488,173 +1488,99 @@ export default function CustomizationModal({
                           </div>
                         </div>
 
-                        {/* SECTION: YOUR SELECTION SUMMARY */}
-                        <div>
-                          {/* Divider Badge with Center Pill */}
-                          <div className="flex items-center gap-3 w-full my-1.5 sm:my-2">
-                            <div className="h-[1.5px] flex-1 bg-[#8E6F57]" />
-                            <span className="px-5 py-1 rounded-full bg-[#8A4418] text-white text-[10px] sm:text-[11px] font-extrabold tracking-[0.16em] uppercase shadow-[0_2px_6px_rgba(138,68,24,0.25)] shrink-0 font-sans">
-                              YOUR SELECTION SUMMARY
-                            </span>
-                            <div className="h-[1.5px] flex-1 bg-[#8E6F57]" />
-                          </div>
-
-                          {/* 6-Row Specification Strip matching Reference Image */}
-                          <div className="rounded-[16px] bg-[#F6EBDD] border-2 border-[#D9C4B0] overflow-hidden divide-y divide-[#EADCCE] shadow-xs [&>div]:py-1.5 [&>div>div:first-child]:h-9">
-                            {/* 1. FABRIC */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div className="w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
-                                <img
-                                  src={activeItem?.image || product?.image || "/customizer/review_fabric_thumb.jpg?v=7"}
-                                  alt={activeItemName || productName}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  1. FABRIC
+                        {/* SECTION: YOUR SELECTION SUMMARY (Compact single-line rows matching reference) */}
+                        <div className="mt-2">
+                          <div className="rounded-[16px] bg-[#FAF4EC] border border-[#E2D0BE] overflow-hidden divide-y divide-[#EADCCE] shadow-xs">
+                            {[
+                              {
+                                label: "FABRIC",
+                                value: activeItem?.name || activeItemName || productName,
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 3l9 9-9 9-9-9 9-9z" />
+                                    <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: "SIZE & FIT",
+                                value: `Chest Size: ${customFit.chestSize}"  |  ${reviewFitTitle || customFit.bodyFit}`,
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3-2 2h-4L8 4z" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: "HEIGHT",
+                                value: `${getHeightCleanTitle(customFit.height)} (${reviewHeight.heightRangeFormatted})`,
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="9" cy="5.5" r="2" />
+                                    <path d="M9 9v6m0 0l-2 5m2-5l2 5M6 12h6" />
+                                    <path d="M17 4v16m-1.5-16h3m-3 16h3m-1.5-8h1.5" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: "SLEEVE",
+                                value: `${reviewSleeve}  |  ${reviewPocket}`,
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M8 4l-4 3-1 9 3 1 1-6v9h10v-9l1 6 3-1-1-9-4-3-2 2h-4L8 4z" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: isFullSleeve ? "COLLAR & CUFF" : "COLLAR",
+                                value: isFullSleeve
+                                  ? `${selectedCollar?.title ?? customFit.collarStyle}  |  ${selectedCuff?.title ?? customFit.cuffStyle}`
+                                  : (selectedCollar?.title ?? customFit.collarStyle),
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M5 7c0-1.5 3-3 7-3s7 1.5 7 3v3l-4.5 4L12 11l-2.5 3L5 10V7z" />
+                                    <path d="M6 16h12v3a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-3z" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: "STITCH FINISH",
+                                value: stitchFinish === "hand"
+                                  ? `${STITCH_LABEL[stitchFinish]}  |  + ${formatMoney(stitchFee, currencySymbol)}`
+                                  : STITCH_LABEL[stitchFinish],
+                                icon: (
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M18 4l2 2-12 12-3 1 1-3L18 4z" />
+                                    <path d="M6 19c3 2 7 1 10-3" />
+                                  </svg>
+                                ),
+                                highlightRed: stitchFinish === "hand",
+                              },
+                              ...(showMonogram
+                                ? [{
+                                    label: "INITIALS",
+                                    value: `${customFit.initials.trim()} (${getInitialsThreadLabel(orderFit.threadColor)} Thread)`,
+                                    icon: (
+                                      <span className="font-serif text-[12px] font-bold tracking-tight leading-none">
+                                        A<span className="text-[10px]">B</span>
+                                      </span>
+                                    ),
+                                  }]
+                                : []),
+                            ].map((row) => (
+                              <div key={row.label} className="px-3.5 py-2 flex items-center gap-3">
+                                <div className="w-7 h-7 rounded-[7px] bg-gradient-to-b from-[#6B3B1F] to-[#4A2511] text-white text-[11px] font-bold flex items-center justify-center shrink-0 shadow-2xs">
+                                  {row.icon}
+                                </div>
+                                <span className="w-[105px] sm:w-[120px] shrink-0 text-[10px] sm:text-[10.5px] font-extrabold tracking-[0.06em] text-[#4A2511] uppercase font-sans">
+                                  {row.label}
                                 </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                  {activeItem?.name || activeItemName || productName}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* 2. SIZE & FIT */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div className="w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F8F4EE] shadow-2xs flex items-center justify-center p-0.5">
-                                <img
-                                  src={reviewFitPhoto ?? getMatchingShirtModel(
-                                    activeItem || product,
-                                    false,
-                                    asMannequinFit(customFit.bodyFit),
-                                  )}
-                                  alt="Size & Fit"
-                                  className="w-full h-full object-contain"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  2. SIZE & FIT
-                                </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block capitalize leading-snug font-sans">
-                                  Chest Size: {customFit.chestSize}&quot;<span className="font-bold text-[#8A4418]/60 px-2">|</span>{reviewFitTitle?.toLowerCase() || customFit.bodyFit}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* 3. HEIGHT */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div aria-hidden="true" className="flex w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] items-end justify-center rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] pb-0.5 shadow-2xs">
-                                <HeightSilhouetteIcon active className={`w-auto ${reviewHeight.title.startsWith("EXTRA") ? "h-full" : reviewHeight.title === "TALL HEIGHT" ? "h-[90%]" : "h-[80%]"}`} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  3. HEIGHT
-                                </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                  {getHeightCleanTitle(customFit.height)} ({reviewHeight.heightRangeFormatted})
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* 4. SLEEVE */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div className="w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
-                                <img
-                                  src={reviewSleevePhoto}
-                                  alt={`${reviewSleeve} ${reviewPocket.toLowerCase()}`}
-                                  className="w-full h-full object-contain p-0.5"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  4. SLEEVE
-                                </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block capitalize leading-snug font-sans">
-                                  {reviewSleeve}
-                                  <span className="font-bold text-[#8A4418]/60 px-2">|</span>
-                                  {reviewPocket}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* 5. COLLAR & CUFF */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div className="flex w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] items-center divide-x divide-[#DEC7B2] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
-                                {reviewFoldedPhoto ? (
-                                  <img
-                                    src={reviewFoldedPhoto}
-                                    style={{ filter: getCoralFoldedColorFilter(customFit.collarStyle, customFit.cuffStyle) }}
-                                    alt={`${selectedCollar?.title ?? customFit.collarStyle}, ${selectedCuff?.title ?? customFit.cuffStyle}`}
-                                    className="w-full h-full object-contain p-0.5"
-                                  />
-                                ) : (
-                                  <>
-                                    <img
-                                      src={(selectedCollar ?? COLLAR_OPTIONS[0]).image}
-                                      alt={selectedCollar?.title ?? customFit.collarStyle}
-                                      className="min-w-0 flex-1 h-full object-contain p-0.5"
-                                    />
-                                    {isFullSleeve && selectedCuff && (
-                                      <img src={selectedCuff.image} alt={selectedCuff.title} className="min-w-0 flex-1 h-full object-contain p-0.5" />
-                                    )}
-                                  </>
-                                )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  {isFullSleeve ? "5. COLLAR & CUFF" : "5. COLLAR STYLE"}
-                                </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                  {selectedCollar?.title ?? customFit.collarStyle}
-                                  {isFullSleeve && (
-                                    <>
-                                      <span className="font-bold text-[#8A4418]/60 px-2">|</span>
-                                      {selectedCuff?.title ?? customFit.cuffStyle}
-                                    </>
-                                  )}
+                                <span className="text-[#C8B29D] font-light select-none">|</span>
+                                <span className={`flex-1 min-w-0 truncate text-[12px] sm:text-[13px] font-bold font-sans ${row.highlightRed ? "text-[#8A2424]" : "text-[#14110E]"}`}>
+                                  {row.value}
                                 </span>
                               </div>
-                            </div>
-
-                            {/* 6. STITCH FINISH */}
-                            <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                              <div className="w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
-                                <img
-                                  src={getStitchDetailPhoto(stitchFinish)}
-                                  style={{ filter: stitchPhotoFilter(stitchColorFilterId, stitchFinish) }}
-                                  alt={`${STITCH_LABEL[stitchFinish]} reference in Coral Red Bengal Stripe`}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                  6. Stitch Finish
-                                </span>
-                                <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                  {STITCH_LABEL[stitchFinish]}{stitchFinish === "hand" && ` · +${formatMoney(stitchFee, currencySymbol)}`}
-                                </span>
-                              </div>
-                            </div>
-
-                        {/* Initials are an optional detail of the collar and cuff step. */}
-                        {showMonogram && (
-                          <div className="py-2.5 px-3 sm:py-3 sm:px-4 flex items-center gap-3 sm:gap-3.5">
-                            <div className="flex w-[76px] h-[36px] sm:w-[86px] sm:h-[40px] md:w-[94px] md:h-[44px] items-center rounded-[8px] overflow-hidden border border-[#DEC7B2] shrink-0 bg-[#F4EDE4] shadow-2xs">
-                              <InitialsCuffPreview initials={orderFit.initials} threadColor={orderFit.threadColor} cuffId={selectedCuff?.id ?? CUFF_OPTIONS[0].id} className="w-full" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[0.09em] text-[#8A4418] uppercase block leading-tight font-sans">
-                                INITIALS
-                              </span>
-                              <span className="text-[13px] sm:text-[14.5px] font-bold text-[#14110E] block leading-snug font-sans">
-                                {customFit.initials.trim()}
-                                {` (${getInitialsThreadLabel(orderFit.threadColor)} Thread)`}
-                              </span>
-                            </div>
-                          </div>
-                        )}
+                            ))}
                           </div>
                         </div>
 

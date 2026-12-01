@@ -479,9 +479,86 @@ export default function ProductDetailPage() {
                       {activeProduct.price.replace(/[\d,.]+/, Number(activeProduct.compareAtPrice).toLocaleString("en-IN"))}
                     </span>
                   ) : null}
-                  {discount > 0 && <span className="text-sm font-semibold text-[#29493d]">{discount}% off</span>}
+                  {discount > 0 && <span className="text-sm font-semibold text-[#29493d]">{discount}% Off</span>}
                 </div>
-                <p className="mt-1.5 text-xs text-neutral-600">{c.taxNote}</p>
+
+                {/* Green Dashed Coupon Offer Box */}
+                {activeProduct.rawPrice > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof navigator !== "undefined" && navigator.clipboard) {
+                        void navigator.clipboard.writeText("WELCOME10");
+                      }
+                      showToast("Coupon WELCOME10 copied! Apply at checkout for 10% off.");
+                    }}
+                    className="mt-3 w-full flex items-center justify-between border border-dashed border-[#1B8A4B] bg-[#F4FBF6] hover:bg-[#EAF7EE] px-3.5 py-2.5 text-left transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#1B8A4B]">
+                      <span className="inline-flex items-center justify-center rounded border border-[#1B8A4B] px-1 text-[10px] font-bold">
+                        %
+                      </span>
+                      <span>
+                        Get this as low as{" "}
+                        <strong>
+                          ₹{Math.round(activeProduct.rawPrice * 0.9).toLocaleString("en-IN")}
+                        </strong>{" "}
+                        <span className="text-[11px] opacity-80">(Code: WELCOME10)</span>
+                      </span>
+                    </span>
+                    <ArrowRight size={14} className="text-[#1B8A4B] shrink-0" />
+                  </button>
+                )}
+
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-neutral-600">
+                  <span className="inline-flex size-4 items-center justify-center rounded-full border border-neutral-400 text-[10px] font-semibold">
+                    i
+                  </span>
+                  <span>Final Price inclusive of all taxes</span>
+                </p>
+
+                {/* Style / Color Variants (Similar shirts in different colors) */}
+                {(() => {
+                  const sameCategory = (products || []).filter(
+                    (p) =>
+                      p.image &&
+                      p.slug !== activeProduct.slug &&
+                      p.category === activeProduct.category
+                  );
+                  const styleItems = [activeProduct, ...sameCategory.slice(0, 3)];
+                  if (styleItems.length <= 1) return null;
+                  return (
+                    <div className="mt-4">
+                      <p className="text-sm font-bold text-black mb-2.5">
+                        Style : <span className="font-semibold">{selectedColor?.name || activeProduct.name}</span>
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {styleItems.map((item) => {
+                          const isCurrent = item.slug === activeProduct.slug;
+                          return (
+                            <Link
+                              key={item.slug}
+                              href={`/product/${item.slug}`}
+                              title={item.name}
+                              className={`relative w-16 h-20 overflow-hidden bg-white transition-all ${
+                                isCurrent
+                                  ? "border-2 border-black p-0.5 shadow-xs"
+                                  : "border border-[#E5E3DD] hover:border-black/60"
+                              }`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="w-full h-full object-cover object-top"
+                              />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
                 {(outOfStock || lowStock) && (
                   <p className={`mt-2 text-[11px] font-bold uppercase tracking-wider ${outOfStock ?"text-red-600" :"text-[#666666]"}`}>
                     {outOfStock ? c.outOfStockLabel : fillTemplate(c.lowStockTemplate, { stock: activeProduct.stock ?? 0 })}
@@ -533,14 +610,14 @@ export default function ProductDetailPage() {
               </div>
 
               {/* VISUAL COLORWAY / FABRIC SWATCH SELECTOR */}
-              {colorways.length > 0 && (
+              {false && colorways.length > 0 && (
                 <div className="space-y-2.5 border-t border-[#E5E3DD] pt-3.5">
-                  <h2 className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-black">{selectedColor ? `Style · ${selectedColor.name}` : c.colorwaysLabel}</h2>
+                  <h2 className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-black">{selectedColor ? `Style · ${selectedColor?.name}` : c.colorwaysLabel}</h2>
 
                   <div className="flex flex-wrap items-center gap-3">
                     {colorways.map((cw, idx) => {
                       const target = getProduct(cw.productSlug);
-                      const isSelected = target?.slug === activeProduct.slug;
+                      const isSelected = target?.slug === activeProduct?.slug;
                       const swatchColor = isSelected ? modelColor : undefined;
                       const swatchPattern = isSelected && target ? getFabricBackground(target, swatchColor, 10, stripeColor) : undefined;
                       return (
@@ -576,41 +653,100 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 divide-x divide-[#E5E3DD] overflow-hidden rounded-2xl border border-[#E5E3DD] bg-[#F5F4F0] text-center text-xs font-semibold">
-                <div className="grid justify-items-center gap-2 p-4"><RefreshCw size={18} />7-Day Return &amp; Exchange</div>
-                <div className="grid justify-items-center gap-2 p-4"><Truck size={18} />Complimentary shipping</div>
+              <div className="overflow-hidden border border-[#E5E3DD] bg-[#F5F5F5] text-center text-xs">
+                <div className="grid grid-cols-2 divide-x divide-[#E5E3DD]">
+                  <div className="grid justify-items-center gap-2 p-4">
+                    <div className="grid size-9 place-items-center rounded-full bg-white shadow-2xs">
+                      <RefreshCw size={16} />
+                    </div>
+                    <span className="font-semibold underline underline-offset-2 leading-snug">
+                      7-Day Return &amp; Exchange
+                      <br />
+                      <span className="font-normal text-[11px] text-neutral-600">for wrong items or size issues</span>
+                    </span>
+                  </div>
+                  <div className="grid justify-items-center gap-2 p-4">
+                    <div className="grid size-9 place-items-center rounded-full bg-white shadow-2xs">
+                      <Truck size={16} />
+                    </div>
+                    <span className="font-semibold">Free Delivery</span>
+                  </div>
+                </div>
+                <div className="bg-[#E5E5E5] py-2.5 text-xs font-semibold text-black">
+                  Get it delivered in 7–15 business days
+                </div>
               </div>
 
               {activeProduct.customizable && (
-                <section className="rounded-2xl border border-[#E5E3DD] bg-[#F5F4F0] p-4" aria-label="Variant">
-                  <h2 className="mb-3 text-base font-semibold">Variant</h2>
-                  <div className="rounded-full border border-[#E5E3DD] bg-white px-4 py-2.5 text-center text-sm">Customisable</div>
+                <section className="border border-[#E5E3DD] bg-white p-4" aria-label="Variant">
+                  <h2 className="mb-3 text-base font-bold text-black">Variant</h2>
+                  <div className="border border-black bg-white px-4 py-2.5 text-center text-sm font-medium text-black">
+                    Customisable
+                  </div>
                 </section>
               )}
 
-              {/* Specifications Card */}
-              <section className="rounded-2xl border border-[#E5E3DD] bg-[#F5F4F0] p-4.5 shadow-xs">
-                <h2 className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#666666]">Product Information</h2>
-                <dl className="divide-y divide-neutral-200 text-sm">
+              {/* Product Information & Description Card */}
+              <section className="border border-[#E5E3DD] bg-white p-4 sm:p-5">
+                <h2 className="mb-3 text-base font-bold text-black">Product Information</h2>
+                <dl className="divide-y divide-[#E5E3DD] text-sm">
                   {[
                     ["Brand", "Suitoholic"],
-                    [c.specLabels.fabric, activeProduct.fabric],
-                    [c.specLabels.threadCount, activeProduct.threadCount],
-                    [c.specLabels.collar, activeProduct.collar],
-                    [c.specLabels.cuff, activeProduct.cuff],
-                  ].filter(([label, value]) => label && value).map(([label, value]) => (
-                    <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 py-2.5">
-                      <dt className="text-neutral-600">{(label || "").replace(/:$/, "")}</dt>
-                      <dd className="font-medium">{value}</dd>
+                    ["Country Of Origin", "India"],
+                    ["Ideal For", "Men"],
+                    ["Fabric", activeProduct.fabric || "100% Egyptian Cotton"],
+                    ["Product Details", activeProduct.name],
+                    ["Type", "Shirt"],
+                  ].map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-3 py-2.5">
+                      <dt className="text-[#555555]">{label}</dt>
+                      <dd className="font-semibold text-black">{value}</dd>
                     </div>
                   ))}
                 </dl>
-                {activeProduct.description && (
-                  <details className="mt-2 border-t border-neutral-200 pt-3 text-sm">
-                    <summary className="cursor-pointer font-semibold">Read more</summary>
-                    <p className="mt-3 whitespace-pre-line leading-relaxed text-neutral-600">{activeProduct.description}</p>
+
+                <div className="mt-4 border-t border-black pt-4">
+                  <h3 className="mb-3 text-base font-bold text-black">Product Description</h3>
+                  <details className="group text-sm text-[#222222]">
+                    <summary className="list-none cursor-pointer">
+                      <ul className="list-disc pl-5 space-y-2 leading-relaxed">
+                        <li>
+                          <strong>Premium Fabric:</strong> {activeProduct.description || "Crafted from superfine natural fibers, offering exceptional softness, superior breathability, and all-day comfort."}
+                        </li>
+                        <li>
+                          <strong>Stylish Design:</strong> Experience the perfect combination of luxury, comfort, and timeless style with this precision-tailored piece.
+                        </li>
+                      </ul>
+                      <div className="mt-3 flex justify-end">
+                        <span className="text-xs font-semibold underline underline-offset-4 text-black group-open:hidden">
+                          Read More ⌄
+                        </span>
+                      </div>
+                    </summary>
+                    <ul className="list-disc pl-5 space-y-2 leading-relaxed mt-2">
+                      <li>
+                        <strong>Comfortable Fit:</strong> Designed to suit every body type, available in Slim/Lean Fit, Regular Fit, and Comfort Fit options.
+                      </li>
+                      <li>
+                        <strong>Versatile Occasion:</strong> Ideal for the office, business meetings, formal events, or special occasions with unmatched quality.
+                      </li>
+                      <li>
+                        <strong>Quality Craftsmanship:</strong> Available in Regular, Tall, and Extra Tall length options for ideal sleeve and shirt length.
+                      </li>
+                    </ul>
+                    <div className="mt-3 flex justify-end">
+                      <span
+                        onClick={(e) => {
+                          const details = e.currentTarget.closest("details");
+                          if (details) details.open = false;
+                        }}
+                        className="cursor-pointer text-xs font-semibold underline underline-offset-4 text-black"
+                      >
+                        Read Less ^
+                      </span>
+                    </div>
                   </details>
-                )}
+                </div>
               </section>
 
             </div>
