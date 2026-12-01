@@ -35,21 +35,7 @@ export interface SavedAddress {
 
 const STORAGE_ADDRESSES_KEY = "suitoholic_saved_addresses";
 
-const INITIAL_SAMPLE_ADDRESSES: SavedAddress[] = [
-  {
-    id: "addr-bespoke-1",
-    name: "Arjun Mehta",
-    phone: "9876543210",
-    pincode: "110021",
-    address: "Villa 4B, Shanti Niketan Luxury Enclave",
-    locality: "South Delhi",
-    city: "New Delhi",
-    state: "Delhi",
-    landmark: "Near Embassy Quarter",
-    addressType: "home",
-    isDefault: true,
-  },
-];
+const INITIAL_SAMPLE_ADDRESSES: SavedAddress[] = [];
 
 export default function SavedAddressesPage() {
   const isClient = useIsClient();

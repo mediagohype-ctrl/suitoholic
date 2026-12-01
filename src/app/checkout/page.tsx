@@ -39,14 +39,24 @@ export default function CheckoutPage() {
 
   const isClient = useIsClient();
   const initialForm = useMemo(() => {
-    const user = isClient ? readBrowserJson<{ name?: string; email?: string; phone?: string }>("suitoholic_client_user") : null;
+    const user = isClient ? readBrowserJson<{ name?: string; email?: string; phone?: string; isLoggedIn?: boolean }>("suitoholic_client_user") : null;
+    const isRealUser = Boolean(user?.isLoggedIn && user?.name && user.name.trim().toLowerCase() !== "arjun mehta");
     const stored = isClient ? readBrowserJson<SavedAddress[]>("suitoholic_saved_addresses") : null;
-    const addresses = Array.isArray(stored) ? stored : [];
-    const address = addresses.find((item) => item?.isDefault) ?? addresses[0];
+    const addresses = Array.isArray(stored)
+      ? stored.filter(
+          (item) =>
+            item &&
+            item.id !== "addr-bespoke-1" &&
+            item.id !== "addr-bespoke-2" &&
+            item.name?.trim().toLowerCase() !== "arjun mehta" &&
+            item.phone?.trim() !== "9876543210",
+        )
+      : [];
+    const address = isRealUser ? (addresses.find((item) => item?.isDefault) ?? addresses[0]) : undefined;
     return {
-      name: address?.name || user?.name || "",
-      email: user?.email || "",
-      phone: address?.phone || user?.phone || "",
+      name: address?.name || (isRealUser ? user?.name : "") || "",
+      email: (isRealUser ? user?.email : "") || "",
+      phone: address?.phone || (isRealUser ? user?.phone : "") || "",
       line1: address?.address || "",
       line2: address?.locality || "",
       city: address?.city || "",
@@ -84,6 +94,14 @@ export default function CheckoutPage() {
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) {
       setError("Please complete all required delivery details to continue.");
+      const firstKey = Object.keys(errs)[0];
+      if (typeof document !== "undefined" && firstKey) {
+        const el = document.querySelector<HTMLElement>(`[name="${firstKey}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus({ preventScroll: true });
+        }
+      }
       return false;
     }
     setError(null);
@@ -176,8 +194,9 @@ export default function CheckoutPage() {
             <button
               type="button"
               onClick={() => setStep("details")}
-              className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                step === "details" ? "text-black" : "text-[#777777] hover:text-black"
+              aria-current={step === "details" ? "step" : undefined}
+              className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer rounded-lg px-2 py-1 ${
+                step === "details" ? "text-black" : "text-[#555555] hover:text-black hover:bg-[#F5F4F0]"
               }`}
             >
               <span
@@ -190,6 +209,9 @@ export default function CheckoutPage() {
                 {step === "payment" ? "✓" : "1"}
               </span>
               <span>1. Delivery Details</span>
+              {step === "payment" && (
+                <span className="text-[10px] font-semibold underline text-[#8C7355] ml-1">Edit</span>
+              )}
             </button>
 
             <span className="text-[#D5D2CA] font-light">────────</span>
@@ -199,8 +221,9 @@ export default function CheckoutPage() {
               onClick={() => {
                 if (step === "details") handleContinueToPayment();
               }}
-              className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                step === "payment" ? "text-black" : "text-[#999999]"
+              aria-current={step === "payment" ? "step" : undefined}
+              className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer rounded-lg px-2 py-1 ${
+                step === "payment" ? "text-black" : "text-[#777777] hover:text-black hover:bg-[#F5F4F0]"
               }`}
             >
               <span
@@ -222,14 +245,14 @@ export default function CheckoutPage() {
               <section className="bg-white border border-[#E5E3DD] rounded-[24px] p-6 sm:p-7 shadow-sm space-y-4">
                 <h2 className="text-[11px] font-bold tracking-[0.22em] uppercase text-black">{c.checkout.contactHeading}</h2>
                 <Field label="Full name" error={fieldErrors.name}>
-                  <input required autoComplete="name" className={inputClass} value={form.name} onChange={set("name")} />
+                  <input name="name" required autoComplete="name" className={inputClass} value={form.name} onChange={set("name")} placeholder="Enter your full name" />
                 </Field>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Email" error={fieldErrors.email}>
-                    <input required type="email" autoComplete="email" className={inputClass} value={form.email} onChange={set("email")} />
+                    <input name="email" required type="email" autoComplete="email" className={inputClass} value={form.email} onChange={set("email")} placeholder="you@example.com" />
                   </Field>
                   <Field label="Phone" error={fieldErrors.phone}>
-                    <input required type="tel" autoComplete="tel" className={inputClass} value={form.phone} onChange={set("phone")} placeholder="+91 98765 43210" />
+                    <input name="phone" required type="tel" autoComplete="tel" className={inputClass} value={form.phone} onChange={set("phone")} placeholder="10-digit mobile number" />
                   </Field>
                 </div>
               </section>
@@ -237,20 +260,20 @@ export default function CheckoutPage() {
               <section className="bg-white border border-[#E5E3DD] rounded-[24px] p-6 sm:p-7 shadow-sm space-y-4">
                 <h2 className="text-[11px] font-bold tracking-[0.22em] uppercase text-black">{c.checkout.shippingHeading}</h2>
                 <Field label="Address" error={fieldErrors.line1}>
-                  <input required autoComplete="address-line1" className={inputClass} value={form.line1} onChange={set("line1")} />
+                  <input name="line1" required autoComplete="address-line1" className={inputClass} value={form.line1} onChange={set("line1")} placeholder="House / Flat no., Building, Street" />
                 </Field>
                 <Field label="Apartment, suite (optional)">
-                  <input autoComplete="address-line2" className={inputClass} value={form.line2} onChange={set("line2")} />
+                  <input name="line2" autoComplete="address-line2" className={inputClass} value={form.line2} onChange={set("line2")} placeholder="Area, Locality, Landmark" />
                 </Field>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <Field label="City" error={fieldErrors.city}>
-                    <input required autoComplete="address-level2" className={inputClass} value={form.city} onChange={set("city")} />
+                    <input name="city" required autoComplete="address-level2" className={inputClass} value={form.city} onChange={set("city")} placeholder="City" />
                   </Field>
                   <Field label="State" error={fieldErrors.state}>
-                    <input required autoComplete="address-level1" className={inputClass} value={form.state} onChange={set("state")} />
+                    <input name="state" required autoComplete="address-level1" className={inputClass} value={form.state} onChange={set("state")} placeholder="State" />
                   </Field>
                   <Field label="PIN code" error={fieldErrors.postalCode}>
-                    <input required autoComplete="postal-code" inputMode="numeric" className={inputClass} value={form.postalCode} onChange={set("postalCode")} />
+                    <input name="postalCode" required autoComplete="postal-code" inputMode="numeric" className={inputClass} value={form.postalCode} onChange={set("postalCode")} placeholder="6-digit PIN code" />
                   </Field>
                 </div>
                 <Field label="Country">

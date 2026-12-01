@@ -3,25 +3,41 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Search } from "lucide-react";
+import { ClipboardList, Download, Search } from "lucide-react";
 import { formatMoney } from "@/lib/api";
-import { qs, useAdminQuery } from "@/lib/admin/api";
+import { downloadFile, qs, useAdminQuery } from "@/lib/admin/api";
+import { useAdminAuth } from "@/lib/admin/auth";
 import { formatDate, initialParam } from "@/lib/admin/format";
 import type { AdminOrder, DashboardData, Paginated } from "@/lib/admin/types";
+import { useToast } from "@/components/admin/feedback";
 import { inputClass } from "@/components/admin/fields";
 import { ORDER_STATUSES, OrderStatusBadge, PaymentBadge, orderStatusLabel, paymentMethodLabel } from "@/components/admin/status";
-import { Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonRows, TableWrap, Tabs, Td, Th, cn } from "@/components/admin/ui";
+import { Button, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonRows, TableWrap, Tabs, Td, Th, cn } from "@/components/admin/ui";
 
 const LIMIT = 25;
 
 export default function OrdersPage() {
   const router = useRouter();
+  const { token } = useAdminAuth();
+  const toast = useToast();
   const [status, setStatus] = useState(() => initialParam("status"));
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [exporting, setExporting] = useState(false);
   const { data, error, loading, reload } = useAdminQuery<Paginated<AdminOrder>>(`/orders${qs({ status, search: term, page, limit: LIMIT })}`);
   const dash = useAdminQuery<DashboardData>("/dashboard");
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      await downloadFile(`/orders/export${qs({ status: status || undefined })}`, token, `suitoholic-orders-${new Date().toISOString().slice(0, 10)}.csv`);
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -40,7 +56,15 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="Orders" description="Every order placed on the storefront. Open one for the tailor's job sheet." />
+      <PageHeader
+        title="Orders"
+        description="Every order placed on the storefront. Open one for the tailor's job sheet."
+        actions={
+          <Button size="sm" variant="secondary" onClick={exportCsv} loading={exporting} icon={<Download className="h-4 w-4" />}>
+            Export CSV
+          </Button>
+        }
+      />
       <div className="mb-4">
         <Tabs
           value={status}

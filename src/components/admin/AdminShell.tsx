@@ -49,6 +49,8 @@ const NAV: { section?: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/orders", label: "Orders", icon: <ClipboardList className="h-4 w-4" /> },
       { href: "/admin/bags", label: "Bags", icon: <ShoppingBag className="h-4 w-4" /> },
+      { href: "/admin/coupons", label: "Coupons", icon: <Tags className="h-4 w-4" /> },
+      { href: "/admin/reports", label: "Reports", icon: <FileText className="h-4 w-4" /> },
       { href: "/admin/settings", label: "Store setting", icon: <Settings className="h-4 w-4" /> },
     ],
   },
@@ -72,6 +74,8 @@ const NAV: { section?: string; items: NavItem[] }[] = [
   {
     section: "Customers",
     items: [
+      { href: "/admin/customers", label: "Customers", icon: <Users className="h-4 w-4" /> },
+      { href: "/admin/reviews", label: "Reviews", icon: <MessageSquare className="h-4 w-4" /> },
       { href: "/admin/inquiries", label: "Inquiries", icon: <MessageSquare className="h-4 w-4" /> },
       { href: "/admin/subscribers", label: "Subscribers", icon: <Mail className="h-4 w-4" /> },
     ],

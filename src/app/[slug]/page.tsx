@@ -89,8 +89,8 @@ function FaqAccordion({ text }: { text: string }) {
     // Curated bespoke concierge FAQs
     const defaultCurated = [
       {
-        q: "How does the 30-Day Perfect Fit Guarantee work?",
-        a: "If your custom garment doesn't fit flawlessly upon arrival, our master tailors provide complimentary alterations or a remake within 30 days of delivery. Reach out to infosuitoholic@gmail.com with photos.",
+        q: "Can I return or exchange an item?",
+        a: "Returns or exchanges are accepted only for wrong products delivered or eligible size issues, within 7 days of delivery, subject to the conditions in our Return & Exchange Policy. Reach out to infosuitoholic@gmail.com with photos.",
       },
       {
         q: "What payment methods are supported?",
@@ -106,7 +106,7 @@ function FaqAccordion({ text }: { text: string }) {
       },
       {
         q: "How long does tailoring and delivery take?",
-        a: "Each bespoke piece is precision cut and handcrafted individually. Standard dispatch takes 7–10 business days, followed by complimentary insured courier delivery across India.",
+        a: "Ready-made orders dispatch in 2–5 business days and customized orders in 7–15 business days, followed by estimated courier delivery of 3–7 business days across India.",
       },
     ];
 

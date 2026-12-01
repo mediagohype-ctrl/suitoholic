@@ -467,7 +467,7 @@ export default function OrderConfirmationPage() {
               {/* Atelier Note */}
               <div className="pt-5 border-t border-[#E5E3DD] text-[11px] text-[#666666] space-y-1.5">
                 <p className="leading-relaxed">
-                  Every garment is hand-cut to your measurements and dispatched within 7–10 working days.
+                  Every garment is hand-cut to your measurements and dispatched within 7–15 business days.
                 </p>
                 <p className="text-[#999999]">
                   Questions about your commission? Reach us at{" "}

@@ -18,7 +18,7 @@ export const bag = {
   totalLabel: "Total",
   taxNote: "Inclusive of all taxes",
   checkoutLabel: "PROCEED TO CHECKOUT",
-  assurances: ["30-Day Fit Guarantee", "Free Alterations", "Secure Checkout"],
+  assurances: ["7-Day Return & Exchange", "Bespoke Craftsmanship", "Secure Checkout"],
   checkout: {
     title: "CHECKOUT",
     contactHeading: "CONTACT DETAILS",

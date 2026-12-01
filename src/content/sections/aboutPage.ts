@@ -281,10 +281,10 @@ export const aboutPage = {
       },
       {
         icon: "shieldCheck",
-        title: "30-Day Fit Guarantee",
+        title: "7-Day Return & Exchange",
         description:
-          "Every online custom order is backed by our full fit pledge. If any adjustment is needed, we cover local alteration costs or remake the garment free of charge.",
-        note: "Zero Risk • Doorstep Remake",
+          "Returns or exchanges are accepted within 7 days of delivery for wrong products delivered or eligible size issues, subject to our Return & Exchange Policy.",
+        note: "7-Day Policy • Dedicated Support",
       },
     ],
   },

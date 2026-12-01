@@ -50,7 +50,8 @@ function StepOneShirtPreview({
   product,
   fabricPreviewImage,
   photo,
-}: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage"> & { photo?: string }) {
+  templateSrc = NEUTRAL_SHIRT_PHOTO,
+}: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage"> & { photo?: string; templateSrc?: string }) {
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = photo && !photoFailed;
   const { color, stripeColor } = useProductModelFabric(showPhoto ? undefined : product ?? undefined, showPhoto ? undefined : fabricPreviewImage);
@@ -66,7 +67,7 @@ function StepOneShirtPreview({
   if (!product || !color) return null;
 
   const fabric = getFabricBackground(product, color, 1, stripeColor) ?? `linear-gradient(${color}, ${color})`;
-  const template = `url("${NEUTRAL_SHIRT_PHOTO}")`;
+  const template = `url("${templateSrc}")`;
   return (
     <div className="absolute inset-0 [container-type:size]">
       <div
@@ -520,7 +521,7 @@ export function getShirtId(
 
   if (slug.includes("mustard") || slug.includes("ochre") || name.includes("mustard") || name.includes("ochre")) return 49;
   if (slug.includes("terracotta") || slug.includes("brick") || name.includes("terracotta")) return 14;
-  if (slug.includes("rose") || slug.includes("pastel") || name.includes("rose")) return 15;
+  if ((slug.includes("rose") || slug.includes("blush") || name.includes("rose")) && !slug.includes("lavender") && !slug.includes("lilac")) return 15;
   if (slug.includes("magenta") || slug.includes("wine") || name.includes("magenta")) return 16;
   if (slug.includes("charcoal") || name.includes("charcoal")) return 17;
   if (slug.includes("sage") || slug.includes("mint") || name.includes("sage")) return 18;
@@ -569,7 +570,7 @@ export function getMatchingShirtModel(
   pocket: string = ""
 ): string {
   // 1. Central 100% color-consistent resolver
-  const matchedFull = getMatchingFullShirtImage(product) || "/customizer/shirt_model_bengal_blue.png";
+  const matchedFull = getMatchingFullShirtImage(product) || (product ? "/customizer/shirt_model_white.png" : "/customizer/shirt_model_bengal_blue.png");
   const modelMatch = matchedFull.match(/shirt_model_([a-z_]+)\.png/);
   const modelKey = modelMatch ? modelMatch[1] : "";
 
@@ -1180,12 +1181,13 @@ export default function MannequinShirtViewer({
                 />
               )}
 
-              {currentStep === 1 && product && !isCoralProduct ? (
+              {(currentStep === 1 || !getMatchingFullShirtImage(product)) && product && !isCoralProduct ? (
                 <StepOneShirtPreview
-                  key={product.slug || product.name}
+                  key={`${product.slug || product.name}-${isHalfSleeve ? "half" : "full"}-${previewFit}-${collarStyle}`}
                   product={product}
                   fabricPreviewImage={fabricPreviewImage}
-                  photo={stepOnePhoto}
+                  photo={currentStep === 1 ? stepOnePhoto : undefined}
+                  templateSrc={currentStep === 1 ? NEUTRAL_SHIRT_PHOTO : shirtModels[isHalfSleeve ? "half" : "full"][previewFit]}
                 />
               ) : showCoralHalfSleeveCollar ? (
                 <CoralHalfSleeveCollarTransition

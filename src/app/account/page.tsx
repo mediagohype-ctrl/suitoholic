@@ -113,34 +113,7 @@ const STORAGE_USER_KEY = "suitoholic_client_user";
 const STORAGE_ACCOUNTS_KEY = "suitoholic_client_accounts";
 const STORAGE_ADDRESSES_KEY = "suitoholic_saved_addresses";
 
-const INITIAL_SAMPLE_ADDRESSES: SavedAddress[] = [
-  {
-    id: "addr-bespoke-1",
-    name: "Arjun Mehta",
-    phone: "9876543210",
-    pincode: "110021",
-    address: "Villa 4B, Shanti Niketan Luxury Enclave",
-    locality: "South Delhi",
-    city: "New Delhi",
-    state: "Delhi",
-    landmark: "Near Embassy Quarter",
-    addressType: "home",
-    isDefault: true,
-  },
-  {
-    id: "addr-bespoke-2",
-    name: "Arjun Mehta",
-    phone: "9876543210",
-    pincode: "110001",
-    address: "Chambers of Mehta & Co., 3rd Floor, Barakhamba Road",
-    locality: "Connaught Place",
-    city: "New Delhi",
-    state: "Delhi",
-    landmark: "Opposite Metro Station",
-    addressType: "work",
-    isDefault: false,
-  },
-];
+const INITIAL_SAMPLE_ADDRESSES: SavedAddress[] = [];
 
 export default function AccountPage() {
   const bannerMedia = useBannerMedia();

@@ -138,7 +138,7 @@ We take reasonable steps to protect information, but no online system can be gua
 Suitoholic is a clothing and tailoring brand focused on premium fabrics, craftsmanship, and fit, with online shopping and fitting options available through suitoholic.shop.
 
 ## How do I choose my size?
-Simply select your favourite shirt on Suitoholic.shop and follow our simple 6-step sizing process to find the perfect fit according to your body type, height and preferences.
+Simply select your favourite shirt on Suitoholic.shop and follow our simple 6-step sizing process (with a final review step) to find the perfect fit according to your body type, height and preferences.
 
 ## Can I customize my fit?
 Where customization is offered, follow the options available on the product page and submit the requested details carefully.

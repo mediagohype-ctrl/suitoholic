@@ -112,8 +112,8 @@ export default function AccountDrawer({ isOpen, onClose }: AccountDrawerProps) {
                     <RefreshCcw size={16} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold uppercase text-black">30-Day Fit Guarantee</h4>
-                    <p className="text-[11px] text-[#666666]">Alterations and fit adjustments support</p>
+                    <h4 className="text-xs font-bold uppercase text-black">7-Day Return &amp; Exchange</h4>
+                    <p className="text-[11px] text-[#666666]">Wrong item or eligible size issues</p>
                   </div>
                 </div>
                 <ArrowRight size={14} className="text-[#999999] group-hover:text-black group-hover:translate-x-0.5 transition-transform" />

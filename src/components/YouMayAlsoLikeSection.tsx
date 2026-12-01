@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ProductItem } from "@/data/products";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
+import { useCart } from "@/context/CartProvider";
 
 interface YouMayAlsoLikeSectionProps {
   products: ProductItem[];
@@ -16,9 +17,17 @@ export default function YouMayAlsoLikeSection({
   currentProductId,
   onProductClick,
 }: YouMayAlsoLikeSectionProps) {
-  // Filter out the current active product so we show alternative recommendations
+  const { cart } = useCart();
+  const cartProductIds = new Set((cart?.items ?? []).map((item) => String(item.productId)));
+  const cartProductSlugs = new Set((cart?.items ?? []).map((item) => item.slug).filter(Boolean));
+
+  // Filter out the current active product and any items already in the cart
   const filtered = (products || []).filter(
-    (p) => String(p.id) !== String(currentProductId) && p.image
+    (p) =>
+      String(p.id) !== String(currentProductId) &&
+      !cartProductIds.has(String(p.id)) &&
+      (!p.slug || !cartProductSlugs.has(p.slug)) &&
+      p.image
   );
 
   // If filtered is small, fallback to all valid products

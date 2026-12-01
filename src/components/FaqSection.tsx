@@ -16,7 +16,7 @@ const FAQS: FaqItem[] = [
   },
   {
     question: "How do I choose my size?",
-    answer: "Simply select your favourite shirt on Suitoholic.shop and follow our simple 6-step sizing process to find the perfect fit according to your body type, height and preferences.",
+    answer: "Simply select your favourite shirt on Suitoholic.shop and follow our simple 6-step sizing process (with a final review step) to find the perfect fit according to your body type, height and preferences.",
   },
   {
     question: "Can I customize my fit?",

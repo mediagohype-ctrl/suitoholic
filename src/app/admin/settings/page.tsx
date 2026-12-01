@@ -230,6 +230,33 @@ function SettingsForm({ initial, onSaved }: { initial: AdminSettings; onSaved: (
                   />
                 )}
               </div>
+              <div className="border-t border-[#EEF0F3] pt-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Customer Order Notifications</p>
+                <Toggle
+                  checked={(form as unknown as Record<string, boolean>).orderNotifyEmail ?? true}
+                  onChange={(v) => set("orderNotifyEmail" as keyof AdminSettings, v as never)}
+                  disabled={readOnly}
+                  label="Email notifications (Placed, Shipped, Delivered)"
+                  description="Send automated email updates to customers when order status changes."
+                />
+                <Toggle
+                  checked={(form as unknown as Record<string, boolean>).orderNotifyWhatsapp ?? false}
+                  onChange={(v) => set("orderNotifyWhatsapp" as keyof AdminSettings, v as never)}
+                  disabled={readOnly}
+                  label="WhatsApp notifications (Placed, Shipped, Delivered)"
+                  description="Send WhatsApp status alerts with AWB tracking link to customers."
+                />
+              </div>
+              <div className="border-t border-[#EEF0F3] pt-4">
+                <TextField
+                  label="Store GSTIN (for Tax Invoices)"
+                  value={(form as unknown as Record<string, string>).gstin ?? ""}
+                  onChange={(e) => set("gstin" as keyof AdminSettings, e.target.value.toUpperCase() as never)}
+                  placeholder="27AABCU9603R1ZM"
+                  hint="15-character GST Identification Number printed on customer GST invoices."
+                  className="sm:max-w-sm"
+                />
+              </div>
             </div>
           </div>
         </Card>

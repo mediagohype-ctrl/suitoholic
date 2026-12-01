@@ -23,9 +23,28 @@ const fontStylesheets = [
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await loadSite();
   const seo = mergeContent(contentDefaults.seo, content.seo);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://suitoholic.shop";
+  const ogImage = "/banners/shop-tailored-shirts-tea.png";
   return {
-    title: seo.title,
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: seo.title,
+      template: "%s | Suitoholic™",
+    },
     description: seo.description,
+    openGraph: {
+      type: "website",
+      siteName: "Suitoholic™",
+      title: seo.title,
+      description: seo.description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: seo.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: [ogImage],
+    },
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "any" },

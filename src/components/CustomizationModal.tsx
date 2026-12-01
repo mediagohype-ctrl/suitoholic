@@ -654,13 +654,13 @@ export default function CustomizationModal({
 
                   </div>
 
-                  {/* Floating "Your Selection" Box - Dynamically reveals selections per step (Hidden on Steps 6 and 7 to spotlight shirt preview and avoid duplicate specs) */}
-                  {currentStep < 6 && (
-                    <div className={`absolute right-2 top-0 max-w-[calc(100%-8rem)] text-left ${currentStep === 5 ? "w-[270px] p-2" : "min-w-[130px] sm:min-w-[155px] p-3"} bg-white rounded-2xl border border-[#E5E3DD] shadow-sm`}>
+                  {/* Floating "Your Selection" Box - Dynamically reveals selections per step (Hidden on Step 7 to spotlight review summary) */}
+                  {currentStep < 7 && (
+                    <div className={`absolute right-2 top-0 max-w-[calc(100%-8rem)] text-left ${currentStep >= 5 ? "w-[270px] p-2" : "min-w-[130px] sm:min-w-[155px] p-3"} bg-white rounded-2xl border border-[#E5E3DD] shadow-sm`}>
                       <h5 className="text-[11px] font-bold tracking-[0.14em] text-black uppercase mb-1 pb-1 border-b border-[#E5E3DD]">
                         {c.selectionTitle}
                       </h5>
-                      <div className={`text-[10.5px] ${currentStep === 5 ? "grid grid-cols-2 gap-x-2 gap-y-1 max-sm:text-[9px] max-sm:[&>div]:flex-col max-sm:[&>div]:items-start max-sm:[&>div]:gap-0 max-sm:[&_strong]:truncate max-sm:[&_strong]:max-w-full" : "space-y-1.5"}`}>
+                      <div className={`text-[10.5px] ${currentStep >= 5 ? "grid grid-cols-2 gap-x-2 gap-y-1 max-sm:text-[9px] max-sm:[&>div]:flex-col max-sm:[&>div]:items-start max-sm:[&>div]:gap-0 max-sm:[&_strong]:truncate max-sm:[&_strong]:max-w-full" : "space-y-1.5"}`}>
                         {/* Step 1: Chest Size (always shown) */}
                         <div className="flex justify-between items-center gap-2">
                           <span className="text-[#666666] font-medium">Chest Size</span>

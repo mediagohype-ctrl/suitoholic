@@ -174,9 +174,26 @@ function resolveRawShirtPath(item: MatchableItem): string {
     return "/customizer/shirt_model_bordeaux.png";
   }
 
-  // 13. Pink / Rose / Blush / Pastel
+  // 13. Purple / Violet / Lavender / Lilac (check before Pink/Pastel so Pastel Lavender doesn't match Pink)
+  if (
+    text.includes("purple") ||
+    text.includes("violet") ||
+    text.includes("lavender") ||
+    text.includes("lilac") ||
+    text.includes("imperial")
+  ) {
+    if (text.includes("stripe") || text.includes("bengal")) {
+      return "/customizer/full_shirt_22.png";
+    }
+    return "";
+  }
+
+  // 14. Pink / Rose / Blush / Pastel (non-lavender)
   if (text.includes("pink") || text.includes("rose") || text.includes("blush") || text.includes("pastel")) {
-    return "/customizer/full_shirt_15.png";
+    if (text.includes("stripe") || text.includes("bengal")) {
+      return "/customizer/full_shirt_15.png";
+    }
+    return "";
   }
 
   // 14. Blue Bengal Stripe Family (Royal Blue, Steel Blue, Azure, Navy Stripe, Cornflower, Ice Blue, French Blue, Sky Blue Stripe)
@@ -196,11 +213,6 @@ function resolveRawShirtPath(item: MatchableItem): string {
     ) {
       return "/customizer/shirt_model_bengal_blue.png";
     }
-  }
-
-  // 15. Purple / Violet / Lavender
-  if (text.includes("purple") || text.includes("violet") || text.includes("lavender") || text.includes("imperial")) {
-    return "/customizer/full_shirt_22.png";
   }
 
   // 16. Charcoal / Slate Grey / Boardroom

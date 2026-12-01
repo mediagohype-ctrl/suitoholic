@@ -469,17 +469,6 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
 
-                {/* Rating & Review Counter */}
-                <div className="flex items-center space-x-2.5 mt-2.5">
-                  <div className="flex text-black">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={15} className={i < Math.round(activeProduct.rating) ?"fill-current" :""} />
-                    ))}
-                  </div>
-                  <span className="text-xs font-bold text-black">{activeProduct.rating} / 5.0</span>
-                  <span className="text-xs text-[#666666] font-medium">({activeProduct.reviewsCount} {c.reviewsSuffix})</span>
-                </div>
-
                 {/* Price Display */}
                 <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-[#E5E3DD] pt-3.5">
                   <span className="font-sans text-2xl sm:text-3xl font-bold text-black tracking-tight">
@@ -588,7 +577,7 @@ export default function ProductDetailPage() {
               )}
 
               <div className="grid grid-cols-2 divide-x divide-[#E5E3DD] overflow-hidden rounded-2xl border border-[#E5E3DD] bg-[#F5F4F0] text-center text-xs font-semibold">
-                <div className="grid justify-items-center gap-2 p-4"><RefreshCw size={18} />30-Day Fit Guarantee</div>
+                <div className="grid justify-items-center gap-2 p-4"><RefreshCw size={18} />7-Day Return &amp; Exchange</div>
                 <div className="grid justify-items-center gap-2 p-4"><Truck size={18} />Complimentary shipping</div>
               </div>
 

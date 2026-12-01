@@ -163,7 +163,7 @@ function GoogleIcon({ size = 18 }: { size?: number }) {
 function ReviewCard({ item }: { item: TestimonialData }) {
   return (
     <div className="p-5 sm:p-6 lg:p-7 rounded-[18px] border border-[#E8E5DF] bg-white shadow-[0_6px_24px_rgba(0,0,0,0.04),0_1px_4px_rgba(0,0,0,0.02)] max-w-[370px] w-full flex flex-col gap-3.5 transition-all duration-300 hover:border-[#8C7355]/40 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(140,115,85,0.12),0_2px_8px_rgba(0,0,0,0.04)] text-left">
-      {/* Top Star Rating & Date Tag */}
+      {/* Top Star Rating */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1 text-[#FBBC05]">
           {Array.from({ length: item.rating }).map((_, i) => (
@@ -172,9 +172,6 @@ function ReviewCard({ item }: { item: TestimonialData }) {
             </span>
           ))}
         </div>
-        <span className="text-[11px] sm:text-xs text-[#8B8D97] font-medium">
-          {item.date}
-        </span>
       </div>
 
       {/* Testimonial Quote */}
@@ -213,20 +210,15 @@ function ReviewCard({ item }: { item: TestimonialData }) {
 
 function MarqueeColumn({
   items,
-  speedClass,
 }: {
   items: TestimonialData[];
   speedClass: string;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center overflow-hidden">
-      <div className={`flex flex-col gap-5 pb-5 ${speedClass} hover:[animation-play-state:paused]`}>
-        {/* Render twice for seamless continuous infinite loop */}
+    <div className="flex-1 flex flex-col items-center">
+      <div className="flex flex-col gap-5 pb-5">
         {items.map((item, idx) => (
           <ReviewCard key={`col1-${idx}-${item.name}`} item={item} />
-        ))}
-        {items.map((item, idx) => (
-          <ReviewCard key={`col2-${idx}-${item.name}`} item={item} />
         ))}
       </div>
     </div>
@@ -253,14 +245,8 @@ export default function TestimonialsSection() {
           </h2>
         </div>
 
-        {/* Multi-Column Vertical Infinite Scrolling Wall with Smooth Fade Masks */}
-        <div
-          className="relative flex justify-center gap-6 max-h-[720px] max-sm:max-h-[380px] overflow-hidden"
-          style={{
-            maskImage:"linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)",
-            WebkitMaskImage:"linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)",
-          }}
-        >
+        {/* Multi-Column Patron Reviews Grid */}
+        <div className="relative flex justify-center gap-6">
           {layouts.map((layout, lIdx) => (
             <div
               key={lIdx}

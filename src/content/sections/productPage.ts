@@ -6,7 +6,7 @@ export const productPage = {
   badges: [
     { icon: "shield", title: "100% Giza Cotton", subtitle: "140s 2-Ply Fine Weave" },
     { icon: "scissors", title: "Hand Cut & Sewn", subtitle: "Master Shirtmakers" },
-    { icon: "refresh", title: "30-Day Fit Guarantee", subtitle: "Free Alterations" },
+    { icon: "refresh", title: "7-Day Return & Exchange", subtitle: "Wrong Item or Size Issue" },
   ],
   brandEyebrow: "",
   reviewsSuffix: "Bespoke Client Reviews",
