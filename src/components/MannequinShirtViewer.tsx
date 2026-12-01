@@ -1181,7 +1181,7 @@ export default function MannequinShirtViewer({
                 />
               )}
 
-              {(currentStep === 1 || !getMatchingFullShirtImage(product)) && product && !isCoralProduct ? (
+              {product && !isCoralProduct ? (
                 <StepOneShirtPreview
                   key={`${product.slug || product.name}-${isHalfSleeve ? "half" : "full"}-${previewFit}-${collarStyle}`}
                   product={product}

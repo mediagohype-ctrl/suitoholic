@@ -113,13 +113,13 @@ export function CardHeader({ title, description, actions, className }: { title: 
 export type BadgeTone = "neutral" | "bronze" | "green" | "amber" | "red" | "blue" | "purple" | "ink";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-[#F3F4F6] text-[#6B7280] border-[#E5E7EB]",
-  bronze: "bg-[#F6EBDD] text-[#7d5b35] border-[#E6CFB2]",
-  green: "bg-[#E8F3EA] text-[#2F6B3B] border-[#C6E0CB]",
-  amber: "bg-[#FDF3DC] text-[#8A5A00] border-[#F1DBA6]",
-  red: "bg-[#FBE9E6] text-[#A3352A] border-[#F0C6BF]",
-  blue: "bg-[#E7F0FA] text-[#2D5D8F] border-[#C7DAEF]",
-  purple: "bg-[#F1EAF8] text-[#6A4691] border-[#DCCBEE]",
+  neutral: "bg-[#F3F4F6] text-[#374151] border-[#D1D5DB]",
+  bronze: "bg-[#F6EBDD] text-[#6B4A26] border-[#DEC19D]",
+  green: "bg-[#DCFCE7] text-[#166534] border-[#86EFAC]",
+  amber: "bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]",
+  red: "bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]",
+  blue: "bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]",
+  purple: "bg-[#F3E8FF] text-[#6B21A8] border-[#D8B4FE]",
   ink: "bg-[#14110E] text-white border-[#14110E]",
 };
 
@@ -127,7 +127,7 @@ export function Badge({ tone = "neutral", className, children }: { tone?: BadgeT
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold leading-4 tracking-wide shadow-2xs",
         badgeTones[tone],
         className,
       )}
