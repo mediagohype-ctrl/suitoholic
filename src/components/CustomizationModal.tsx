@@ -641,7 +641,7 @@ export default function CustomizationModal({
               <div className={`${currentStep === 7 ? "lg:col-span-5" : "lg:col-span-6"} flex flex-col justify-start relative transition-all duration-300`}>
 
                 {/* Top Row: Inscription & Selection Summary (Shown from Step 1 onwards) */}
-                <div className={`relative z-10 pl-1 animate-in fade-in duration-300 ${currentStep === 6 ? "mb-1" : "mb-2 h-40 sm:h-30"}`}>
+                <div className={`relative z-10 pl-1 animate-in fade-in duration-300 ${currentStep === 6 ? "mb-3 min-h-[76px]" : "mb-2 h-40 sm:h-30"}`}>
                   <div className="">
                     <h3 className={`font-serif-luxury text-xl font-bold text-black tracking-[0.06em] uppercase leading-tight ${currentStep === 6 ? "lg:text-lg lg:leading-none" : "sm:text-2xl"}`}>
                       {c.studioTitleLines.map((line, i) => (
@@ -656,11 +656,11 @@ export default function CustomizationModal({
 
                   {/* Floating "Your Selection" Box - Dynamically reveals selections per step (Hidden on Step 7 to spotlight review summary) */}
                   {currentStep < 7 && (
-                    <div className={`absolute right-2 top-0 max-w-[calc(100%-8rem)] text-left ${currentStep >= 5 ? "w-[270px] p-2" : "min-w-[130px] sm:min-w-[155px] p-3"} bg-white rounded-2xl border border-[#E5E3DD] shadow-sm`}>
-                      <h5 className="text-[11px] font-bold tracking-[0.14em] text-black uppercase mb-1 pb-1 border-b border-[#E5E3DD]">
+                    <div className={`absolute right-2 top-0 max-w-[calc(100%-8rem)] text-left ${currentStep === 6 ? "w-[360px] sm:w-[430px] px-2.5 py-1.5" : currentStep === 5 ? "w-[270px] p-2" : "min-w-[130px] sm:min-w-[155px] p-3"} bg-white rounded-2xl border border-[#E5E3DD] shadow-sm`}>
+                      <h5 className={`${currentStep === 6 ? "text-[9.5px] mb-1 pb-0.5" : "text-[11px] mb-1 pb-1"} font-bold tracking-[0.14em] text-black uppercase border-b border-[#E5E3DD]`}>
                         {c.selectionTitle}
                       </h5>
-                      <div className={`text-[10.5px] ${currentStep >= 5 ? "grid grid-cols-2 gap-x-2 gap-y-1 max-sm:text-[9px] max-sm:[&>div]:flex-col max-sm:[&>div]:items-start max-sm:[&>div]:gap-0 max-sm:[&_strong]:truncate max-sm:[&_strong]:max-w-full" : "space-y-1.5"}`}>
+                      <div className={`${currentStep === 6 ? "text-[9.5px] grid grid-cols-3 sm:grid-cols-4 gap-x-2.5 gap-y-0.5" : currentStep === 5 ? "text-[10.5px] grid grid-cols-2 gap-x-2 gap-y-1 max-sm:text-[9px] max-sm:[&>div]:flex-col max-sm:[&>div]:items-start max-sm:[&>div]:gap-0 max-sm:[&_strong]:truncate max-sm:[&_strong]:max-w-full" : "text-[10.5px] space-y-1.5"}`}>
                         {/* Step 1: Chest Size (always shown) */}
                         <div className="flex justify-between items-center gap-2">
                           <span className="text-[#666666] font-medium">Chest Size</span>

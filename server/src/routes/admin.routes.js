@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import * as admin from "../controllers/admin.controller.js";
+import * as adminExtras from "../controllers/adminExtras.controller.js";
 import * as cart from "../controllers/cart.controller.js";
 import * as catalog from "../controllers/catalog.controller.js";
 import * as content from "../controllers/content.controller.js";
@@ -61,6 +62,15 @@ router.get("/carts/:cartId", cart.adminGetCart);
 router.delete("/carts/:cartId", cart.adminDeleteCart);
 
 router.get("/orders", validate(s.listQuery, "query"), orders.adminList);
+router.get("/orders/export", adminExtras.exportOrders);
+router.get("/customers", adminExtras.listCustomers);
+router.get("/coupons", adminExtras.listCoupons);
+router.post("/coupons", adminExtras.createCoupon);
+router.patch("/coupons/:id", validate(s.idParam, "params"), adminExtras.updateCoupon);
+router.delete("/coupons/:id", validate(s.idParam, "params"), adminExtras.deleteCoupon);
+router.get("/reviews", adminExtras.listReviews);
+router.patch("/reviews/:id", validate(s.idParam, "params"), adminExtras.updateReview);
+router.delete("/reviews/:id", validate(s.idParam, "params"), adminExtras.deleteReview);
 router.get("/orders/:id", validate(s.idParam, "params"), orders.adminGet);
 router.patch("/orders/:id", validate(s.idParam, "params"), validate(s.orderUpdate), orders.adminUpdate);
 
