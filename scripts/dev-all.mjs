@@ -15,7 +15,7 @@ api.on("exit", (code, signal) => {
   console.error(`[dev:all] API stopped (${signal ?? code}). Check the API logs above before using the admin panel.`);
 });
 
-const next = spawn(npxCmd, ["next", "dev"], {
+const next = spawn(npxCmd, ["next", "dev", "--webpack"], {
   stdio: "inherit",
   shell: true,
 });

@@ -1300,9 +1300,9 @@ export default function CustomizationModal({
                                   <div
                                     key={cuff.id}
                                     onClick={() => handleCuffChange(cuff.title)}
-                                    className={`p-1.5 sm:p-2 rounded-[16px] text-center transition-all duration-200 flex flex-col justify-between items-center relative cursor-pointer ${isSelected
-                                        ? "bg-gradient-to-b from-[#FFF5EC] to-[#F5E2D2] border-2 border-[#9D4A19] shadow-[0_4px_14px_rgba(157,74,25,0.14)] scale-[1.01]"
-                                        : "bg-[#FFF8F1]/80 hover:bg-[#FFF5EC] border border-[#DFC8B4] shadow-2xs hover:shadow-xs"
+                                    className={`p-1.5 sm:p-2 border-2 rounded-[16px] text-center transition-all duration-200 flex flex-col justify-between items-center relative cursor-pointer ${isSelected
+                                        ? "bg-gradient-to-b from-[#FFF5EC] to-[#F5E2D2] border-[#9D4A19] shadow-[0_4px_14px_rgba(157,74,25,0.14)] scale-[1.01]"
+                                        : "bg-[#FFF8F1]/80 hover:bg-[#FFF5EC] border-[#DFC8B4] shadow-2xs hover:shadow-xs"
                                       }`}
                                   >
                                     {/* Radio Circle Top-Left */}

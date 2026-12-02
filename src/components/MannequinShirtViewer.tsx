@@ -119,6 +119,8 @@ function getCoralFoldedVariant(collarStyle: string, cuffStyle: string) {
 type CoralFoldedVariant = ReturnType<typeof getCoralFoldedVariant>;
 
 function coralFoldedPhoto(variant: CoralFoldedVariant) {
+  if (variant === "cutaway-classic") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-classic-soft-tips.webp`;
+  if (variant === "cutaway-french") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-french-restored-cuff.webp`;
   if (variant.endsWith("-french")) {
     return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-classic-pose.webp?v=2`;
   }
@@ -704,7 +706,6 @@ export default function MannequinShirtViewer({
   const showCoralReview = currentStep === 7 && isCoralProduct;
   const isHalfSleeve = sleeveType === "half";
   const showCoralCollarPreview = isCoralProduct && !!pocket && currentStep === 5 && isHalfSleeve;
-  const showCoralHalfSleeveCollar = isHalfSleeve && (showCoralCollarPreview || showCoralReview);
   const showCoralSleeveSelection = showCoralSleevePreview || (isCoralProduct && currentStep === 5 && isHalfSleeve) || showCoralReview;
   const shirtStageRef = useRef<HTMLDivElement>(null);
   const [shirtStageSize, setShirtStageSize] = useState({ width: 0, height: 0 });
@@ -741,30 +742,31 @@ export default function MannequinShirtViewer({
   const coralSleeve = sleeveType === "half" ? "half" : "full";
   const coralPocket = pocket === "pocket" ? "pocket" : "no-pocket";
   const fitKey = (bodyFit === "tummy" || bodyFit === "regular") ? bodyFit : "lean";
+  // Keep the collar, placket, and stripes together in the same review photo.
+  const reviewPhotoName = `coral-stripe-${coralSleeve}-${coralPocket}-${coralCollarKey}`;
+  const reviewPhotoSuffix = coralCollarKey === "mandarin" ? "step5-1072" : isHalfSleeve ? "step6-1072-collar-v2" : "step6-1072";
+  const useTummyReviewPhoto = showCoralReview && fitKey === "tummy" && coralCollarKey !== "cutaway";
+  const tummyReviewSuffix = !isHalfSleeve && coralCollarKey === "buttondown" ? "shoulders" : "matched";
+  const reviewShirtPhoto = showCoralReview && coralCollarKey !== "cutaway"
+    ? useTummyReviewPhoto
+      ? `/customizer/coral-review-fits/coral-stripe-${coralSleeve}-${coralCollarKey}-tummy-${tummyReviewSuffix}.webp`
+      : fitKey === "regular"
+        ? `/customizer/coral-review-fits/${reviewPhotoName}-regular.webp`
+        : `/customizer/${reviewPhotoName}-${reviewPhotoSuffix}.webp`
+    : undefined;
+  const showCoralHalfSleeveCollar = isHalfSleeve && (showCoralCollarPreview || (showCoralReview && !reviewShirtPhoto));
   const fitSuffix = fitKey === "lean" ? "" : `-${fitKey}`;
 
   const coralCollarDetail = currentStep >= 5 && activeCollarKey !== "spread" && activeCollarKey !== "cutaway"
     ? `/customizer/coral-stripe-${coralSleeve}-no-pocket-${activeCollarKey}${fitSuffix}-step5-1072.webp?v=6`
     : undefined;
   const useRestoredCoralPreview = showCoralSleevePreview || (isCoralProduct && currentStep === 5 && isHalfSleeve) || showCoralReview;
-  const collarOverlayPhoto = showCoralReview && !isHalfSleeve && (activeCollarKey === "buttondown" || activeCollarKey === "mandarin")
-    ? `/customizer/coral-stripe-full-no-pocket-${activeCollarKey}-step5-1072.webp`
-    : undefined;
-  const [loadedRestoredCollar, setLoadedRestoredCollar] = useState<string>();
-  const showRestoredCollar = !!collarOverlayPhoto && loadedRestoredCollar === collarOverlayPhoto;
-  // Keep the collar overlay above the chest, where its stripes diverge from the fit photo.
-  const restoredCollarMaskShape = activeCollarKey === "buttondown"
-    ? "ellipse 24% 13% at 50% 12%"
-    : "ellipse 27% 17% at 50% 12%";
-  const restoredCollarFade = activeCollarKey === "buttondown" ? "84%" : "94%";
-  const restoredCollarMask = `radial-gradient(${restoredCollarMaskShape}, #000 ${restoredCollarFade}, transparent 100%)`;
-  const restoredBodyMask = `radial-gradient(${restoredCollarMaskShape}, transparent ${restoredCollarFade}, #000 100%)`;
   const matchLeanStep4Color = isCoralBuyNow && fitKey === "lean";
   const restoredFitPhoto = fitKey !== "lean" || matchLeanStep4Color ? coralFitPhotos[fitKey] : undefined;
   // Use the original half-sleeve cutout to keep the sleeve stripes continuous.
   const useLeanHalfSleevePhoto = (showCoralSleevePreview || showCoralHalfSleeveCollar) && isHalfSleeve && fitKey === "lean";
   const restoredShirtFilter = matchLeanStep4Color && useLeanHalfSleevePhoto ? "brightness(1.05)" : undefined;
-  const showSelectedFitPocket = useRestoredCoralPreview && !showCoralHalfSleeveCollar && coralPocket === "pocket";
+  const showSelectedFitPocket = useRestoredCoralPreview && (!reviewShirtPhoto || useTummyReviewPhoto) && !showCoralHalfSleeveCollar && coralPocket === "pocket";
   const restoredFullPhoto = restoredFitPhoto ?? "/customizer/coral-stripe-full-no-pocket-step4-nov25.webp";
   const restoredShirtPhoto = useLeanHalfSleevePhoto
     ? "/customizer/coral-stripe-half-no-pocket-step4-cutout.webp"
@@ -1203,14 +1205,11 @@ export default function MannequinShirtViewer({
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    key={restoredShirtPhoto}
-                    src={restoredShirtPhoto}
+                    key={reviewShirtPhoto ?? restoredShirtPhoto}
+                    src={reviewShirtPhoto ?? restoredShirtPhoto}
                     alt={`${product?.name} (${fitKey} fit, ${coralSleeve} sleeve, ${coralPocket}${currentStep >= 5 ? `, ${coralCollarLabel} collar` : ""})`}
                     className={`${CORAL_FIT_FRAME} ${useLeanHalfSleevePhoto ? CORAL_LEAN_HALF_SLEEVE_CROP : "object-contain"} transition-opacity duration-300 ease-in-out`}
-                    style={{
-                      maskImage: showRestoredCollar ? restoredBodyMask : undefined,
-                      filter: restoredShirtFilter,
-                    }}
+                    style={{ filter: restoredShirtFilter }}
                     loading="eager"
                     decoding="async"
                   />
@@ -1221,16 +1220,6 @@ export default function MannequinShirtViewer({
                       alt=""
                       className={`${CORAL_FIT_FRAME} pointer-events-none object-contain`}
                       style={{ maskImage: "radial-gradient(ellipse 1.9% 1.4% at 47.7% 25%, #000 72%, transparent 100%)" }}
-                    />
-                  )}
-                  {collarOverlayPhoto && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={collarOverlayPhoto}
-                      alt=""
-                      className={`${CORAL_FIT_FRAME} pointer-events-none object-contain mix-blend-plus-lighter`}
-                      style={{ maskImage: restoredCollarMask, opacity: showRestoredCollar ? 1 : 0 }}
-                      onLoad={() => setLoadedRestoredCollar(collarOverlayPhoto)}
                     />
                   )}
                 </>
