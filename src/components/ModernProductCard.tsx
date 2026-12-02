@@ -41,10 +41,38 @@ export default function ModernProductCard({
   const isBeigeLinen =
     product.slug === "beige-textured-linen-cotton-shirt" ||
     (product.name || "").toLowerCase().includes("beige textured linen");
+  const isRoyalBlueBengal = product.slug === "royal-blue-classic-bengal-stripe-twill-shirt";
+  const isWineBengal =
+    product.slug === "suitoholic-wine-purple-bengal-striped-twill-shirt" ||
+    product.slug === "wine-purple-bengal-striped-twill-shirt" ||
+    product.slug === "magenta-wine-royal-stripe";
+  const isBabyPinkBengal =
+    product.slug === "suitoholic-baby-pink-bengal-striped-twill-shirt" ||
+    product.slug === "baby-pink-bengal-striped-twill-shirt";
+  const isBeigeCreamBengal =
+    product.slug === "suitoholic-beige-cream-bengal-striped-twill-shirt" ||
+    product.slug === "beige-cream-bengal-striped-twill-shirt";
   const baseImage = isBeigeLinen
     ? "/new_shirts/shirt_13.jpg"
-    : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
-  const activeMainImage = cardImage || wideMainImage || baseImage;
+    : isRoyalBlueBengal
+      ? "/products/royal-blue-bengal-model-sofa-v2.webp"
+      : isWineBengal
+        ? "/products/wine-bengal-model-sofa-v2.webp"
+        : isBabyPinkBengal
+          ? "/products/baby-pink-bengal-model-sofa-v2.webp"
+          : isBeigeCreamBengal
+            ? "/products/beige-cream-bengal-model-sofa-v2.webp"
+            : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
+  const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
+  const hoverImage = isRoyalBlueBengal
+    ? "/products/royal-blue-bengal-model-garden-v2.webp"
+    : isWineBengal
+      ? "/products/wine-bengal-model-garden-v2.webp"
+      : isBabyPinkBengal
+        ? "/products/baby-pink-bengal-model-garden-v2.webp"
+        : isBeigeCreamBengal
+          ? "/products/beige-cream-bengal-model-garden-v2.webp"
+          : undefined;
   const isFoldedAsset = activeMainImage.includes("folded") || activeMainImage.includes("home-folded");
   const imageAspect = (cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
@@ -69,14 +97,14 @@ export default function ModernProductCard({
               onCardClick(product);
             }
           }}
-          className="block relative w-full h-full overflow-hidden rounded-[10px] bg-[#F1ECE1]"
+          className="group block relative w-full h-full overflow-hidden rounded-[10px] bg-[#F1ECE1]"
         >
           {/* Default Image */}
           <CatalogImage
             src={activeMainImage}
             alt={product.name}
             sizes={imageSizes}
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-in-out group-hover:scale-[1.03]"
             loading="lazy"
             decoding="async"
             onError={(e) => {
@@ -89,6 +117,16 @@ export default function ModernProductCard({
               }
             }}
           />
+          {hoverImage && (
+            <CatalogImage
+              src={hoverImage}
+              alt={`${product.name} alternate view`}
+              sizes={imageSizes}
+              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 scale-100 group-hover:scale-[1.03] transition-all duration-700 ease-in-out"
+              loading="eager"
+              decoding="async"
+            />
+          )}
         </Link>
 
         {/* Top Right: Floating Outline Heart Wishlist Icon */}

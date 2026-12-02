@@ -48,11 +48,39 @@ const mineralSageModelPhotos = [
 const portraitPoses = ["studio", "armchair", "garden", "short-sleeve"];
 const getDedicatedPortraits = (prefix: string) => portraitPoses.map((pose) => `/products/${prefix}-model-${pose}.webp`);
 const dedicatedFabricPortraits: Readonly<Partial<Record<string, readonly string[]>>> = {
+  "royal-blue-classic-bengal-stripe-twill-shirt": [
+    "/products/royal-blue-bengal-model-sofa-v2.webp",
+    "/products/royal-blue-bengal-model-garden-v2.webp",
+    "/products/royal-blue-bengal-model-studio-v2.webp",
+    "/products/royal-blue-bengal-model-armchair-v2.webp",
+  ],
+  "wine-purple-bengal-striped-twill-shirt": [
+    "/products/wine-bengal-model-sofa-v2.webp",
+    "/products/wine-bengal-model-garden-v2.webp",
+    "/products/wine-bengal-model-studio-v2.webp",
+    "/products/wine-bengal-model-armchair-v2.webp",
+  ],
+  "magenta-wine-royal-stripe": [
+    "/products/wine-bengal-model-sofa-v2.webp",
+    "/products/wine-bengal-model-garden-v2.webp",
+    "/products/wine-bengal-model-studio-v2.webp",
+    "/products/wine-bengal-model-armchair-v2.webp",
+  ],
+  "baby-pink-bengal-striped-twill-shirt": [
+    "/products/baby-pink-bengal-model-sofa-v2.webp",
+    "/products/baby-pink-bengal-model-garden-v2.webp",
+    "/products/baby-pink-bengal-model-studio-v2.webp",
+    "/products/baby-pink-bengal-model-armchair-v2.webp",
+  ],
   "d-124-mineral-sage-slate-bespoke-shirt": mineralSageModelPhotos,
   "forest-green-bengal-striped-twill-shirt": wovenStripePortraits.map(({ src }) => src),
   "pastel-pink-striped-jacquard-shirt": getDedicatedPortraits("pastel-pink-jacquard"),
-  "beige-cream-bengal-striped-twill-shirt": getDedicatedPortraits("beige-cream-bengal"),
-  "baby-pink-bengal-striped-twill-shirt": getDedicatedPortraits("baby-pink-bengal"),
+  "beige-cream-bengal-striped-twill-shirt": [
+    "/products/beige-cream-bengal-model-sofa-v2.webp",
+    "/products/beige-cream-bengal-model-garden-v2.webp",
+    "/products/beige-cream-bengal-model-studio-v2.webp",
+    "/products/beige-cream-bengal-model-armchair-v2.webp",
+  ],
   "ice-blue-bengal-striped-twill-shirt": getDedicatedPortraits("ice-blue-bengal"),
 };
 
@@ -120,7 +148,7 @@ export default function ProductDetailPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
+      window.history.scrollRestoration = "auto";
     }
     const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { immediate?: boolean }) => void } }).__lenis;
     if (lenis) {
@@ -133,7 +161,7 @@ export default function ProductDetailPage() {
 
   if (!activeProduct) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
+      <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
         <Header activeTab="shop" />
         <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-44 pb-20 space-y-5">
           <h1 className="font-serif-luxury text-2xl sm:text-3xl uppercase tracking-wider">{c.notFoundTitle}</h1>
@@ -158,7 +186,6 @@ export default function ProductDetailPage() {
   const armchairModelPhoto = isCoralProduct ? "/products/coral-bengal-stripe-model-armchair.webp" : "";
   const matchingPortraitPrefixes: Partial<Record<string, string>> = {
     "mustard-ochre-bengal-striped-twill-shirt": "mustard-ochre",
-    "royal-blue-classic-bengal-stripe-twill-shirt": "royal-blue-bengal",
   };
   const matchingPortraitPrefix = matchingPortraitPrefixes[activeProduct.slug];
   const referenceModelPhoto = isSageBengal
@@ -299,7 +326,7 @@ export default function ProductDetailPage() {
     .slice(0, 4);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
       {/* Header */}
       <Header activeTab="shop" />
 
@@ -320,8 +347,8 @@ export default function ProductDetailPage() {
 
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
 
-            {/* LEFT COLUMN: Visual Showcase Gallery */}
-            <div className={"grid min-w-0 items-start gap-4 lg:grid-cols-[88px_minmax(0,1fr)] xl:grid-cols-[112px_minmax(0,1fr)]"}>
+            {/* LEFT COLUMN: Visual Showcase Gallery (Sticky on desktop while right details scroll) */}
+            <div className={"grid min-w-0 items-start gap-4 lg:sticky lg:top-28 lg:grid-cols-[120px_minmax(0,1fr)] xl:grid-cols-[145px_minmax(0,1fr)]"}>
 
               {/* Main Display Box */}
               <div
@@ -401,7 +428,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Thumbnail Strip */}
-              <div key={activeProduct.slug} role="group" aria-label="Product photos" data-lenis-prevent tabIndex={0} className="flex gap-3 overflow-x-auto p-1 lg:col-start-1 lg:row-start-1 lg:max-h-[min(82svh,820px)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-y-contain">
+              <div key={activeProduct.slug} role="group" aria-label="Product photos" data-lenis-prevent tabIndex={0} className="flex gap-3 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:col-start-1 lg:row-start-1 lg:max-h-[min(82svh,820px)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-y-contain">
                 {gallery.map((imgUrl, idx) => {
                   const model = productModelPhotos.find(({ src }) => src === imgUrl);
                   const woven = wovenPortraits?.find(({ src }) => src === imgUrl);

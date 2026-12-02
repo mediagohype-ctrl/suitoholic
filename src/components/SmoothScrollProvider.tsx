@@ -11,14 +11,27 @@ export default function SmoothScrollProvider({
 }) {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
+  const isPopStateRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Prevent browser from restoring old scroll position on page transitions
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
+    const onPopState = () => {
+      isPopStateRef.current = true;
+    };
+    window.addEventListener("popstate", onPopState);
+
+    // Save scroll position for current route so Back button restores the exact section
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        try {
+          sessionStorage.setItem(`suitoholic_scroll_${window.location.pathname}`, String(window.scrollY));
+        } catch {}
+      }, 100);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     // Respect reduced motion settings if user enabled it in system
     const prefersReducedMotion = window.matchMedia(
@@ -48,6 +61,9 @@ export default function SmoothScrollProvider({
     rafId = requestAnimationFrame(raf);
 
     return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("scroll", onScroll);
+      if (scrollTimer) clearTimeout(scrollTimer);
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
@@ -55,9 +71,27 @@ export default function SmoothScrollProvider({
     };
   }, []);
 
-  // Whenever route / pathname changes, immediately scroll to top without inertia lag
+  // Restore saved scroll position on Back/Forward navigation, otherwise scroll to top
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      let savedY = 0;
+      try {
+        savedY = Number(sessionStorage.getItem(`suitoholic_scroll_${pathname}`) || 0);
+      } catch {}
+      if (savedY > 0) {
+        const restore = () => {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(savedY, { immediate: true });
+          }
+          window.scrollTo(0, savedY);
+        };
+        requestAnimationFrame(restore);
+        setTimeout(restore, 120);
+        return;
+      }
+    }
 
     // If there is no hash fragment in URL, instantly reset scroll to top
     if (!window.location.hash) {
