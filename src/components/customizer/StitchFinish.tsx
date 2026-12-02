@@ -4,16 +4,21 @@ import { getStitchDetailPhoto, STITCH_LABEL, type StitchFinish } from "@/lib/sti
 import { stitchPhotoFilter } from "./StitchPhotoColor";
 
 const finishes = ["hand", "standard"] as const;
+export const BURGUNDY_STITCH_PHOTOS: Record<StitchFinish, string> = {
+  hand: "/customizer/stitch/burgundy-hand.webp",
+  standard: "/customizer/stitch/burgundy-standard.webp",
+};
 const benefits = [
   { icon: Scissors, title: "Signature Hand-Stitch", detail: "Refined, tonal dot detailing" },
   { icon: Diamond, title: "Premium Look", detail: "Adds a bespoke, handcrafted touch" },
   { icon: Layers3, title: "Across Key Areas", detail: "Collar, cuff, placket & shoulder" },
 ];
 
-export function StitchPreview({ finish, showFabricReference, colorFilterId }: {
+export function StitchPreview({ finish, showFabricReference, colorFilterId, photos }: {
   finish: StitchFinish;
   showFabricReference: boolean;
   colorFilterId?: string;
+  photos?: Record<StitchFinish, string>;
 }) {
   return (
     <figure className="w-full max-w-[560px] lg:max-w-[clamp(300px,calc((100dvh-245px)*723/640),560px)]">
@@ -21,8 +26,8 @@ export function StitchPreview({ finish, showFabricReference, colorFilterId }: {
         {finishes.map((option) => (
           <Image
             key={option}
-            src={getStitchDetailPhoto(option)}
-            alt={finish === option ? `${STITCH_LABEL[option]} details on a coral striped collar, cuff, placket and shoulder` : ""}
+            src={photos?.[option] ?? getStitchDetailPhoto(option)}
+            alt={finish === option ? `${STITCH_LABEL[option]} details on the collar, cuff, placket and shoulder` : ""}
             aria-hidden={finish !== option}
             fill
             sizes="(max-width: 640px) 95vw, 560px"
@@ -42,12 +47,13 @@ export function StitchPreview({ finish, showFabricReference, colorFilterId }: {
   );
 }
 
-export function StitchOptions({ finish, options, onChange, price, colorFilterId }: {
+export function StitchOptions({ finish, options, onChange, price, colorFilterId, photos }: {
   finish: StitchFinish;
   options: readonly StitchFinish[];
   onChange: (finish: StitchFinish) => void;
   price: string;
   colorFilterId?: string;
+  photos?: Record<StitchFinish, string>;
 }) {
   return (
     <div className="space-y-2 py-1.5">
@@ -89,8 +95,8 @@ export function StitchOptions({ finish, options, onChange, price, colorFilterId 
           {finishes.map((option) => (
             <Image
               key={option}
-              src={`/customizer/stitch/${option}-seam-refined.webp`}
-              alt={finish !== option ? "" : option === "hand" ? "Close-up of spaced coral hand-stitch dots" : "Close-up of fine machine stitch dashes"}
+              src={photos?.[option] ?? `/customizer/stitch/${option}-seam-refined.webp`}
+              alt={finish !== option ? "" : option === "hand" ? "Close-up of spaced hand-stitch dots" : "Close-up of fine machine stitch dashes"}
               aria-hidden={finish !== option}
               fill
               sizes="(max-width: 640px) 55vw, 280px"
@@ -104,7 +110,7 @@ export function StitchOptions({ finish, options, onChange, price, colorFilterId 
         <div className="border-l border-[#d4aa91] pl-2 sm:pl-3">
           <p className="text-xs font-extrabold sm:text-sm">{STITCH_LABEL[finish]} Close-up</p>
           <p className="font-serif-luxury text-[11px] sm:text-xs">
-            {finish === "hand" ? "Spaced coral pick-stitch dots." : "Closely spaced machine stitches."}
+            {finish === "hand" ? `Spaced ${photos ? "tonal" : "coral"} pick-stitch dots.` : "Closely spaced machine stitches."}
           </p>
         </div>
       </div>

@@ -40,11 +40,33 @@ const CORAL_FIRST_THREE_STEP_PHOTOS = {
 };
 
 type CoralFit = keyof typeof CORAL_BUY_NOW_PHOTOS;
-const CORAL_FITS: CoralFit[] = ["lean", "regular", "tummy"];
+const SHIRT_FITS: CoralFit[] = ["lean", "regular", "tummy"];
 const CORAL_HALF_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_pocket.png";
 const CORAL_HALF_NO_POCKET_PHOTO = "/customizer/shirt_model_coral_stripe_half_nopocket.png";
 export const CORAL_PRODUCT_SLUG = "coral-red-bold-bengal-stripe-twill-shirt";
 const NEUTRAL_SHIRT_PHOTO = "/customizer/shirt_model_white.png";
+export const BURGUNDY_PRODUCT_SLUG = "burgundy-bespoke-cotton-shirt";
+const BURGUNDY_TEMPLATE_COLOR = "#a35243";
+const BURGUNDY_STEP_ONE_PHOTO = "/customizer/burgundy-bespoke-cotton-step-one.png";
+const BURGUNDY_FIT_PHOTOS = {
+  lean: "/customizer/burgundy-bespoke-cotton-lean-fit.webp",
+  regular: "/customizer/burgundy-bespoke-cotton-regular-fit.png",
+  tummy: "/customizer/burgundy-bespoke-cotton-tummy-fit.png",
+} as const;
+// Keep the clip boundaries in the transparent gaps between each sleeve and torso.
+const BURGUNDY_SLEEVE_CLIPS = {
+  lean: "M0 0H100V43H95Q86 46.7 76.3 48.4L77.4 65 78.6 90V100H20V90L21 65 22.2 48.4Q12 47 4 43H0Z",
+  regular: "M0 0H100V43H75.5Q70.5 46.7 64.7 48.4L65.5 65 66.4 90V100H32.8V90L34 65 34.7 48.4Q29 47 24.5 43H0Z",
+  tummy: "M0 0H100V43H76Q71 46.7 65.5 48.4L66.5 65 67.8 90 68 100H32V90L33.4 65 34.2 48.4Q28.5 47 24 43H0Z",
+};
+const BURGUNDY_PATCH_POCKET = {
+  backgroundImage: 'url("/customizer/burgundy-step4-half-pocket.webp")',
+  backgroundSize: "755% 600%",
+  backgroundPosition: "63.5% 37.2%",
+  clipPath: "polygon(3% 2%, 98% 2%, 92% 81%, 53% 97%, 3% 82%)",
+  filter: "brightness(.94) saturate(1.1)",
+};
+const BURGUNDY_HALF_COLLARS = ["mandarin", "buttondown"] as const;
 
 function StepOneShirtPreview({
   product,
@@ -54,12 +76,18 @@ function StepOneShirtPreview({
 }: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage"> & { photo?: string; templateSrc?: string }) {
   const [photoFailed, setPhotoFailed] = useState(false);
   const showPhoto = photo && !photoFailed;
-  const { color, stripeColor } = useProductModelFabric(showPhoto ? undefined : product ?? undefined, showPhoto ? undefined : fabricPreviewImage);
+  const isBurgundy = product?.slug === BURGUNDY_PRODUCT_SLUG;
+  const fabricProduct = showPhoto || isBurgundy ? undefined : product ?? undefined;
+  const { color: sampledColor, stripeColor } = useProductModelFabric(fabricProduct, fabricProduct ? fabricPreviewImage : undefined);
+  const color = isBurgundy ? BURGUNDY_TEMPLATE_COLOR : sampledColor;
   const alt = product ? `${product.name} full shirt preview` : "Full shirt preview";
 
   if (showPhoto) {
     return (
-      <img src={photo} alt={alt} className="absolute inset-0 h-full w-full object-contain object-top"
+      <img src={photo} alt={alt}
+        className={`absolute top-0 h-full object-contain object-top ${photo === BURGUNDY_STEP_ONE_PHOTO
+          ? "left-1/2 w-[calc(100%*1269/940)] max-w-none -translate-x-1/2"
+          : "inset-x-0 w-full"}`}
         onError={() => setPhotoFailed(true)} />
     );
   }
@@ -77,6 +105,85 @@ function StepOneShirtPreview({
         style={{ backgroundImage: `${template}, ${fabric}`, maskImage: template, maskSize: "100% 100%" }}
       />
     </div>
+  );
+}
+
+function BurgundyFitPreview({
+  product,
+  fabricPreviewImage,
+  bodyFit,
+  templateSrc,
+  sleeveType,
+  pocket,
+  collarStyle,
+}: Pick<MannequinShirtViewerProps, "product" | "fabricPreviewImage" | "bodyFit" | "sleeveType" | "pocket" | "collarStyle"> & { templateSrc: string }) {
+  const [ready, setReady] = useState({ lean: false, regular: false, tummy: false });
+  const requestedFit = bodyFit || "lean";
+  const [lastReadyFit, setLastReadyFit] = useState<typeof requestedFit | null>(null);
+  if (ready[requestedFit] && lastReadyFit !== requestedFit) setLastReadyFit(requestedFit);
+  const activePhoto = ready[requestedFit] ? requestedFit : lastReadyFit;
+  const sleeveClipId = `burgundy-sleeve-${useId().replace(/[^\w-]/g, "")}`;
+  const [readyCollars, setReadyCollars] = useState({ mandarin: false, buttondown: false });
+  const collar = getCollarKey(collarStyle ?? "");
+  const showAlternateCollar = sleeveType === "half" && (collar === "mandarin" || collar === "buttondown") && readyCollars[collar];
+  const fade = "transition-opacity duration-300 ease-in-out motion-reduce:transition-none";
+
+  return (
+    <>
+      <div aria-hidden={activePhoto !== null} className={`absolute inset-0 ${fade} ${activePhoto ? "opacity-0" : "opacity-100"}`}>
+        <StepOneShirtPreview product={product} fabricPreviewImage={fabricPreviewImage} templateSrc={templateSrc} photo={BURGUNDY_STEP_ONE_PHOTO} />
+      </div>
+      <div className="pointer-events-none absolute inset-0 [container-type:size]">
+        {SHIRT_FITS.map((fit) => {
+          const { width, height, frameWidth } = BURGUNDY_HEIGHT_GUIDE_PHOTOS[fit];
+          const isActive = activePhoto === fit;
+          return (
+            <div
+              key={fit}
+              aria-hidden={!isActive}
+              className={`absolute left-1/2 top-0 -translate-x-1/2 ${fade} ${isActive ? "opacity-100" : "opacity-0"}`}
+              style={{ width: `min(${100 * frameWidth}cqw, calc(100cqh * ${width} / ${height}))`, aspectRatio: `${width} / ${height}` }}
+            >
+              <img
+                src={BURGUNDY_FIT_PHOTOS[fit]}
+                alt={`${product?.name} ${fit} fit preview`}
+                onLoad={() => setReady((previous) => ({ ...previous, [fit]: true }))}
+                className="block size-full"
+                style={{
+                  clipPath: sleeveType === "half" ? `url(#${sleeveClipId}-${fit})` : undefined,
+                  maskImage: showAlternateCollar ? "linear-gradient(transparent 16%, #000 25%)" : undefined,
+                }}
+              />
+              {sleeveType === "half" && (
+                <svg aria-hidden="true" className="absolute size-0">
+                  <defs>
+                    <clipPath id={`${sleeveClipId}-${fit}`} clipPathUnits="objectBoundingBox">
+                      <path d={BURGUNDY_SLEEVE_CLIPS[fit]} transform="scale(.01)" />
+                    </clipPath>
+                  </defs>
+                </svg>
+              )}
+              {sleeveType === "half" && collarStyle !== undefined && BURGUNDY_HALF_COLLARS.map((option) => (
+                <img
+                  key={option}
+                  src={`/customizer/burgundy-step5/half-${option}.webp`}
+                  alt=""
+                  aria-hidden="true"
+                  onLoad={() => setReadyCollars((previous) => previous[option] ? previous : { ...previous, [option]: true })}
+                  className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2"
+                  style={{ opacity: showAlternateCollar && collar === option ? 1 : 0, maskImage: "linear-gradient(#000 24%, transparent 34%)" }}
+                />
+              ))}
+              <div
+                aria-hidden="true"
+                style={BURGUNDY_PATCH_POCKET}
+                className={`absolute top-[34%] h-[15%] bg-no-repeat ${fit === "lean" ? "left-[58%] w-[15%]" : "left-[54%] w-[9.5%]"} ${fade} ${pocket === "pocket" ? "opacity-90" : "opacity-0"}`}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 const CORAL_STEP5_WIDE_ASSETS = "/customizer/coral-step5-wide";
@@ -98,6 +205,12 @@ const CORAL_HEIGHT_GUIDE_PHOTO = {
     regular: { collarX: 385, hemX: 364 },
     tummy: { collarX: 387, hemX: 350 },
   },
+};
+// Coordinates of the collar and hem contours in the transparent Burgundy photos.
+const BURGUNDY_HEIGHT_GUIDE_PHOTOS = {
+  lean: { width: 940, height: 1269, frameWidth: 1, collarX: 346, collarY: 75, hemX: 368, hemY: 1200 },
+  regular: { width: 1518, height: 1036, frameWidth: 1.5, collarX: 641, collarY: 52, hemX: 649, hemY: 1015 },
+  tummy: { width: 1500, height: 1049, frameWidth: 1.5, collarX: 629, collarY: 52, hemX: 622, hemY: 1029 },
 };
 const CORAL_FIT_FRAME = "absolute left-1/2 top-0 -translate-x-1/2 h-[min(100cqh,calc(100cqw*1536/1072))] w-[min(100cqw,calc(100cqh*1072/1536))]";
 // Follow the transparent gaps beside the torso, preserving each fit's waist and hem.
@@ -146,7 +259,17 @@ export function getCoralFoldedColorFilter(collarStyle: string, cuffStyle: string
   return coralFoldedColorFilters[getCoralFoldedVariant(collarStyle, cuffStyle)];
 }
 
-function CoralFoldedPhotoTransition({ selected }: { selected: CoralFoldedVariant }) {
+// Calibrate the folded shots against the lit fabric in the Step 4 fit photos.
+const burgundyFoldedBrightness: Record<CoralFoldedVariant, number> = {
+  "buttondown-classic": 0.96,
+  "buttondown-french": 0.9,
+  "cutaway-classic": 0.88,
+  "cutaway-french": 0.93,
+  "mandarin-classic": 0.94,
+  "mandarin-french": 0.94,
+};
+
+function FoldedPhotoTransition({ selected, burgundy }: { selected: CoralFoldedVariant; burgundy: boolean }) {
   const detailFilterId = useId();
   const [decoded, setDecoded] = useState<Partial<Record<CoralFoldedVariant, boolean>>>({});
   const [visible, setVisible] = useState(selected);
@@ -167,14 +290,19 @@ function CoralFoldedPhotoTransition({ selected }: { selected: CoralFoldedVariant
           return (
             <Image
               key={variant}
-              src={coralFoldedPhoto(variant)}
-              alt={active ? `Folded coral striped shirt with ${collar} collar and ${cuff} cuff` : ""}
+              src={burgundy ? `/customizer/burgundy-step5/${variant}.webp` : coralFoldedPhoto(variant)}
+              alt={active ? `Folded ${burgundy ? "Burgundy" : "coral striped"} shirt with ${collar} collar and ${cuff} cuff` : ""}
               aria-hidden={!active}
               fill
               loading="eager"
               unoptimized
               className="object-contain mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
-              style={{ opacity: active ? 1 : 0, filter: coralFoldedColorFilters[variant] }}
+              style={{
+                opacity: active ? 1 : 0,
+                filter: burgundy
+                  ? `brightness(${burgundyFoldedBrightness[variant]}) saturate(1.06)`
+                  : coralFoldedColorFilters[variant],
+              }}
               onLoad={({ currentTarget }) => {
                 void currentTarget.decode().then(
                   () => setDecoded((previous) => previous[variant] ? previous : { ...previous, [variant]: true }),
@@ -572,7 +700,9 @@ export function getMatchingShirtModel(
   pocket: string = ""
 ): string {
   // 1. Central 100% color-consistent resolver
-  const matchedFull = getMatchingFullShirtImage(product) || (product ? "/customizer/shirt_model_white.png" : "/customizer/shirt_model_bengal_blue.png");
+  const matchedFull = product?.slug === BURGUNDY_PRODUCT_SLUG
+    ? NEUTRAL_SHIRT_PHOTO
+    : getMatchingFullShirtImage(product) || (product ? NEUTRAL_SHIRT_PHOTO : "/customizer/shirt_model_bengal_blue.png");
   const modelMatch = matchedFull.match(/shirt_model_([a-z_]+)\.png/);
   const modelKey = modelMatch ? modelMatch[1] : "";
 
@@ -659,9 +789,9 @@ function getFoldedShirtAssets(
   cuffStyle: string = "CLASSIC CUFF",
   collarStyle: string = "SPREAD"
 ) {
-  const fabric = product?.slug === CORAL_PRODUCT_SLUG ? "coral_stripe" : getShirtId(product);
   const cuffKey = getCuffKey(cuffStyle);
   const collarKey = getCollarKey(collarStyle);
+  const fabric = product?.slug === CORAL_PRODUCT_SLUG ? "coral_stripe" : getShirtId(product);
   const foldedAsset = `/customizer/shirt_folded_${fabric}_${collarKey}_${cuffKey}`;
   const isCoralFabric = fabric === "coral_stripe";
   const coralFoldedSuffix = "_tailored.webp?v=2";
@@ -701,7 +831,8 @@ export default function MannequinShirtViewer({
   }
   // Keep the outgoing shirt and its guides together while the reference fades in.
   const previewBodyFit = wantsRegularFitReference && regularFitReferenceStatus !== "failed" ? lastNonRegularFit : bodyFit;
-  const showCoralHeightGuides = currentStep === 3 && isCoralProduct;
+  const isBurgundyProduct = product?.slug === BURGUNDY_PRODUCT_SLUG;
+  const showPhotoHeightGuides = currentStep === 3 && (isCoralProduct || isBurgundyProduct);
   const showCoralSleevePreview = currentStep === 4 && isCoralProduct;
   const showCoralReview = currentStep === 7 && isCoralProduct;
   const isHalfSleeve = sleeveType === "half";
@@ -711,14 +842,14 @@ export default function MannequinShirtViewer({
   const [shirtStageSize, setShirtStageSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     const stage = shirtStageRef.current;
-    if (!showCoralHeightGuides || !stage) return;
+    if (!showPhotoHeightGuides || !stage) return;
 
     const updateSize = () => setShirtStageSize({ width: stage.clientWidth, height: stage.clientHeight });
     updateSize();
     const observer = new ResizeObserver(updateSize);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [showCoralHeightGuides]);
+  }, [showPhotoHeightGuides]);
 
   const isCoralBuyNow = buyNow && isCoralProduct;
   const isCoralStep4Plus = isCoralProduct && currentStep >= 4;
@@ -851,7 +982,7 @@ export default function MannequinShirtViewer({
   const collarPreviewLayers = showCoralCollarPreview && selectedSleevePhoto
     ? collarVariantLayers
     : undefined;
-  const visiblePhotoFit = CORAL_FITS.find((fit) => coralFitPhotos[fit] === visibleCoralPhoto) ?? previewFit;
+  const visiblePhotoFit = SHIRT_FITS.find((fit) => coralFitPhotos[fit] === visibleCoralPhoto) ?? previewFit;
   const coralFitImages = useRef<Record<string, HTMLImageElement | null>>({});
   const coralFitAnimations = useRef<Animation[]>([]);
   useLayoutEffect(() => {
@@ -1003,12 +1134,14 @@ export default function MannequinShirtViewer({
   let collarGuideX = Math.round(200 - 20 * chestScaleX);
   let hemGuideX = Math.round(200 - 15 * chestScaleX);
 
-  if (showCoralHeightGuides && shirtStageSize.width && shirtStageSize.height) {
+  if (showPhotoHeightGuides && shirtStageSize.width && shirtStageSize.height) {
     // Match the reference where the guides meet the left edge of the collar and hem.
-    const photo = CORAL_HEIGHT_GUIDE_PHOTO;
-    const { collarX, hemX } = photo.leftEdges[visiblePhotoFit];
+    const photo = isBurgundyProduct
+      ? BURGUNDY_HEIGHT_GUIDE_PHOTOS[bodyFit || "lean"]
+      : { ...CORAL_HEIGHT_GUIDE_PHOTO, ...CORAL_HEIGHT_GUIDE_PHOTO.leftEdges[visiblePhotoFit], frameWidth: 1 };
+    const { collarX, hemX } = photo;
     const { width, height } = shirtStageSize;
-    const photoScale = Math.min(width / photo.width, height / photo.height);
+    const photoScale = Math.min(width * photo.frameWidth / photo.width, height / photo.height);
     const overlayScale = Math.min(width / 400, height / 480);
     const originY = height * 0.3;
     // The photo is top-aligned with object-contain. The SVG centers its viewBox.
@@ -1047,10 +1180,14 @@ export default function MannequinShirtViewer({
 
   // Pristine clean presentation without card-like background shade
   const shirtFilter = "none";
-  const stepOnePhoto = currentStep === 1
-    ? getExecutiveStripedShirtPhoto(product?.slug) ?? getLatestDropShirtPhoto(product?.slug)
-    : undefined;
-  const shirtStageSizeClass = isCoralProduct || stepOnePhoto
+  const stepOnePhoto = isBurgundyProduct
+    ? BURGUNDY_STEP_ONE_PHOTO
+    : getExecutiveStripedShirtPhoto(product?.slug) ?? getLatestDropShirtPhoto(product?.slug);
+  const showBurgundySleevePhoto = currentStep === 4
+    || ((currentStep === 5 || currentStep === 7) && (isHalfSleeve || !collarStyle || getCollarKey(collarStyle) === "cutaway"));
+  const showBurgundyFitPreview = isBurgundyProduct && ((currentStep >= 2 && currentStep <= 3) || showBurgundySleevePhoto);
+  const shirtPreviewPhoto = currentStep === 1 ? stepOnePhoto : undefined;
+  const shirtStageSizeClass = isCoralProduct || shirtPreviewPhoto || showBurgundyFitPreview
     ? "max-w-[345px] sm:max-w-[376px] lg:max-w-[398px] h-[355px] sm:h-[398px] lg:h-[440px]"
     : "max-w-[325px] sm:max-w-[355px] lg:max-w-[375px] h-[335px] sm:h-[375px] lg:h-[415px]";
   const fitFadeClass = "mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none";
@@ -1094,12 +1231,12 @@ export default function MannequinShirtViewer({
         </div>
       )}
 
-      {showFoldedPreview && isCoralProduct ? (
+      {showFoldedPreview && (isCoralProduct || isBurgundyProduct) ? (
         <figure className="w-full max-w-[clamp(220px,calc(125dvh-375px),520px)]">
           <figcaption className="sr-only">
             Style preview
           </figcaption>
-          <CoralFoldedPhotoTransition selected={getCoralFoldedVariant(collarStyle, cuffStyle)} />
+          <FoldedPhotoTransition selected={getCoralFoldedVariant(collarStyle, cuffStyle)} burgundy={isBurgundyProduct} />
           <div className="mx-3 mt-2 flex items-center justify-between gap-2 rounded-full bg-[#24201e] px-3 py-1.5 text-[9px] leading-tight font-semibold uppercase sm:mx-4 sm:px-4 sm:py-2 sm:text-[11px]">
             <span className="text-[#F0D9C9]">Folded Shirt</span>
             <span className="text-right text-[#E4A276]">{coralCollarLabel} / {coralCuffLabel}</span>
@@ -1183,12 +1320,22 @@ export default function MannequinShirtViewer({
                 />
               )}
 
-              {product && !isCoralProduct ? (
-                <StepOneShirtPreview
-                  key={`${product.slug || product.name}-${isHalfSleeve ? "half" : "full"}-${previewFit}-${collarStyle}`}
+              {showBurgundyFitPreview ? (
+                <BurgundyFitPreview
                   product={product}
                   fabricPreviewImage={fabricPreviewImage}
-                  photo={currentStep === 1 ? stepOnePhoto : undefined}
+                  bodyFit={bodyFit}
+                  sleeveType={showBurgundySleevePhoto ? sleeveType : undefined}
+                  pocket={showBurgundySleevePhoto ? pocket : undefined}
+                  collarStyle={currentStep >= 5 ? collarStyle : undefined}
+                  templateSrc={shirtModels[isHalfSleeve ? "half" : "full"][previewFit]}
+                />
+              ) : product && !isCoralProduct ? (
+                <StepOneShirtPreview
+                  key={`${product.slug || product.name}-${isHalfSleeve ? "half" : "full"}-${previewFit}-${collarStyle}-${shirtPreviewPhoto ?? ""}`}
+                  product={product}
+                  fabricPreviewImage={fabricPreviewImage}
+                  photo={shirtPreviewPhoto}
                   templateSrc={currentStep === 1 ? NEUTRAL_SHIRT_PHOTO : shirtModels[isHalfSleeve ? "half" : "full"][previewFit]}
                 />
               ) : showCoralHalfSleeveCollar ? (
@@ -1236,7 +1383,7 @@ export default function MannequinShirtViewer({
                 /* Keep fit photos mounted for transitions between selections. */
                 (useCoralFitPhotos
                   ? [
-                    ...CORAL_FITS.map((fit) => ({
+                    ...SHIRT_FITS.map((fit) => ({
                       key: coralFitPhotos[fit],
                       src: coralFitPhotos[fit],
                       description: `${fit} fit reference`,
@@ -1264,7 +1411,7 @@ export default function MannequinShirtViewer({
                     isCurrent: src === (selectedCollarPhoto && readyCoralPhotos[selectedCollarPhoto] ? selectedCollarPhoto : selectedSleevePhoto),
                   }))
                   : (["full", "half"] as const).flatMap((slv) =>
-                    CORAL_FITS.map((fit) => ({
+                    SHIRT_FITS.map((fit) => ({
                       key: `${slv}-${fit}`,
                       src: slv === sleeveType ? selectedSleevePhoto ?? shirtModels[slv][fit] : shirtModels[slv][fit],
                       description: slv === sleeveType && selectedSleevePhoto
@@ -1275,7 +1422,7 @@ export default function MannequinShirtViewer({
                     }))
                   )
               ).map(({ key, src, description, fallback, isCurrent }) => {
-                  const fitPhoto = useCoralFitPhotos && CORAL_FITS.some((fit) => coralFitPhotos[fit] === src);
+                  const fitPhoto = useCoralFitPhotos && SHIRT_FITS.some((fit) => coralFitPhotos[fit] === src);
                   const fitPhotoPath = fitPhoto ? src.split(".webp")[0] : undefined;
                   const isCollarVariant = collarPhotoOptions.some((option) => option.src === src);
                   const photoFraming = isCollarVariant || sleevePreviewPhotos.some(([sleeveSrc]) => src === sleeveSrc)
@@ -1389,9 +1536,9 @@ export default function MannequinShirtViewer({
                 {currentStep === 3 && (() => {
                   const dimX = 8;
                   const guideStartX = dimX - 14;
-                  // End each coral guide on a painted dash at the shirt edge.
+                  // End each photo guide on a painted dash at the shirt edge.
                   const guidePathLength = (endX: number) =>
-                    showCoralHeightGuides ? Math.round((endX - guideStartX - 4) / 8) * 8 + 4 : undefined;
+                    showPhotoHeightGuides ? Math.round((endX - guideStartX - 4) / 8) * 8 + 4 : undefined;
                   const badgeWidth = 60;
                   const badgeHeight = 104;
                   const badgeX = dimX - badgeWidth / 2; // -22

@@ -37,6 +37,7 @@ import ProductModelPreview, { getFabricBackground, getModelStripeStyle, productM
 import WovenStripePortrait, { wovenStripePortraits } from "@/components/WovenStripePortrait";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import { EXECUTIVE_STRIPED_CARD_IMAGES, LATEST_DROP_CARD_IMAGES } from "@/data/homeCardImages";
+import { burgundyBespokeCottonShirt } from "@/data/products";
 
 const mineralSageModelPhotos = [
   "/products/mineral-sage-model-studio.webp",
@@ -48,6 +49,7 @@ const mineralSageModelPhotos = [
 const portraitPoses = ["studio", "armchair", "garden", "short-sleeve"];
 const getDedicatedPortraits = (prefix: string) => portraitPoses.map((pose) => `/products/${prefix}-model-${pose}.webp`);
 const dedicatedFabricPortraits: Readonly<Partial<Record<string, readonly string[]>>> = {
+  [burgundyBespokeCottonShirt.slug]: burgundyBespokeCottonShirt.gallery,
   "royal-blue-classic-bengal-stripe-twill-shirt": [
     "/products/royal-blue-bengal-model-sofa-v2.webp",
     "/products/royal-blue-bengal-model-garden-v2.webp",

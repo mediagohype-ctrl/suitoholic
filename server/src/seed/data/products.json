@@ -1,5 +1,32 @@
 [
   {
+    "id": 145,
+    "slug": "burgundy-bespoke-cotton-shirt",
+    "name": "Burgundy Bespoke Cotton Shirt",
+    "category": "formal_shirts",
+    "subtitle": "Deep burgundy cotton shirting, tailored to your measurements",
+    "description": "A solid burgundy shirt with warm red undertones. Style it with charcoal trousers and a tie for formal occasions, or choose short sleeves and pair it with cream chinos for a relaxed look.",
+    "fabric": "Cotton shirting",
+    "threadCount": "",
+    "collar": "Classic spread collar",
+    "cuff": "Single-button cuff",
+    "fit": "Made to measure",
+    "image": "/products/burgundy-bespoke-cotton-studio.webp",
+    "gallery": [
+      "/products/burgundy-bespoke-cotton-studio.webp",
+      "/products/burgundy-bespoke-cotton-roll-up.webp",
+      "/products/burgundy-bespoke-cotton-mandarin.webp",
+      "/products/burgundy-bespoke-cotton-tie.webp"
+    ],
+    "rating": 0,
+    "reviewsCount": 0,
+    "tag": "NEW ARRIVAL",
+    "customizable": true,
+    "featured": true,
+    "price": 2600,
+    "sortOrder": -1
+  },
+  {
     "id": 78,
     "slug": "mustard-ochre-bengal-striped-twill-shirt",
     "name": "MUSTARD OCHRE BENGAL STRIPED TWILL SHIRT",

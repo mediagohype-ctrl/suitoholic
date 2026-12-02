@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import MannequinShirtViewer, { CORAL_PRODUCT_SLUG, getCoralBuyNowFitPhoto, getCoralFoldedColorFilter, getCoralFoldedPreview, getShirtColorFamily, getMatchingShirtModel } from "@/components/MannequinShirtViewer";
+import MannequinShirtViewer, { BURGUNDY_PRODUCT_SLUG, CORAL_PRODUCT_SLUG, getCoralBuyNowFitPhoto, getCoralFoldedColorFilter, getCoralFoldedPreview, getShirtColorFamily, getMatchingShirtModel } from "@/components/MannequinShirtViewer";
 import InitialsPanel, { DEFAULT_INITIALS_THREAD, getInitialsThreadLabel, InitialsCuffPreview } from "@/components/customizer/InitialsPanel";
 import { CollarIllustration, CuffIllustration } from "@/components/customizer/StyleIllustrations";
 import { ArrowLeft, Check, X, Scissors, Plus, RefreshCw, ChevronDown, ShoppingBag, Heart } from "lucide-react";
@@ -11,7 +11,7 @@ import { useCatalog, useContent, useSettings } from "@/context/SiteDataProvider"
 import { useCart } from "@/context/CartProvider";
 import { useWishlist } from "@/context/WishlistProvider";
 import { formatMoney } from "@/lib/api";
-import { StitchOptions, StitchPreview } from "@/components/customizer/StitchFinish";
+import { BURGUNDY_STITCH_PHOTOS, StitchOptions, StitchPreview } from "@/components/customizer/StitchFinish";
 import { StitchPhotoColor, stitchPhotoFilter } from "@/components/customizer/StitchPhotoColor";
 import { getStitchDetailPhoto, STITCH_FINISHES, STITCH_LABEL, type StitchFinish } from "@/lib/stitch";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
@@ -355,6 +355,7 @@ export default function CustomizationModal({
     }
   }
   const isFullSleeve = customFit.sleeveType === "full";
+  const stitchPhotos = activeItem?.slug === BURGUNDY_PRODUCT_SLUG ? BURGUNDY_STITCH_PHOTOS : undefined;
   const stitchFinishes = activeItem?.stitchFinishes ?? STITCH_FINISHES;
   const stitchFinish = stitchFinishes.includes(selectedStitchFinish) ? selectedStitchFinish : stitchFinishes[0];
   const stitchFee = activeItem?.handStitchFee ?? handStitchFee;
@@ -740,7 +741,7 @@ export default function CustomizationModal({
                     <StitchPhotoColor id={stitchColorFilterId} fit={customFit.bodyFit} halfSleeve={!isFullSleeve} buyNow={buyNow} />
                   )}
                   {currentStep === 6 ? (
-                    <StitchPreview finish={stitchFinish} showFabricReference={!stitchColorFilterId} colorFilterId={stitchColorFilterId} />
+                    <StitchPreview finish={stitchFinish} showFabricReference={!stitchColorFilterId && !stitchPhotos} colorFilterId={stitchColorFilterId} photos={stitchPhotos} />
                   ) : (
                     <MannequinShirtViewer
                       buyNow={buyNow}
@@ -1394,7 +1395,7 @@ export default function CustomizationModal({
                     )}
 
                     {currentStep === 6 && (
-                      <StitchOptions finish={stitchFinish} options={stitchFinishes} onChange={setStitchFinish} price={formatMoney(stitchFee, currencySymbol)} colorFilterId={stitchColorFilterId} />
+                      <StitchOptions finish={stitchFinish} options={stitchFinishes} onChange={setStitchFinish} price={formatMoney(stitchFee, currencySymbol)} colorFilterId={stitchColorFilterId} photos={stitchPhotos} />
                     )}
 
                     {/* STEP 7: REVIEW */}

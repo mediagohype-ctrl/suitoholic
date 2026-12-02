@@ -290,7 +290,36 @@ export const USER_CATALOG_SHIRTS: ProductItem[] = [
 
 export const EIGHT_CANONICAL_SISTER_SHIRTS: ProductItem[] = USER_CATALOG_SHIRTS;
 
+export const burgundyBespokeCottonShirt: ProductItem = {
+  id: 145,
+  slug: "burgundy-bespoke-cotton-shirt",
+  name: "Burgundy Bespoke Cotton Shirt",
+  category: "formal_shirts",
+  price: "₹ 2,600",
+  rawPrice: 2600,
+  subtitle: "Deep burgundy cotton shirting, tailored to your measurements",
+  description: "A solid burgundy shirt with warm red undertones. Style it with charcoal trousers and a tie for formal occasions, or choose short sleeves and pair it with cream chinos for a relaxed look.",
+  fabric: "Cotton shirting",
+  threadCount: "",
+  collar: "Classic spread collar",
+  cuff: "Single-button cuff",
+  fit: "Made to measure",
+  image: "/products/burgundy-bespoke-cotton-studio.webp",
+  gallery: [
+    "/products/burgundy-bespoke-cotton-studio.webp",
+    "/products/burgundy-bespoke-cotton-roll-up.webp",
+    "/products/burgundy-bespoke-cotton-mandarin.webp",
+    "/products/burgundy-bespoke-cotton-tie.webp",
+  ],
+  rating: 0,
+  reviewsCount: 0,
+  tag: "NEW ARRIVAL",
+  customizable: true,
+  featured: true,
+};
+
 export const allProducts: ProductItem[] = [
+  burgundyBespokeCottonShirt,
   // ==========================================
   // 1. EXCLUSIVE FORMAL SHIRTS (8 CANONICAL SHIRTS)
   // ==========================================
