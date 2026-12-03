@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, Quote, Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 
 interface TestimonialData {
   name: string;
@@ -89,7 +89,7 @@ const TESTIMONIALS: TestimonialData[] = [
 
 function ReviewCard({ item }: { item: TestimonialData }) {
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-white/80 bg-[#FFFDFA] p-5 text-[#29201A] shadow-[0_12px_26px_rgba(67,45,28,.12)] sm:p-6">
+    <article className="flex h-full flex-col rounded-2xl border border-white/80 bg-[#FFFDFA] p-5 text-[#29201A] shadow-[0_12px_26px_rgba(67,45,28,.12)] sm:p-6 xl:min-h-[21rem] xl:p-7">
       <header className="text-center">
         <div aria-hidden="true" className="mx-auto grid size-11 place-items-center rounded-full bg-[#5D4636] text-xs font-semibold text-white">
           {item.initials}
@@ -110,69 +110,57 @@ function ReviewCard({ item }: { item: TestimonialData }) {
 
 export default function TestimonialsSection() {
   const track = useRef<HTMLUListElement>(null);
-  const direction = useRef(1);
-  const [active, setActive] = useState(1);
+  const settleTimer = useRef<number | undefined>(undefined);
+  const [active, setActive] = useState(0);
   const [isVisible, setVisible] = useState(false);
-  const [isHovered, setHovered] = useState(false);
-  const [isPaused, setPaused] = useState(false);
 
   const goTo = useCallback((index: number, smooth = true) => {
     const list = track.current;
     const card = list?.children[index];
     if (!list || !card) return;
-    const cardBounds = card.getBoundingClientRect();
-    const offset = cardBounds.left - list.getBoundingClientRect().left;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollTo({
-      left: list.scrollLeft + offset + cardBounds.width / 2 - list.clientWidth / 2,
-      behavior: smooth && !reduceMotion ? "smooth" : "instant",
-    });
+    const offset = card.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollTo({ left: list.scrollLeft + offset, behavior: smooth ? "smooth" : "instant" });
   }, []);
 
   useEffect(() => {
-    goTo(1, false);
     const list = track.current;
     if (!list) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 });
     observer.observe(list);
-    return () => observer.disconnect();
-  }, [goTo]);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(settleTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
-    if (!isVisible || isHovered || isPaused) return;
+    if (!isVisible) return;
     const timer = window.setInterval(() => {
       if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (active === TESTIMONIALS.length - 1) direction.current = -1;
-      if (active === 0) direction.current = 1;
-      goTo(active + direction.current);
+      goTo(active + 1);
     }, 3400);
     return () => window.clearInterval(timer);
-  }, [active, goTo, isHovered, isPaused, isVisible]);
+  }, [active, goTo, isVisible]);
 
   function updateActive() {
-    const list = track.current;
-    if (!list) return;
-    const center = list.getBoundingClientRect().left + list.clientWidth / 2;
-    let closestIndex = 0;
-    let closestDistance = Infinity;
-    Array.from(list.children).forEach((card, index) => {
-      const bounds = card.getBoundingClientRect();
-      const distance = Math.abs(bounds.left + bounds.width / 2 - center);
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = index;
-      }
-    });
-    setActive(closestIndex);
-  }
-
-  function shift(direction: number) {
-    goTo(Math.max(0, Math.min(TESTIMONIALS.length - 1, active + direction)));
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => {
+      const list = track.current;
+      if (!list) return;
+      const first = list.children[0];
+      const second = list.children[1];
+      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      if (step <= 0) return;
+      const index = Math.round(list.scrollLeft / step);
+      const wrapped = index % TESTIMONIALS.length;
+      if (index !== wrapped) goTo(wrapped, false);
+      setActive(wrapped);
+    }, 120);
   }
 
   return (
-    <section id="testimonials" aria-labelledby="testimonials-title" className="relative isolate overflow-hidden bg-store-canvas py-16 sm:py-24">
-      <div aria-hidden="true" className="absolute inset-x-[5%] top-8 bottom-28 -z-10 rounded-[36px] bg-[#F7EFE4] shadow-[0_22px_64px_rgba(102,74,49,.08)] sm:inset-x-[12%] sm:top-12 sm:bottom-32" />
+    <section id="testimonials" aria-labelledby="testimonials-title" className="relative isolate overflow-hidden bg-store-canvas pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <div aria-hidden="true" className="absolute inset-x-[5%] top-8 bottom-24 -z-10 rounded-[36px] bg-[#F7EFE4] shadow-[0_22px_64px_rgba(102,74,49,.08)] sm:inset-x-[12%] sm:top-12" />
       <Quote aria-hidden="true" className="absolute left-[12%] top-14 -z-10 size-16 rotate-180 fill-current text-[#8e6441]/12 sm:left-[17%] sm:top-20 sm:size-28" />
       <h2 id="testimonials-title" className="mx-auto px-8 text-center font-serif text-3xl font-bold text-[#211912] sm:text-5xl">
         The Trust We Have Earned
@@ -181,14 +169,13 @@ export default function TestimonialsSection() {
       <ul
         ref={track}
         onScroll={updateActive}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         aria-label="Customer reviews"
-        className="mt-3 flex w-full snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scrollbar-none py-10 px-[max(1rem,calc((100%_-_var(--review-width))/2))] [--review-width:min(82vw,310px)] sm:gap-6 sm:[--review-width:330px]"
+        className="mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-[1840px] snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scrollbar-none py-8 [--review-width:100%] sm:[--review-width:calc((100%-1rem)/2)] lg:w-[calc(100%-4rem)] lg:gap-6 lg:[--review-width:calc((100%-4.5rem)/4)]"
       >
-        {TESTIMONIALS.map((item, index) => (
-          <li key={item.name} aria-current={active === index ? "true" : undefined}
-            className={"w-[var(--review-width)] shrink-0 snap-center transition-transform duration-500 motion-reduce:transition-none " + (active === index ? "relative z-10 -translate-y-2 scale-105" : "scale-95")}>
+        {[...TESTIMONIALS, ...TESTIMONIALS.slice(0, 4)].map((item, index) => (
+          <li key={item.name + index} aria-hidden={index >= TESTIMONIALS.length || undefined}
+            aria-current={active === index ? "true" : undefined}
+            className="w-[var(--review-width)] shrink-0 snap-start">
             <ReviewCard item={item} />
           </li>
         ))}

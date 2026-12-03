@@ -7,6 +7,7 @@ import { CollectionCategory, ProductItem } from"@/data/products";
 import ModernProductCard from"./ModernProductCard";
 import { useCustomizer } from"@/context/CustomizerModalProvider";
 import { useWishlist } from"@/context/WishlistProvider";
+import { HOME_CARD_IMAGES } from "@/data/homeCardImages";
 
 interface ModernCollectionSectionProps {
   collection: CollectionCategory;
@@ -95,7 +96,7 @@ export default function ModernCollectionSection({
   const isThreeCardMode =
     cardsPerView === 3 ||
     colId ==="formal_bespoke" ||
-    (headerTitle && headerTitle.toLowerCase().includes("fabric"));
+    (headerTitle?.toLowerCase().includes("fabric") ?? false);
 
   const uniqueProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
@@ -106,6 +107,7 @@ export default function ModernCollectionSection({
 
     return products.filter((p) => {
       if (!p) return false;
+      if (isThreeCardMode && p.slug === "burgundy-bespoke-cotton-shirt") return false;
       const idKey = p.id !== undefined && p.id !== null ? String(p.id) : null;
       const slugKey = p.slug ? p.slug.trim().toLowerCase() : null;
       const nameKey = p.name ? p.name.trim().toLowerCase() : null;
@@ -122,7 +124,7 @@ export default function ModernCollectionSection({
       if (imgKey) seenImages.add(imgKey);
       return true;
     });
-  }, [products]);
+  }, [products, isThreeCardMode]);
 
   const displayProducts = useMemo(() => {
     let list = uniqueProducts;
@@ -136,25 +138,17 @@ export default function ModernCollectionSection({
       });
       list = [...list, ...needed];
     }
-    return list.length > 0 ? list : FALLBACK_FABRIC_ITEMS;
+    const available = list.length > 0 ? list : FALLBACK_FABRIC_ITEMS;
+    return isThreeCardMode ? available.slice(0, 4) : available;
   }, [uniqueProducts, isThreeCardMode]);
 
   // Ensure 4-column grids never render an awkward incomplete trailing row with 1-3 empty spaces
   const gridProducts = useMemo(() => {
-    if (uniqueProducts.length === 0) return [];
-    const isFabrics = 
-      headerTitle?.toLowerCase().includes("fabric") || 
-      collection?.title?.toLowerCase().includes("fabric") ||
-      collection?.id ==="formal_bespoke" ||
-      collection?.id ==="fabrics";
-    
-    if (isFabrics) {
-      return uniqueProducts.slice(0, 8);
-    }
+    if (isThreeCardMode) return displayProducts;
 
     const remainder = uniqueProducts.length % 4;
     return remainder === 0 ? uniqueProducts : uniqueProducts.slice(0, uniqueProducts.length - remainder);
-  }, [uniqueProducts, headerTitle, collection]);
+  }, [uniqueProducts, isThreeCardMode, displayProducts]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const { openCustomizer } = useCustomizer();
@@ -198,11 +192,16 @@ export default function ModernCollectionSection({
 
       {/* 4-Column Product Cards Grid - END TO END (Full-Width Edge-to-Edge) with Exact 15px Column Gap & Distinct Section Row Gap */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-x-[15px] gap-y-10 sm:gap-y-14 lg:gap-y-16 w-full items-start px-[7.5px]">
-        {(gridProducts.length > 0 ? gridProducts : displayProducts).map((product, idx) => (
-          <div key={`${product.id}-${product.slug || idx}`} className="w-full">
-            <ModernProductCard product={product} cardImage={cardImages?.[product.slug]} showFabricOnModel />
-          </div>
-        ))}
+        {(gridProducts.length > 0 ? gridProducts : displayProducts).map((product, idx) => {
+          const photo = (cardImages ?? (isThreeCardMode ? HOME_CARD_IMAGES : undefined))?.[product.slug];
+          return (
+            <div key={`${product.id}-${product.slug || idx}`} className="w-full">
+              <ModernProductCard product={product}
+                cardImage={isThreeCardMode && !photo?.includes("folded") ? undefined : photo}
+                showFabricOnModel={!isThreeCardMode} fabricPhotosOnly={isThreeCardMode} />
+            </div>
+          );
+        })}
       </div>
 
       {/* Centered VIEW ALL Button */}

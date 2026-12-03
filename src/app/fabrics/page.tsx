@@ -29,7 +29,7 @@ import {
 import { apiFetch, ApiError } from "@/lib/api";
 import { useContent, useCatalog } from "@/context/SiteDataProvider";
 import { useCart } from "@/context/CartProvider";
-import CustomizationModal from "@/components/CustomizationModal";
+import CustomizationModal from "@/components/LazyCustomizationModal";
 import confetti from "canvas-confetti";
 import type { fabricsPage } from "@/content/sections/fabricsPage";
 import type { CustomFit } from "@/lib/types";

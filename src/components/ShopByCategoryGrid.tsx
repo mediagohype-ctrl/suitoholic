@@ -16,10 +16,14 @@ export default function ShopByCategoryGrid() {
 
   // Auto-play: Continuously slide leftwards every 2 seconds without pausing on cursor hover
   useEffect(() => {
-    if (categoryItems.length === 0) return;
+    const track = scrollRef.current;
+    if (!track || categoryItems.length === 0) return;
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    observer.observe(track);
 
     const interval = setInterval(() => {
-      if (!scrollRef.current) return;
+      if (!visible || !scrollRef.current) return;
       const { scrollLeft, clientWidth, scrollWidth } = scrollRef.current;
       if (scrollWidth <= clientWidth) return;
 
@@ -35,7 +39,10 @@ export default function ShopByCategoryGrid() {
       }
     }, 2000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      observer.disconnect();
+    };
   }, [categoryItems.length]);
 
   const handleScroll = () => {

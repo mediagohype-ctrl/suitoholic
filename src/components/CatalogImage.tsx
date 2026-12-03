@@ -9,7 +9,7 @@ type CatalogImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcS
   sizes: string;
 };
 
-export default function CatalogImage({ src, alt, sizes, onError, ...props }: CatalogImageProps) {
+export default function CatalogImage({ src, alt, sizes, loading = "lazy", decoding = "async", onError, ...props }: CatalogImageProps) {
   const canOptimize = src.startsWith("/") && !src.startsWith("//") && /\.(jpe?g|png|webp|avif)(\?|$)/i.test(src);
   const optimized = canOptimize ? getImageProps({ src, alt, width: 1200, height: 1200, sizes }).props : undefined;
 
@@ -17,6 +17,8 @@ export default function CatalogImage({ src, alt, sizes, onError, ...props }: Cat
   return <img
     {...props}
     alt={alt}
+    loading={loading}
+    decoding={decoding}
     sizes={optimized?.sizes}
     srcSet={optimized?.srcSet}
     src={optimized?.src ?? src}

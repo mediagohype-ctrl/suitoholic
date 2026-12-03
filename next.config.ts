@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/video/suitoholic-hero-v1.mp4",
+        source: "/video/:file(suitoholic-hero-v[12]\\.mp4)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {

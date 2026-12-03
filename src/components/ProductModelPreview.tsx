@@ -461,6 +461,7 @@ export default function ProductModelPreview({
           sizes={sizes}
           unoptimized={Boolean(fabric)}
           loading={thumbnail ? "lazy" : "eager"}
+          fetchPriority={thumbnail ? undefined : "high"}
           className="block h-auto w-full"
         />
         {color && fabric ? (

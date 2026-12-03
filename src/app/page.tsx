@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import CatalogImage from "@/components/CatalogImage";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HeroVideoBanner from "@/components/HeroVideoBanner";
@@ -63,10 +64,10 @@ export default function Home() {
               href={banner.href}
               className="relative overflow-hidden h-[180px] sm:h-[220px] lg:h-[260px] xl:h-[280px] rounded-lg sm:rounded-xl flex flex-col justify-end p-5 sm:p-7 group cursor-pointer shadow-md transition-all duration-500 hover:shadow-2xl bg-[#14110E]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <CatalogImage
                 src={bannerMedia(`home-feature-${i}`, banner.image)}
                 alt={banner.alt}
+                sizes="(max-width: 767px) 100vw, 50vw"
                 className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out opacity-85"
               />
               {/* Ambient Dark Gradient */}
@@ -136,9 +137,9 @@ export default function Home() {
             // Keep original collection sort order directly from database
             const orderedProducts = dedupedCollectionProducts;
 
-            // Strictly 8 products for Shop by Fabrics, 12 products for Latest Drop & Executive Striped Formal Shirts
+            // Latest Drop and Executive Striped Formal Shirts show up to 12 products.
             const finalProducts = isShopByFabrics
-              ? orderedProducts.slice(0, 8)
+              ? orderedProducts
               : index === 0 || colId === "formal_stripes"
                 ? orderedProducts.slice(0, 12)
                 : orderedProducts;

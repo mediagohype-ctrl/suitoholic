@@ -1,10 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useState, useCallback } from "react";
-import CustomizationModal, {
+import type {
   CustomFitState,
   CustomizationModalProduct,
 } from "@/components/CustomizationModal";
+import CustomizationModal from "@/components/LazyCustomizationModal";
 import CustomizationDetails from "@/components/bag/CustomizationDetails";
 import { useCart } from "@/context/CartProvider";
 import { useCatalog } from "@/context/SiteDataProvider";

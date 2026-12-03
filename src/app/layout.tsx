@@ -67,22 +67,6 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="h-full w-full antialiased">
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                function removeBadges() {
-                  var els = document.querySelectorAll('nextjs-portal, [data-nextjs-dev-indicator], [data-nextjs-toast-wrapper], #nextjs-dev-indicator');
-                  for (var i = 0; i < els.length; i++) els[i].remove();
-                }
-                removeBadges();
-                if (window.MutationObserver) {
-                  new MutationObserver(removeBadges).observe(document.documentElement, { childList: true, subtree: true });
-                }
-              })();
-            `,
-          }}
-        />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/icon.png" />
         <link rel="apple-touch-icon" href="/apple-icon.png" />

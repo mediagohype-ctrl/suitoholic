@@ -17,11 +17,12 @@ const availableModelPairs: Readonly<Partial<Record<string, readonly [string, str
   "ice-blue-bengal-striped-twill-shirt": ["ice-blue-bengal-model-garden", "ice-blue-bengal-model-studio"],
 };
 
-function FabricCardModels({ product, fabricImage, front, alternate }: {
+function FabricCardModels({ product, fabricImage, front, alternate, showAlternate }: {
   product: ProductItem;
   fabricImage?: string;
   front?: string;
   alternate?: string;
+  showAlternate: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [nearby, setNearby] = useState(false);
@@ -32,7 +33,7 @@ function FabricCardModels({ product, fabricImage, front, alternate }: {
     return () => observer.disconnect();
   }, [front, alternate]);
 
-  const needsFabric = nearby && (!front || !alternate);
+  const needsFabric = nearby && (!front || (showAlternate && !alternate));
   const { color, stripeColor } = useProductModelFabric(needsFabric ? product : undefined, needsFabric ? fabricImage : undefined);
   const fabric = [product.fabric, product.threadCount, product.name].filter(Boolean).join(" ");
   const stripeStyle = getModelStripeStyle(product);
@@ -41,9 +42,9 @@ function FabricCardModels({ product, fabricImage, front, alternate }: {
 
   return (
     <div ref={frame} className="absolute inset-0">
-      {views.map((image, index) => (
+      {views.map((image, index) => (index === 0 || showAlternate) && (
         <div key={index} aria-hidden={index === 1 ? true : undefined}
-          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-in-out motion-reduce:transition-none ${index === 0 ? "scale-[1.06] group-hover:scale-[1.09]" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:scale-[1.03]"}`}>
+          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-in-out motion-reduce:transition-none ${index === 0 ? "scale-[1.06] group-hover:scale-[1.09]" : "opacity-0 starting:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:scale-[1.03]"}`}>
           {image ? (
             <CatalogImage src={image} alt={index === 0 ? product.name : ""}
               sizes="(max-width: 767px) 50vw, 25vw"
@@ -65,6 +66,7 @@ interface ModernProductCardProps {
   product: ProductItem;
   cardImage?: string;
   showFabricOnModel?: boolean;
+  fabricPhotosOnly?: boolean;
   isWideSpan?: boolean;
   onCardClick?: (product: ProductItem) => void;
   onCustomise?: (product: ProductItem) => void;
@@ -74,6 +76,7 @@ export default function ModernProductCard({
   product,
   cardImage,
   showFabricOnModel,
+  fabricPhotosOnly,
   isWideSpan,
   onCardClick,
   onCustomise,
@@ -81,6 +84,7 @@ export default function ModernProductCard({
   const { openCustomizer } = useCustomizer();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const isSaved = isInWishlist(product.id);
+  const [alternateRequested, setAlternateRequested] = useState(false);
 
   // Use gallery if available, or fallback to main image (clean any localhost URLs)
   const rawImages = (product.gallery && product.gallery.length > 0)
@@ -176,14 +180,16 @@ export default function ModernProductCard({
                         : isSkyBlueBengal
                           ? "/api/media/111/sky-blue-bengal-garden.jpg"
                           : cleanImages[2];
-  const isFoldedAsset = activeMainImage.includes("folded") || activeMainImage.includes("home-folded");
+  const fabricPhoto = fabricPhotosOnly ? cardImage || product.image : undefined;
+  const displayImage = fabricPhoto || activeMainImage;
+  const isFoldedAsset = displayImage.includes("folded");
   const useFabricModels = showFabricOnModel && (product.category.startsWith("formal") || product.category === "fabrics");
   const localModelImages = availableModelPairs[product.slug.replace(/^suitoholic-/, "")]?.map((name) => `/products/${name}.webp`) ?? [];
   const modelImages = useFabricModels
     ? [...new Set([...localModelImages, activeMainImage, hoverImage, ...cleanImages]
       .filter((src): src is string => !!src && !src.includes("/customizer/") && modelPhotoName.test(src)))]
     : [];
-  const imageAspect = (useFabricModels || cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
+  const imageAspect = (fabricPhotosOnly || useFabricModels || cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
 
   const handleToggleSave = (e: MouseEvent) => {
@@ -200,7 +206,9 @@ export default function ModernProductCard({
         <Link
           href={`/product/${product.slug}`}
           aria-label={useFabricModels ? product.name : undefined}
-          prefetch={!onCardClick}
+          prefetch={alternateRequested && !onCardClick ? null : false}
+          onPointerEnter={() => setAlternateRequested(true)}
+          onFocus={() => setAlternateRequested(true)}
           onClick={(e) => {
             if (onCardClick) {
               e.preventDefault();
@@ -210,12 +218,12 @@ export default function ModernProductCard({
           className="group block relative w-full h-full overflow-hidden rounded-none bg-store-canvas"
         >
           {useFabricModels ? (
-            <FabricCardModels product={product} fabricImage={cardImage || product.image} front={modelImages[0]} alternate={modelImages[1]} />
+            <FabricCardModels product={product} fabricImage={cardImage || product.image} front={modelImages[0]} alternate={modelImages[1]} showAlternate={alternateRequested} />
           ) : (
           <>
           {/* Default Image */}
           <CatalogImage
-            src={activeMainImage}
+            src={displayImage}
             alt={product.name}
             sizes={imageSizes}
             className="absolute inset-0 w-full h-full object-cover object-top scale-[1.06] transition-all duration-700 ease-in-out group-hover:scale-[1.09]"
@@ -231,13 +239,13 @@ export default function ModernProductCard({
               }
             }}
           />
-          {hoverImage && (
+          {!fabricPhotosOnly && alternateRequested && hoverImage && hoverImage !== displayImage && (
             <CatalogImage
               src={hoverImage}
-              alt={`${product.name} alternate view`}
+              alt=""
               sizes={imageSizes}
               className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 scale-100 group-hover:scale-[1.03] transition-all duration-700 ease-in-out"
-              loading="eager"
+              loading="lazy"
               decoding="async"
             />
           )}

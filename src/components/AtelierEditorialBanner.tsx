@@ -24,8 +24,11 @@ export default function AtelierEditorialBanner() {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setInView(true);
-        observer.disconnect();
       }
+      const video = videoRef.current;
+      if (!video) return;
+      if (entry.isIntersecting) void video.play().catch(() => {});
+      else video.pause();
     }, { rootMargin: "250px 0px" });
     observer.observe(section);
     return () => observer.disconnect();
@@ -180,7 +183,7 @@ export default function AtelierEditorialBanner() {
                 muted
                 loop
                 autoPlay
-                preload="auto"
+                preload="metadata"
                 className="w-full h-full object-cover object-center bg-[#0E0C0A]"
               >
                 <source src={videoSource} type="video/mp4" />

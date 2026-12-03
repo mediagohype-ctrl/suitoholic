@@ -2,18 +2,22 @@
 
 import React, { useRef, useEffect, useState, useCallback } from"react";
 import Link from"next/link";
+import { preload } from "react-dom";
 import { useBannerMedia, useContent } from "@/context/SiteDataProvider";
 
 const swatchGradient = (from: string, to: string) => `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
-const STOCK_HERO_VIDEO = "/video/suitoholic-hero-v1.mp4";
+const STOCK_HERO_VIDEO = "/video/suitoholic-hero-v2.mp4";
+const STOCK_HERO_POSTER = "/banners/suitoholic-hero-poster-v1.webp";
 const LEGACY_HERO_VIDEO = "/video/Suitoholic%20Approved.mp4";
 
 export default function HeroVideoBanner() {
   const c = useContent("homeHero");
   const variants = c.variants;
-  const usingStockVideo = !c.video || [LEGACY_HERO_VIDEO, "/video/Suitoholic Approved.mp4", "/video/Suitoholic_Approved.mp4", STOCK_HERO_VIDEO].includes(c.video);
+  const usingStockVideo = !c.video || [LEGACY_HERO_VIDEO, "/video/Suitoholic Approved.mp4", "/video/Suitoholic_Approved.mp4", "/video/suitoholic-hero-v1.mp4", STOCK_HERO_VIDEO].includes(c.video);
   const bannerMedia = useBannerMedia();
   const videoSource = bannerMedia("home-hero", usingStockVideo ? STOCK_HERO_VIDEO : c.video);
+  const poster = videoSource === STOCK_HERO_VIDEO ? STOCK_HERO_POSTER : undefined;
+  if (poster) preload(poster, { as: "image", fetchPriority: "high" });
   // Position of a variant on the vertical tracker (0–100%).
   const lastIndex = Math.max(variants.length - 1, 1);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
@@ -69,21 +73,17 @@ export default function HeroVideoBanner() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
-      video.volume = 0;
-      video.playbackRate = 1.0;
-      video.currentTime = 0.0;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((error) => {
-          console.log("Auto-play was prevented:", error);
-        });
+    if (!video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
       }
-    }
-  }, []);
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [videoSource]);
 
   return (
     <section className="relative w-full h-[100dvh] min-h-[560px] flex flex-col justify-between overflow-hidden bg-[#DDD1C3]">
@@ -93,14 +93,13 @@ export default function HeroVideoBanner() {
         <video
           key={videoSource}
           ref={videoRef}
-          poster={videoSource === STOCK_HERO_VIDEO ? "/banners/suitoholic-hero-poster-v1.webp" : undefined}
-          autoPlay
+          poster={poster}
           loop
           muted
           playsInline
           disablePictureInPicture
           controlsList="nodownload no-picture-in-picture"
-          preload="metadata"
+          preload="none"
           onLoadedData={() => setIsVideoLoaded(true)}
           onTimeUpdate={handleTimeUpdate}
           className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none transition-opacity duration-700 ease-out"

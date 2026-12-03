@@ -29,8 +29,7 @@ import {
   Truck,
   type LucideIcon,
 } from"lucide-react";
-import confetti from"canvas-confetti";
-import CustomizationModal from "@/components/CustomizationModal";
+import CustomizationModal from "@/components/LazyCustomizationModal";
 import CommonAtelierShowcase from "@/components/CommonAtelierShowcase";
 import CatalogImage from "@/components/CatalogImage";
 import ProductModelPreview, { getFabricBackground, getModelStripeStyle, productModelPhotos, useProductModelFabric } from "@/components/ProductModelPreview";
@@ -106,10 +105,14 @@ const isLightHex = (hex: string) => {
 };
 
 const triggerConfetti = () => {
-  confetti({
-    particleCount: 100,
-    spread: 70,
-    origin: { y: 0.7 },
+  void import("canvas-confetti").then(({ default: confetti }) => {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.7 },
+    });
+  }).catch(() => {
+    // Keep the add-to-cart flow available if the animation chunk fails to load.
   });
 };
 
@@ -860,20 +863,22 @@ export default function ProductDetailPage() {
       <Footer />
 
       {/* 7-Step Bespoke Customization Popup Modal */}
-      <CustomizationModal
-        isOpen={isCustomizerOpen}
-        buyNow={buyNowMode}
-        onClose={() => setIsCustomizerOpen(false)}
-        productName={activeProduct.name}
-        product={{
-          ...activeProduct,
-          image: selectedModel ? activeProduct.image : selectedImage,
-        }}
-        initialChestSize={selectedSize}
-        fabricPreviewImage={activeProduct.image}
-        submitting={busy}
-        onConfirmCustomization={handleConfirmCustomization}
-      />
+      {isCustomizerOpen && (
+        <CustomizationModal
+          isOpen={isCustomizerOpen}
+          buyNow={buyNowMode}
+          onClose={() => setIsCustomizerOpen(false)}
+          productName={activeProduct.name}
+          product={{
+            ...activeProduct,
+            image: selectedModel ? activeProduct.image : selectedImage,
+          }}
+          initialChestSize={selectedSize}
+          fabricPreviewImage={activeProduct.image}
+          submitting={busy}
+          onConfirmCustomization={handleConfirmCustomization}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { Pool, type QueryResult } from "pg";
 import { fallbackCategories } from "@/data/categories";
 import { allProducts, type ProductItem } from "@/data/products";
@@ -232,18 +233,36 @@ async function loadSiteBundle(): Promise<SiteBundle> {
   return fallbackBundle();
 }
 
-let cachedSite: { bundle: SiteBundle; expiresAt: number } | undefined;
+let cachedSite: { bundle: SiteBundle; expiresAt: number; staleUntil: number } | undefined;
 let pendingSite: Promise<SiteBundle> | undefined;
 
-export function getSiteBundle(): Promise<SiteBundle> {
-  if (cachedSite && cachedSite.expiresAt > Date.now()) {
-    return Promise.resolve(cachedSite.bundle);
-  }
+function refreshSiteBundle(): Promise<SiteBundle> {
   pendingSite ??= loadSiteBundle().then((bundle) => {
-    cachedSite = { bundle, expiresAt: Date.now() + (bundle.apiAvailable ? 20_000 : 3_000) };
+    const now = Date.now();
+    if (!bundle.apiAvailable && cachedSite?.bundle.apiAvailable && cachedSite.staleUntil > now) {
+      cachedSite.expiresAt = Math.min(now + 3_000, cachedSite.staleUntil);
+      return cachedSite.bundle;
+    }
+    cachedSite = {
+      bundle,
+      expiresAt: now + (bundle.apiAvailable ? 20_000 : 3_000),
+      staleUntil: now + (bundle.apiAvailable ? 60_000 : 3_000),
+    };
     return bundle;
   }).finally(() => {
     pendingSite = undefined;
   });
   return pendingSite;
+}
+
+export function getSiteBundle(): Promise<SiteBundle> {
+  const now = Date.now();
+  if (cachedSite && cachedSite.expiresAt > now) return Promise.resolve(cachedSite.bundle);
+  if (cachedSite && cachedSite.staleUntil > now) {
+    after(async () => {
+      if (!cachedSite || cachedSite.expiresAt <= Date.now()) await refreshSiteBundle();
+    });
+    return Promise.resolve(cachedSite.bundle);
+  }
+  return refreshSiteBundle();
 }

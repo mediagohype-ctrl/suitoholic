@@ -21,7 +21,7 @@ const ShowcaseDivider = () => (
   </div>
 );
 import MannequinShirtViewer from"@/components/MannequinShirtViewer";
-import CustomizationModal from"@/components/CustomizationModal";
+import CustomizationModal from "@/components/LazyCustomizationModal";
 import { CollarIllustration, CuffIllustration } from"@/components/customizer/StyleIllustrations";
 import { ArrowLeft, Check, Scissors, MapPin, ChevronLeft, ChevronRight } from"lucide-react";
 import confetti from"canvas-confetti";

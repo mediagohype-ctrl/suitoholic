@@ -131,6 +131,7 @@ export default function WovenStripePortrait({ photo, color, alt, thumbnail = fal
         style={{ width: `${thumbnail ? "min" : "max"}(100%, ${photo.width / photo.height * 100}cqh)` }}>
         <Image src={photo.src} alt={alt} width={photo.width} height={photo.height} unoptimized
           loading={thumbnail ? "lazy" : "eager"}
+          fetchPriority={thumbnail ? undefined : "high"}
           className="block h-auto w-full" />
         <canvas ref={canvas} aria-hidden="true" data-woven-yarn={color} width={photo.width} height={photo.height}
           className="pointer-events-none absolute inset-0 size-full" />
