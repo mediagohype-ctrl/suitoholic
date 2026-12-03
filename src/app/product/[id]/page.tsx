@@ -75,7 +75,6 @@ const dedicatedFabricPortraits: Readonly<Partial<Record<string, readonly string[
     "/products/baby-pink-bengal-model-armchair-v2.webp",
   ],
   "d-124-mineral-sage-slate-bespoke-shirt": mineralSageModelPhotos,
-  "forest-green-bengal-striped-twill-shirt": wovenStripePortraits.map(({ src }) => src),
   "pastel-pink-striped-jacquard-shirt": getDedicatedPortraits("pastel-pink-jacquard"),
   "beige-cream-bengal-striped-twill-shirt": [
     "/products/beige-cream-bengal-model-sofa-v2.webp",
@@ -183,9 +182,9 @@ export default function ProductDetailPage() {
   const colorways = activeProduct.colorways ?? [];
   const isSageBengal = /^(suitoholic-)?sage-green-bengal-striped-twill-shirt$/.test(activeProduct.slug);
   const matchingFull = isSageBengal ? "" : getMatchingFullShirtImage(activeProduct);
-  const isCoralProduct = activeProduct.slug === "coral-red-bold-bengal-stripe-twill-shirt";
-  const studioModelPhoto = isCoralProduct ? "/products/coral-bengal-stripe-model-studio.webp" : "";
-  const armchairModelPhoto = isCoralProduct ? "/products/coral-bengal-stripe-model-armchair.webp" : "";
+  const isCoralProduct = false;
+  const studioModelPhoto = "";
+  const armchairModelPhoto = "";
   const matchingPortraitPrefixes: Partial<Record<string, string>> = {
     "mustard-ochre-bengal-striped-twill-shirt": "mustard-ochre",
   };
@@ -219,7 +218,7 @@ export default function ProductDetailPage() {
     studioModelPhoto,
     armchairModelPhoto,
     activeProduct.image,
-    matchingFull,
+    (activeProduct.gallery?.length ?? 0) > 1 ? "" : matchingFull,
   ].filter((image): image is string => Boolean(image)).map((image) => {
     const path = image.trim().replace(/^https?:\/\/(localhost|127\.0\.0\.1):4000\/?/i, "/");
     return path === "/products/coral-bengal-stripe-model-garden.webp"
@@ -231,12 +230,13 @@ export default function ProductDetailPage() {
   const fabricModelPhotos = isCoralProduct
     ? [studioModelPhoto, armchairModelPhoto, "/products/coral-bengal-stripe-model-garden-v2.webp", "/products/coral-bengal-stripe-model-curly.webp"]
     : dedicatedFabricPortraits[modelProductSlug] ?? matchingModelPhotos;
-  const wovenPortraits = !fabricModelPhotos.length && modelStripeStyle === "bengal"
+  const hasUploadedGallery = (activeProduct.gallery?.length ?? 0) > 1;
+  const wovenPortraits = !fabricModelPhotos.length && !hasUploadedGallery && modelStripeStyle === "bengal"
     ? wovenStripePortraits
     : undefined;
   const gallery = [...new Set([
     productPhotos[0] ?? "/shirt_classic_white.jpg",
-    ...(fabricModelPhotos.length ? fabricModelPhotos : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
+    ...(fabricModelPhotos.length ? fabricModelPhotos : hasUploadedGallery ? [] : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
     ...productPhotos.slice(1),
   ])];
   const selectedImage = gallery[selectedImageIndex] ?? gallery[0];

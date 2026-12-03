@@ -52,6 +52,22 @@ export default function ModernProductCard({
   const isBeigeCreamBengal =
     product.slug === "suitoholic-beige-cream-bengal-striped-twill-shirt" ||
     product.slug === "beige-cream-bengal-striped-twill-shirt";
+  const isBlackWhiteBengal =
+    product.slug === "suitoholic-classic-black-white-bengal-striped-twill-shirt";
+  const isSageGreenBengal =
+    product.slug === "suitoholic-sage-green-bengal-striped-twill-shirt";
+  const isForestGreenBengal =
+    product.slug === "suitoholic-forest-green-bengal-striped-twill-shirt";
+  const isCoralRedBengal =
+    product.slug === "coral-red-bold-bengal-stripe-twill-shirt";
+  const isCornflowerBlueBengal =
+    product.slug === "suitoholic-cornflower-blue-bengal-striped-twill-shirt";
+  const isLavenderPurpleBengal =
+    product.slug === "suitoholic-lavender-purple-bengal-striped-twill-shirt";
+  const isNavyBlueBengal =
+    product.slug === "suitoholic-navy-blue-bengal-striped-twill-shirt";
+  const isSkyBlueBengal =
+    product.slug === "suitoholic-sky-blue-bengal-striped-twill-shirt";
   const baseImage = isBeigeLinen
     ? "/new_shirts/shirt_13.jpg"
     : isRoyalBlueBengal
@@ -62,8 +78,24 @@ export default function ModernProductCard({
           ? "/products/baby-pink-bengal-model-sofa-v2.webp"
           : isBeigeCreamBengal
             ? "/products/beige-cream-bengal-model-sofa-v2.webp"
-            : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
-  const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
+            : isBlackWhiteBengal
+              ? "/api/media/80/bw-bengal-sofa-v2.jpg"
+              : isSageGreenBengal
+                ? "/api/media/82/sage-green-bengal-armchair.jpg"
+                : isForestGreenBengal
+                  ? "/api/media/90/forest-green-bengal-armchair.jpg"
+                  : isCoralRedBengal
+                    ? "/api/media/94/coral-red-bengal-armchair.jpg"
+                    : isCornflowerBlueBengal
+                      ? "/api/media/98/cornflower-blue-bengal-armchair.jpg"
+                      : isLavenderPurpleBengal
+                        ? "/api/media/102/lavender-purple-bengal-armchair.jpg"
+                        : isNavyBlueBengal
+                          ? "/api/media/106/navy-blue-bengal-armchair.jpg"
+                          : isSkyBlueBengal
+                            ? "/api/media/110/sky-blue-bengal-armchair.jpg"
+                            : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
+  const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
   const hoverImage = isRoyalBlueBengal
     ? "/products/royal-blue-bengal-model-garden-v2.webp"
     : isWineBengal
@@ -72,7 +104,23 @@ export default function ModernProductCard({
         ? "/products/baby-pink-bengal-model-garden-v2.webp"
         : isBeigeCreamBengal
           ? "/products/beige-cream-bengal-model-garden-v2.webp"
-          : undefined;
+          : isBlackWhiteBengal
+            ? "/api/media/81/bw-bengal-garden-v2.jpg"
+            : isSageGreenBengal
+              ? "/api/media/83/sage-green-bengal-garden.jpg"
+              : isForestGreenBengal
+                ? "/api/media/91/forest-green-bengal-garden.jpg"
+                : isCoralRedBengal
+                  ? "/api/media/95/coral-red-bengal-garden.jpg"
+                  : isCornflowerBlueBengal
+                    ? "/api/media/99/cornflower-blue-bengal-garden.jpg"
+                    : isLavenderPurpleBengal
+                      ? "/api/media/103/lavender-purple-bengal-garden.jpg"
+                      : isNavyBlueBengal
+                        ? "/api/media/107/navy-blue-bengal-garden.jpg"
+                        : isSkyBlueBengal
+                          ? "/api/media/111/sky-blue-bengal-garden.jpg"
+                          : undefined;
   const isFoldedAsset = activeMainImage.includes("folded") || activeMainImage.includes("home-folded");
   const imageAspect = (cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
