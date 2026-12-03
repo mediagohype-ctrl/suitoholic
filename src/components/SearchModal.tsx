@@ -161,7 +161,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       onClick={onClose}
                       className="flex items-center gap-4 py-3 border-b border-[#F1ECE1] hover:bg-[#FAF9F6] px-2 rounded-xl transition-colors group cursor-pointer"
                     >
-                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#F1ECE1] shrink-0 border border-[#E5E3DD]">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-store-canvas shrink-0 border border-[#E5E3DD]">
                         <img
                           src={col.image}
                           alt={col.title}
@@ -249,7 +249,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           onClick={onClose}
                           className="flex items-center gap-3 p-3 rounded-xl border border-[#E5E3DD] hover:border-black hover:bg-[#FAF9F6] transition-all group cursor-pointer shadow-2xs"
                         >
-                          <div className="w-14 h-16 rounded-lg overflow-hidden bg-[#F1ECE1] shrink-0 border border-[#E5E3DD]">
+                          <div className="w-14 h-16 rounded-lg overflow-hidden bg-store-canvas shrink-0 border border-[#E5E3DD]">
                             <img
                               src={p.image}
                               alt={p.name}

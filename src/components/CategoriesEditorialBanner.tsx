@@ -98,7 +98,7 @@ export default function CategoriesEditorialBanner() {
     >
       <div
         ref={frameRef}
-        className="relative w-full h-[65vh] md:h-[100vh] overflow-hidden bg-[#E5D9CA] will-change-transform origin-center"
+        className="relative w-full h-[65vh] md:h-[100vh] overflow-hidden bg-store-canvas will-change-transform origin-center"
         style={{
           transform: "scaleX(0.28) scaleY(0.65) translateZ(0)",
         }}

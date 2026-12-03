@@ -588,7 +588,7 @@ export default function CustomizationModal({
 
       {/* Modal Container */}
       <div
-        className="relative h-[97dvh] w-full max-w-[1560px] bg-[#F2E4D3] border border-[#E5E3DD] rounded-[24px] sm:rounded-[36px] shadow-2xl overflow-hidden flex flex-col"
+        className="relative h-[97dvh] w-full max-w-[1560px] bg-store-canvas border border-[#E5E3DD] rounded-[24px] sm:rounded-[36px] shadow-2xl overflow-hidden flex flex-col"
         data-lenis-prevent
       >
 
@@ -1700,7 +1700,7 @@ export default function CustomizationModal({
                         onClick={() => handleSelectSisterProduct(sister)}
                       >
                         {/* Upper Rectangular Image Container - 254:350 Aspect Ratio matching Home Page */}
-                        <div className={`relative w-full aspect-[254/350] rounded-[10px] overflow-hidden bg-[#F1ECE1] transition-all duration-300 ${isSelected ? "ring-2 ring-black" : ""
+                        <div className={`relative w-full aspect-[254/350] rounded-[10px] overflow-hidden bg-store-canvas transition-all duration-300 ${isSelected ? "ring-2 ring-black" : ""
                           }`}>
                           <div className="block relative w-full h-full overflow-hidden rounded-[10px]">
                             {/* Default Image */}
@@ -1716,7 +1716,7 @@ export default function CustomizationModal({
 
                             {/* Hover Image */}
                             {activeHoverImage && (
-                              <div className="absolute inset-0 w-full h-full bg-[#F1ECE1] opacity-0 group-hover:opacity-100 transition-opacity duration-600 ease-out z-10 overflow-hidden pointer-events-none">
+                              <div className="absolute inset-0 w-full h-full bg-store-canvas opacity-0 group-hover:opacity-100 transition-opacity duration-600 ease-out z-10 overflow-hidden pointer-events-none">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={activeHoverImage}

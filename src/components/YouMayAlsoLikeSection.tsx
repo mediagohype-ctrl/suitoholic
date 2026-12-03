@@ -78,7 +78,7 @@ export default function YouMayAlsoLikeSection({
                     onProductClick(item);
                   }
                 }}
-                className="relative block shrink-0 w-[230px] sm:w-[270px] md:w-[300px] lg:w-[330px] aspect-[3/4] overflow-hidden bg-[#F1ECE1] cursor-pointer"
+                className="relative block shrink-0 w-[230px] sm:w-[270px] md:w-[300px] lg:w-[330px] aspect-[3/4] overflow-hidden bg-store-canvas cursor-pointer"
                 title={item.name}
               >
                 {/* Product Image: Clean, high-resolution portrait format without any text, price or badges */}

@@ -103,14 +103,14 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1ECE1] text-black font-sans antialiased flex flex-col justify-between selection:bg-black selection:text-white">
+    <div className="min-h-screen bg-store-canvas text-black font-sans antialiased flex flex-col justify-between selection:bg-black selection:text-white">
       
       {/* 1. Header Navigation with active 'contact' tab */}
       <Header activeTab="contact" />
 
       <main className="flex-1 pb-16 sm:pb-24">
         
-        <section aria-labelledby="contact-hero-heading" className="relative h-svh w-full overflow-hidden bg-[#F1ECE1]">
+        <section aria-labelledby="contact-hero-heading" className="relative h-svh w-full overflow-hidden bg-store-canvas">
           <div
             aria-hidden="true"
             style={{ backgroundImage: `url(${JSON.stringify(bannerImage)})` }}
@@ -131,7 +131,7 @@ export default function ContactPage() {
         {/* ========================================================================= */}
         {/* 3. COMMISSION ENQUIRY & GET IN TOUCH (BLUORNG MINIMALIST PALETTE)         */}
         {/* ========================================================================= */}
-        <section className="w-full bg-[#F1ECE1] py-16 sm:py-24 border-b border-[#E5E3DD] text-black">
+        <section className="w-full bg-store-canvas py-16 sm:py-24 border-b border-[#E5E3DD] text-black">
           <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
             
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

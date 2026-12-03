@@ -866,7 +866,7 @@ export default function LuxuryClothArchiveSection({
     <section 
       id="swatches-studio" 
       aria-label="Master Luxury Bespoke Cloth Archive"
-      className="w-full bg-[#F1ECE1] text-black py-12 sm:py-16 px-4 sm:px-6 lg:px-10 border-b border-[#E5E3DD]"
+      className="w-full bg-store-canvas text-black py-12 sm:py-16 px-4 sm:px-6 lg:px-10 border-b border-[#E5E3DD]"
     >
       <div className="max-w-[1720px] mx-auto space-y-6 sm:space-y-8">
         
@@ -1042,7 +1042,7 @@ export default function LuxuryClothArchiveSection({
 
             {/* Left 6-Cols: Macro Weave Texture with Interactive Hover Magnification */}
             <div 
-              className="md:col-span-6 h-[320px] md:h-[480px] relative overflow-hidden bg-[#F1ECE1] border-r border-[#E5E3DD] cursor-crosshair group"
+              className="md:col-span-6 h-[320px] md:h-[480px] relative overflow-hidden bg-store-canvas border-r border-[#E5E3DD] cursor-crosshair group"
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const x = ((e.clientX - rect.left) / rect.width) * 100;

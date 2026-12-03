@@ -183,7 +183,7 @@ export default function ModernProductCard({
     ? [...new Set([...localModelImages, activeMainImage, hoverImage, ...cleanImages]
       .filter((src): src is string => !!src && !src.includes("/customizer/") && modelPhotoName.test(src)))]
     : [];
-  const imageAspect = (cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
+  const imageAspect = (useFabricModels || cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
 
   const handleToggleSave = (e: MouseEvent) => {
@@ -195,7 +195,7 @@ export default function ModernProductCard({
   return (
     <div className="flex flex-col w-full">
       {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (or 508:350 for Wide Span) */}
-      <div className={`relative w-full ${imageAspect} rounded-none overflow-hidden bg-[#E5D9CA]`}>
+      <div className={`relative w-full ${imageAspect} rounded-none overflow-hidden bg-store-canvas`}>
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}
@@ -207,7 +207,7 @@ export default function ModernProductCard({
               onCardClick(product);
             }
           }}
-          className="group block relative w-full h-full overflow-hidden rounded-none bg-[#E5D9CA]"
+          className="group block relative w-full h-full overflow-hidden rounded-none bg-store-canvas"
         >
           {useFabricModels ? (
             <FabricCardModels product={product} fabricImage={cardImage || product.image} front={modelImages[0]} alternate={modelImages[1]} />

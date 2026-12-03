@@ -34,6 +34,7 @@
 }
 
 @theme {
+  --color-store-canvas: #E5D9CA;
   --font-script: 'Alex Brush', 'Alex_Brush', cursive;
   --font-sans: 'SF Pro Display', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: 'ModernDigits', var(--font-cormorant), 'Cormorant Garamond', Georgia, Garamond, serif;
@@ -47,10 +48,10 @@
   --font-cormorant: 'ModernDigits', 'Cormorant Garamond', Georgia, Garamond, serif;
   --font-sans: 'SF Pro Display', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
-  --bg-canvas: #F1ECE1;
+  --bg-canvas: var(--color-store-canvas);
   --bg-primary: #F6EBDD;
   --bg-surface-tint: #F7F5F0;
-  --bg-sand: #F1ECE1;
+  --bg-sand: var(--color-store-canvas);
   --bg-sand-light: #F7F5F0;
   --bg-sand-glow: #F6EBDD;
   --bg-sand-dark: #E2DFD8;
@@ -70,7 +71,7 @@
 }
 
 html, body {
-  background-color: #F1ECE1;
+  background-color: var(--color-store-canvas);
   color: #000000;
   font-family: 'SF Pro Display', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: clip;
@@ -185,7 +186,7 @@ html, body {
 /* Admin dashboard: Inter for everything except the brand wordmark */
 .admin-theme {
   font-family: var(--font-inter), 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background-color: #FFFFFF;
+  background-color: var(--color-store-canvas);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -244,7 +245,7 @@ html, body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1ECE1;
+  background: var(--color-store-canvas);
 }
 ::-webkit-scrollbar-thumb {
   background: #111111;

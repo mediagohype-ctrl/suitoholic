@@ -687,7 +687,7 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2]">
+      <div className="min-h-screen flex items-center justify-center bg-store-canvas">
         <div className="w-8 h-8 rounded-full border-2 border-black border-t-transparent animate-spin" />
       </div>
     );
@@ -698,7 +698,7 @@ export default function AccountPage() {
   // --------------------------------------------------------------------------
   if (!user || !user.isLoggedIn) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-black antialiased selection:bg-black selection:text-white">
+      <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased selection:bg-black selection:text-white">
         <Header forceSolid />
 
         <main className="flex-1 w-full pt-[76px] sm:pt-[84px] lg:pt-[88px] flex flex-col md:flex-row items-stretch min-h-[calc(100vh-88px)]">
@@ -958,7 +958,7 @@ export default function AccountPage() {
   // (With Orders, Wishlist, and Edit Profile & Change Password Tabs)
   // --------------------------------------------------------------------------
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
       <Header forceSolid />
 
       <main className="relative z-10 flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 pt-32 sm:pt-36 pb-16">

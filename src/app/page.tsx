@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -42,7 +43,7 @@ export default function Home() {
   const interludesAfter = (index: number) => INTERLUDES[index] ?? [];
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#EDE4D8] text-black antialiased">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-store-canvas text-black antialiased">
       {/* Header */}
       <Header />
 
@@ -145,6 +146,31 @@ export default function Home() {
             return (
               <React.Fragment key={colId || index}>
                 {index > 0 && <Divider />}
+                {isShopByFabrics && index > 0 && (
+                  <section aria-labelledby="fabric-difference-title" className="relative isolate overflow-hidden bg-store-canvas md:min-h-[clamp(19rem,25vw,28rem)] md:flex md:items-center">
+                    <div className="relative z-10 px-6 py-8 sm:px-10 md:w-2/5 lg:px-[6.25%] lg:py-12">
+                      <h2 id="fabric-difference-title" className="font-serif text-4xl font-semibold uppercase leading-[0.95] tracking-wide text-[#211A15] lg:text-6xl">
+                        The Fabric<br />Difference
+                      </h2>
+                      <p className="mt-3 max-w-[18rem] text-base leading-snug text-[#352A23]">
+                        Explore the colors and textures of our plain formal shirting.
+                      </p>
+                      <Link href={`#${colId}`} className="mt-5 inline-flex border border-[#795C47] px-4 py-2 text-sm font-semibold text-[#33251B] transition-colors hover:bg-[#33251B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+                        Explore Fabrics
+                      </Link>
+                    </div>
+                    <div className="relative h-48 sm:h-60 md:absolute md:inset-0 md:h-auto">
+                      <Image
+                        src="/banners/plain-formal-fabric-difference.webp"
+                        alt="Suitoholic plain shirting fabrics in white, sandstone, deep wine and onyx black"
+                        fill
+                        sizes="100vw"
+                        className="object-cover object-right md:object-center"
+                      />
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-store-canvas)_0%,var(--color-store-canvas)_16%,transparent_42%)] md:block" />
+                    </div>
+                  </section>
+                )}
                 <ModernCollectionSection
                   collection={collection}
                   products={finalProducts}

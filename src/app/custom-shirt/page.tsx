@@ -274,7 +274,7 @@ function CustomShirtConfiguratorContent() {
   const viewerSleeve: ViewerSleeve = customFit.sleeveType ==="half" ?"half" :"full";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-clip">
       {/* Header */}
       <Header activeTab="custom-fit" />
 
@@ -335,7 +335,7 @@ function CustomShirtConfiguratorContent() {
       <ShopByFabricsSection />
 
       {/* 3. ATELIER APPOINTMENT BOOKING SECTION */}
-      <section className="relative w-full py-12 sm:py-16 bg-[#F1ECE1]">
+      <section className="relative w-full py-12 sm:py-16 bg-store-canvas">
         <div className="w-full max-w-[1740px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border border-[#E5E3DD] rounded-xl p-8 sm:p-12 lg:p-16 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -507,7 +507,7 @@ function CustomShirtConfiguratorContent() {
 
 export default function CustomShirtConfigurator() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F1ECE1]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-store-canvas" />}>
       <CustomShirtConfiguratorContent />
     </Suspense>
   );

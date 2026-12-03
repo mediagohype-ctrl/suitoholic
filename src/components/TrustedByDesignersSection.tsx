@@ -137,7 +137,7 @@ export default function TrustedByDesignersSection() {
   return (
     <section 
       aria-label="Trusted by Top Designers"
-      className="relative w-full bg-[#F1ECE1] py-14 sm:py-20 border-b border-[#E5E3DD] overflow-hidden"
+      className="relative w-full bg-store-canvas py-14 sm:py-20 border-b border-[#E5E3DD] overflow-hidden"
     >
       <div className="w-full">
         

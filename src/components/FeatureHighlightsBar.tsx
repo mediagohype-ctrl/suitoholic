@@ -74,7 +74,7 @@ export default function FeatureHighlightsBar({ className ="" }: { className?: st
   if (items.length === 0) return null;
 
   return (
-    <section className={`w-full z-30 shrink-0 bg-white border-t border-b border-[#E5E3DD] py-6 sm:py-7 lg:py-8 px-4 sm:px-6 transition-all ${className}`}>
+    <section className={`w-full z-30 shrink-0 bg-store-canvas border-t border-b border-[#E5E3DD] py-6 sm:py-7 lg:py-8 px-4 sm:px-6 transition-all ${className}`}>
       <div className="w-full max-w-7xl mx-auto">
 
         {/* MOBILE VIEW: 2 Columns × 2 Rows with Center Vertical Divider */}

@@ -156,7 +156,7 @@ export default function FabricNewArrivalsSection({
   };
 
   return (
-    <section className="relative w-full bg-[#F1ECE1] py-12 sm:py-16 lg:py-20 border-b border-[#E5E3DD] overflow-hidden">
+    <section className="relative w-full bg-store-canvas py-12 sm:py-16 lg:py-20 border-b border-[#E5E3DD] overflow-hidden">
       {/* Section Header */}
       <div className="flex flex-col items-center justify-center text-center mb-8 sm:mb-12 max-w-4xl mx-auto px-4">
         <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
@@ -190,7 +190,7 @@ export default function FabricNewArrivalsSection({
                 className="shrink-0 w-[calc(50%-1px)] md:w-[calc(25%-1.5px)] flex flex-col group font-sans"
               >
                 {/* Upper Rectangular Image Container - 254:350 Aspect Ratio */}
-                <div className="relative w-full aspect-[254/350] rounded-none overflow-hidden bg-[#F1ECE1] transition-all duration-300">
+                <div className="relative w-full aspect-[254/350] rounded-none overflow-hidden bg-store-canvas transition-all duration-300">
                   <Link
                     href={`/custom-shirt?fabric=${encodeURIComponent(item.code)}`}
                     onClick={() => onSelectFabric?.(item.code)}

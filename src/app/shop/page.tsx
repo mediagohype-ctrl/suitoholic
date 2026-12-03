@@ -16,7 +16,7 @@ function ShopContent() {
   const isDarkHero = selectedCategory === "executive-linen-shirts" || selectedCategory === "linen_collection" || selectedCategory === "stripe-cotton-shirts" || selectedCategory === "formal_stripes" || selectedCategory === "plain-formal-shirts" || selectedCategory === "handcrafted-shirts";
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F1ECE1] text-black antialiased selection:bg-black selection:text-white">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-store-canvas text-black antialiased selection:bg-black selection:text-white">
       <Header activeTab="shop" forceSolid navTheme={isDarkHero ? "white" : "dark"} />
       <ShopCatalog key={selectedCategory} selectedCategory={selectedCategory} />
       <CommonAtelierShowcase />
@@ -222,7 +222,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
 function ShopLoading() {
   const c = useContent("shopPage");
   return (
-    <div className="min-h-screen bg-[#F1ECE1] flex items-center justify-center text-sm font-semibold tracking-widest uppercase text-black">
+    <div className="min-h-screen bg-store-canvas flex items-center justify-center text-sm font-semibold tracking-widest uppercase text-black">
       {c.loadingText}
     </div>
   );

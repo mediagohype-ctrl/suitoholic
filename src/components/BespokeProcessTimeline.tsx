@@ -106,7 +106,7 @@ export default function BespokeProcessTimeline() {
   }, [modalIndex, handleCloseModal, handlePrevStep, handleNextStep]);
 
   return (
-    <section className="relative w-full bg-[#F1ECE1] text-black py-16 sm:py-24 border-y border-[#E5E3DD]">
+    <section className="relative w-full bg-store-canvas text-black py-16 sm:py-24 border-y border-[#E5E3DD]">
       <div className="relative z-10 max-w-[1740px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-16 items-start">
           {/* ========================================================================= */}

@@ -80,7 +80,7 @@ export default function AtelierStoryTimeline({
   }, []);
 
   return (
-    <section className="relative w-full bg-white text-black py-16 sm:py-20 lg:py-24 border-b border-[#E5E3DD] overflow-hidden">
+    <section className="relative w-full bg-store-canvas text-black py-16 sm:py-20 lg:py-24 border-b border-[#E5E3DD] overflow-hidden">
       {/* Subtle Tailor Cutting Grid Pattern */}
       <div
         className="pointer-events-none absolute inset-0 z-0 opacity-[0.06]"

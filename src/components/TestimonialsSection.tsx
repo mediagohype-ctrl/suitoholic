@@ -1,6 +1,7 @@
 "use client";
 
-import React from"react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, Quote, Star } from "lucide-react";
 
 interface TestimonialData {
   name: string;
@@ -25,16 +26,6 @@ const TESTIMONIALS: TestimonialData[] = [
     text:"The fit around the shoulders and collar roll is unbelievable. Egyptian Giza 140s drape feels superior in every boardroom meeting. Hands down the finest bespoke tailoring experience in India.",
   },
   {
-    name:"Devendra Kapoor",
-    initials:"DK",
-    avatarColor:"#EA4335",
-    location:"Dubai, UAE",
-    role:"Founder & CEO, Horizon Ventures",
-    rating: 5,
-    date:"1 week ago",
-    text:"Ordered with French double cuffs and mother-of-pearl buttons. The split yoke, chest drape, and precision stitching are true hallmarks of master craftsmanship. Immaculate white-glove delivery.",
-  },
-  {
     name:"Arjun Mehta",
     initials:"AM",
     avatarColor:"#34A853",
@@ -43,16 +34,6 @@ const TESTIMONIALS: TestimonialData[] = [
     rating: 5,
     date:"2 weeks ago",
     text:"Finally a brand that understands sleeve pitch and waist tapering without multiple trial visits. The custom collar spread frames my tie knot like a painting. Outstanding quality.",
-  },
-  {
-    name:"Callum MacLeod",
-    initials:"CM",
-    avatarColor:"#8C7355",
-    location:"London, UK",
-    role:"Director of Investment Strategy",
-    rating: 5,
-    date:"3 weeks ago",
-    text:"Exceptional craftsmanship. The fabric texture in hand is vastly superior to Savile Row off-the-rack luxury houses. Calibrated my exact measurements flawlessly across continents.",
   },
   {
     name:"Aditi Verma",
@@ -65,16 +46,6 @@ const TESTIMONIALS: TestimonialData[] = [
     text:"Honestly surprised by the fabric quality. It's lightweight, breathable, and gives that rich satin luster without looking loud. Perfect for executive meetings and evening dinners alike.",
   },
   {
-    name:"Avni Singh",
-    initials:"AS",
-    avatarColor:"#0D9488",
-    location:"Abu Dhabi",
-    role:"Luxury Lifestyle Consultant",
-    rating: 5,
-    date:"1 month ago",
-    text:"So flattering and comfortable! Wore it for an exclusive preview gala in Abu Dhabi and received endless compliments. The fit is on point and the cloth drape is truly world-class.",
-  },
-  {
     name:"Rajeshwar Malhotra",
     initials:"RM",
     avatarColor:"#1A365D",
@@ -82,17 +53,7 @@ const TESTIMONIALS: TestimonialData[] = [
     role:"Executive Chairman, Malhotra Holdings",
     rating: 5,
     date:"1 month ago",
-    text:"The paper pattern drafted specifically for my posture made all the difference. No pulling at the chest, no sagging at the shoulders. A genuine bespoke house upholding Savile Row standards.",
-  },
-  {
-    name:"Priyanka Yadav",
-    initials:"PY",
-    avatarColor:"#EC4899",
-    location:"Singapore",
-    role:"Head of Private Wealth",
-    rating: 5,
-    date:"2 months ago",
-    text:"The hand-feel of this bespoke fabric is divine. The print clarity, shoulder structure, and natural fall make it effortless to wear for long days across Asia. Simply unmatched.",
+    text:"The paper pattern drafted specifically for my posture made all the difference. No pulling at the chest, no sagging at the shoulders.",
   },
   {
     name:"Rohan Oberoi",
@@ -118,151 +79,120 @@ const TESTIMONIALS: TestimonialData[] = [
     name:"Siddharth Singhal",
     initials:"SS",
     avatarColor:"#059669",
-    location:"Gurgaon, Delhi NCR",
+    location:"Gurugram, Haryana",
     role:"VP of Global Product Strategy",
     rating: 5,
     date:"3 months ago",
-    text:"I commissioned 5 bespoke dress shirts for my European conference tour. Each piece fits like second skin. Never going back to ready-to-wear shirts again.",
-  },
-  {
-    name:"Kunal Varma",
-    initials:"KV",
-    avatarColor:"#7C3AED",
-    location:"London, UK",
-    role:"Partner, Varma & Co. Solicitors",
-    rating: 5,
-    date:"3 months ago",
-    text:"Incredible attention to proportion and balance. The collar roll under a tailored suit jacket is pristine. White-glove doorstep delivery was swift and impeccably packaged.",
+    text:"Each piece fits like second skin. Never going back to ready-to-wear shirts again.",
   },
 ];
-
-// Helper to partition testimonials evenly into N columns
-function getColumns(count: number) {
-  return Array.from({ length: count }, (_, colIndex) =>
-    TESTIMONIALS.filter((_, itemIndex) => itemIndex % count === colIndex)
-  );
-}
-
-const layouts = [
-  { className:"flex md:hidden", columns: getColumns(1), speeds: ["animate-vertical-fast"] },
-  { className:"hidden md:flex lg:hidden", columns: getColumns(2), speeds: ["animate-vertical-medium","animate-vertical-slow"] },
-  { className:"hidden lg:flex", columns: getColumns(3), speeds: ["animate-vertical-fast","animate-vertical-slow","animate-vertical-medium"] },
-];
-
-function GoogleIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
-    </svg>
-  );
-}
 
 function ReviewCard({ item }: { item: TestimonialData }) {
   return (
-    <div className="p-5 sm:p-6 lg:p-7 rounded-[18px] border border-[#E8E5DF] bg-white shadow-[0_6px_24px_rgba(0,0,0,0.04),0_1px_4px_rgba(0,0,0,0.02)] max-w-[370px] w-full flex flex-col gap-3.5 transition-all duration-300 hover:border-[#8C7355]/40 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(140,115,85,0.12),0_2px_8px_rgba(0,0,0,0.04)] text-left">
-      {/* Top Star Rating */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1 text-[#FBBC05]">
-          {Array.from({ length: item.rating }).map((_, i) => (
-            <span key={i} className="text-base leading-none">
-              ★
-            </span>
-          ))}
+    <article className="flex h-full flex-col rounded-2xl border border-white/80 bg-[#FFFDFA] p-5 text-[#29201A] shadow-[0_12px_26px_rgba(67,45,28,.12)] sm:p-6">
+      <header className="text-center">
+        <div aria-hidden="true" className="mx-auto grid size-11 place-items-center rounded-full bg-[#5D4636] text-xs font-semibold text-white">
+          {item.initials}
         </div>
-      </div>
-
-      {/* Testimonial Quote */}
-      <p className="text-[13.5px] sm:text-[14.5px] text-[#2D3139] leading-[1.62] font-normal m-0">
-        “{item.text}”
-      </p>
-
-      {/* Reviewer Meta: Avatar + Google Badge + Name & Role */}
-      <div className="flex items-center gap-3 pt-3 border-t border-[#F0ECE6]">
-        {/* Avatar with Google Verified Badge Overlay */}
-        <div className="relative shrink-0">
-          <div
-            style={{ backgroundColor: item.avatarColor }}
-            className="w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-sm tracking-[0.02em] shadow-[0_2px_6px_rgba(0,0,0,0.12)] shrink-0"
-          >
-            {item.initials}
-          </div>
-          <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-white flex items-center justify-center shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
-            <GoogleIcon size={11} />
-          </div>
+        <h3 className="mt-2 text-sm font-semibold">{item.name}</h3>
+        <p className="mt-1 text-xs leading-snug text-[#635448]">{item.role} &middot; {item.location}, India</p>
+        <div role="img" aria-label={item.rating + " out of 5 stars"} className="mt-3 flex justify-center gap-0.5 text-[#925323]">
+          {Array.from({ length: item.rating }, (_, index) => <Star key={index} size={12} fill="currentColor" />)}
         </div>
-
-        {/* Name and Designation */}
-        <div className="min-w-0 flex-1">
-          <div className="font-bold text-[14px] sm:text-[15px] text-[#11121E] tracking-tight leading-snug truncate">
-            {item.name}
-          </div>
-          <div className="text-[11.5px] sm:text-xs text-[#666666] leading-tight truncate mt-0.5">
-            {item.role} · <span className="text-[#8C7355] font-medium">{item.location}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MarqueeColumn({
-  items,
-}: {
-  items: TestimonialData[];
-  speedClass: string;
-}) {
-  return (
-    <div className="flex-1 flex flex-col items-center">
-      <div className="flex flex-col gap-5 pb-5">
-        {items.map((item, idx) => (
-          <ReviewCard key={`col1-${idx}-${item.name}`} item={item} />
-        ))}
-      </div>
-    </div>
+      </header>
+      <blockquote className="relative mt-5 flex-1 pt-3 text-sm leading-relaxed sm:text-base">
+        <Quote aria-hidden="true" className="pointer-events-none absolute -left-1 -top-1 size-7 rotate-180 fill-current text-[#8e6441]/15" />
+        <p className="relative">{item.text}</p>
+      </blockquote>
+    </article>
   );
 }
 
 export default function TestimonialsSection() {
+  const track = useRef<HTMLUListElement>(null);
+  const direction = useRef(1);
+  const [active, setActive] = useState(1);
+  const [isVisible, setVisible] = useState(false);
+  const [isHovered, setHovered] = useState(false);
+  const [isPaused, setPaused] = useState(false);
+
+  const goTo = useCallback((index: number, smooth = true) => {
+    const list = track.current;
+    const card = list?.children[index];
+    if (!list || !card) return;
+    const cardBounds = card.getBoundingClientRect();
+    const offset = cardBounds.left - list.getBoundingClientRect().left;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({
+      left: list.scrollLeft + offset + cardBounds.width / 2 - list.clientWidth / 2,
+      behavior: smooth && !reduceMotion ? "smooth" : "instant",
+    });
+  }, []);
+
+  useEffect(() => {
+    goTo(1, false);
+    const list = track.current;
+    if (!list) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [goTo]);
+
+  useEffect(() => {
+    if (!isVisible || isHovered || isPaused) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (active === TESTIMONIALS.length - 1) direction.current = -1;
+      if (active === 0) direction.current = 1;
+      goTo(active + direction.current);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [active, goTo, isHovered, isPaused, isVisible]);
+
+  function updateActive() {
+    const list = track.current;
+    if (!list) return;
+    const center = list.getBoundingClientRect().left + list.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+    Array.from(list.children).forEach((card, index) => {
+      const bounds = card.getBoundingClientRect();
+      const distance = Math.abs(bounds.left + bounds.width / 2 - center);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+    setActive(closestIndex);
+  }
+
+  function shift(direction: number) {
+    goTo(Math.max(0, Math.min(TESTIMONIALS.length - 1, active + direction)));
+  }
+
   return (
-    <section
-      id="testimonials"
-      className="relative w-full py-16 sm:py-24 lg:py-28 bg-[#FAF8F5] overflow-hidden border-t border-b border-[#E8E5DF]"
-    >
-      {/* Ambient Radial Glow in Center */}
-      <div
-        aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-[radial-gradient(circle,rgba(140,115,85,0.07)_0%,transparent_70%)] blur-[120px] pointer-events-none z-0"
-      />
-
-      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header: Clean Minimalist Title */}
-        <div className="flex flex-col items-center justify-center max-w-3xl mx-auto mb-10 sm:mb-14 text-center">
-          <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight m-0">
-            The Trust We Have Earned
-          </h2>
-        </div>
-
-        {/* Multi-Column Patron Reviews Grid */}
-        <div className="relative flex justify-center gap-6">
-          {layouts.map((layout, lIdx) => (
-            <div
-              key={lIdx}
-              className={`w-full justify-center gap-6 ${layout.className}`}
-            >
-              {layout.columns.map((colItems, cIdx) => (
-                <MarqueeColumn
-                  key={cIdx}
-                  items={colItems}
-                  speedClass={layout.speeds[cIdx % layout.speeds.length]}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+    <section id="testimonials" aria-labelledby="testimonials-title" className="relative isolate overflow-hidden bg-store-canvas py-16 sm:py-24">
+      <div aria-hidden="true" className="absolute inset-x-[5%] top-8 bottom-28 -z-10 rounded-[36px] bg-[#F7EFE4] shadow-[0_22px_64px_rgba(102,74,49,.08)] sm:inset-x-[12%] sm:top-12 sm:bottom-32" />
+      <Quote aria-hidden="true" className="absolute left-[12%] top-14 -z-10 size-16 rotate-180 fill-current text-[#8e6441]/12 sm:left-[17%] sm:top-20 sm:size-28" />
+      <h2 id="testimonials-title" className="mx-auto px-8 text-center font-serif text-3xl font-bold text-[#211912] sm:text-5xl">
+        The Trust We Have Earned
+      </h2>
+      <div aria-hidden="true" className="mx-auto mt-3 h-0.5 w-24 rounded-full bg-[#9B613D]" />
+      <ul
+        ref={track}
+        onScroll={updateActive}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        aria-label="Customer reviews"
+        className="mt-3 flex w-full snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scrollbar-none py-10 px-[max(1rem,calc((100%_-_var(--review-width))/2))] [--review-width:min(82vw,310px)] sm:gap-6 sm:[--review-width:330px]"
+      >
+        {TESTIMONIALS.map((item, index) => (
+          <li key={item.name} aria-current={active === index ? "true" : undefined}
+            className={"w-[var(--review-width)] shrink-0 snap-center transition-transform duration-500 motion-reduce:transition-none " + (active === index ? "relative z-10 -translate-y-2 scale-105" : "scale-95")}>
+            <ReviewCard item={item} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -44,7 +44,7 @@ export default function PrinciplesSection({
   imageAlt ="Suitoholic Bespoke Tailored Suit Silhouette",
 }: PrinciplesSectionProps) {
   return (
-    <section className="relative w-full bg-white text-black py-16 sm:py-24 border-b border-[#E5E3DD] overflow-hidden">
+    <section className="relative w-full bg-store-canvas text-black py-16 sm:py-24 border-b border-[#E5E3DD] overflow-hidden">
       {/* Subtle minimalist background glow */}
       <div className="pointer-events-none absolute -top-32 right-10 w-96 h-96 bg-black/[0.02] rounded-full blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-10 w-96 h-96 bg-black/[0.02] rounded-full blur-3xl" />

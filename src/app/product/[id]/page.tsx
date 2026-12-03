@@ -162,7 +162,7 @@ export default function ProductDetailPage() {
 
   if (!activeProduct) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F1ECE1] text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
+      <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
         <Header activeTab="shop" />
         <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-44 pb-20 space-y-5">
           <h1 className="font-serif-luxury text-2xl sm:text-3xl uppercase tracking-wider">{c.notFoundTitle}</h1>
@@ -328,7 +328,7 @@ export default function ProductDetailPage() {
     .slice(0, 4);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
       {/* Header */}
       <Header activeTab="shop" />
 

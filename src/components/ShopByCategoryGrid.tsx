@@ -113,7 +113,7 @@ export default function ShopByCategoryGrid() {
               <Link
                 key={`${index}-${item.title}`}
                 href={item.href ||"/shop"}
-                className="relative w-full min-w-[85vw] sm:min-w-[calc((100vw-5px)/2)] lg:min-w-[calc((100vw-10px)/3)] lg:w-[calc((100vw-10px)/3)] aspect-[3/4.2] sm:aspect-[3/4] lg:aspect-[3/3.8] shrink-0 overflow-hidden bg-[#F1ECE1] group/card block cursor-pointer"
+                className="relative w-full min-w-[85vw] sm:min-w-[calc((100vw-5px)/2)] lg:min-w-[calc((100vw-10px)/3)] lg:w-[calc((100vw-10px)/3)] aspect-[3/4.2] sm:aspect-[3/4] lg:aspect-[3/3.8] shrink-0 overflow-hidden bg-store-canvas group/card block cursor-pointer"
               >
                 {/* On-model fabric portrait */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -125,12 +125,12 @@ function ShellInner({ children }: { children: ReactNode }) {
   }, []);
 
   if (isLogin) {
-    return <div className="relative z-20 min-h-screen w-full bg-white text-[#14110E]">{children}</div>;
+    return <div className="relative z-20 min-h-screen w-full bg-store-canvas text-[#14110E]">{children}</div>;
   }
 
   if (status !== "authenticated") {
     return (
-      <div className="relative z-20 flex min-h-screen w-full items-center justify-center bg-white">
+      <div className="relative z-20 flex min-h-screen w-full items-center justify-center bg-store-canvas">
         <Spinner className="h-7 w-7" />
       </div>
     );
@@ -145,7 +145,7 @@ function Frame({ pathname, children }: { pathname: string; children: ReactNode }
   const drawerOpen = openFor === pathname;
 
   return (
-    <div className="relative z-20 min-h-screen w-full bg-white text-[#14110E]">
+    <div className="relative z-20 min-h-screen w-full bg-store-canvas text-[#14110E]">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-[#262626] bg-[#14110E] lg:flex print:hidden">
         <SidebarContent pathname={pathname} />
