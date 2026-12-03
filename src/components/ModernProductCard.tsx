@@ -71,7 +71,7 @@ export default function ModernProductCard({
   const baseImage = isBeigeLinen
     ? "/new_shirts/shirt_13.jpg"
     : isRoyalBlueBengal
-      ? "/products/royal-blue-bengal-model-sofa-v2.webp"
+      ? "/products/royal-blue-bengal-model-garden-v2.webp"
       : isWineBengal
         ? "/products/wine-bengal-model-sofa-v2.webp"
         : isBabyPinkBengal
@@ -97,7 +97,7 @@ export default function ModernProductCard({
                             : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
   const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
   const hoverImage = isRoyalBlueBengal
-    ? "/products/royal-blue-bengal-model-garden-v2.webp"
+    ? "/products/royal-blue-bengal-model-sofa-v2.webp"
     : isWineBengal
       ? "/products/wine-bengal-model-garden-v2.webp"
       : isBabyPinkBengal
@@ -134,7 +134,7 @@ export default function ModernProductCard({
   return (
     <div className="flex flex-col w-full">
       {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (or 508:350 for Wide Span) */}
-      <div className={`relative w-full ${imageAspect} rounded-[10px] overflow-hidden bg-[#F1ECE1]`}>
+      <div className={`relative w-full ${imageAspect} rounded-none overflow-hidden bg-[#E5D9CA]`}>
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}
@@ -145,14 +145,14 @@ export default function ModernProductCard({
               onCardClick(product);
             }
           }}
-          className="group block relative w-full h-full overflow-hidden rounded-[10px] bg-[#F1ECE1]"
+          className="group block relative w-full h-full overflow-hidden rounded-none bg-[#E5D9CA]"
         >
           {/* Default Image */}
           <CatalogImage
             src={activeMainImage}
             alt={product.name}
             sizes={imageSizes}
-            className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-in-out group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover object-top scale-[1.06] transition-all duration-700 ease-in-out group-hover:scale-[1.09]"
             loading="lazy"
             decoding="async"
             onError={(e) => {

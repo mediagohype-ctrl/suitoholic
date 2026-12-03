@@ -41,7 +41,7 @@ export default function Home() {
   const interludesAfter = (index: number) => INTERLUDES[index] ?? [];
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-transparent text-black antialiased">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#EDE4D8] text-black antialiased">
       {/* Header */}
       <Header />
 
@@ -134,8 +134,12 @@ export default function Home() {
             // Keep original collection sort order directly from database
             const orderedProducts = dedupedCollectionProducts;
 
-            // Strictly 8 products for the Shop by Fabrics section
-            const finalProducts = isShopByFabrics ? orderedProducts.slice(0, 8) : orderedProducts;
+            // Strictly 8 products for Shop by Fabrics, 12 products for Latest Drop & Executive Striped Formal Shirts
+            const finalProducts = isShopByFabrics
+              ? orderedProducts.slice(0, 8)
+              : index === 0 || colId === "formal_stripes"
+                ? orderedProducts.slice(0, 12)
+                : orderedProducts;
 
             return (
               <React.Fragment key={colId || index}>
@@ -148,8 +152,8 @@ export default function Home() {
                     index === 0
                       ? c.firstCollectionTitle
                       : isShopByFabrics
-                      ? "SHOP BY FABRICS"
-                      : collection.title
+                        ? "SHOP BY FABRICS"
+                        : collection.title
                   }
                   cardsPerView={isShopByFabrics ? 3 : 4}
                 />
