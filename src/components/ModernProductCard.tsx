@@ -95,7 +95,8 @@ export default function ModernProductCard({
                           : isSkyBlueBengal
                             ? "/api/media/110/sky-blue-bengal-armchair.jpg"
                             : (cleanImages[1] || cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
-  const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
+  const hasModelInGallery = cleanImages.length > 1;
+  const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal || hasModelInGallery) ? baseImage : (cardImage || wideMainImage || baseImage);
   const hoverImage = isRoyalBlueBengal
     ? "/products/royal-blue-bengal-model-sofa-v2.webp"
     : isWineBengal
