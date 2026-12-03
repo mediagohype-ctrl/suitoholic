@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
 import { ProductItem } from "@/data/products";
@@ -8,10 +8,63 @@ import { useWishlist } from "@/context/WishlistProvider";
 import { useCustomizer } from "@/context/CustomizerModalProvider";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import CatalogImage from "@/components/CatalogImage";
+import ProductModelPreview, { getModelStripeStyle, productModelPhotos, useProductModelFabric } from "@/components/ProductModelPreview";
+
+const modelPhotoName = /(?:^|[/_-])(?:model|on-model|armchair|garden|sofa|stool|character|pose)(?:[/_.-]|\d)|\/products\/burgundy-bespoke-cotton-/i;
+const availableModelPairs: Readonly<Partial<Record<string, readonly [string, string]>>> = {
+  "mustard-ochre-bengal-striped-twill-shirt": ["mustard-ochre-model-studio", "mustard-ochre-model-garden"],
+  "pastel-pink-striped-jacquard-shirt": ["pastel-pink-jacquard-model-garden", "pastel-pink-jacquard-model-armchair"],
+  "ice-blue-bengal-striped-twill-shirt": ["ice-blue-bengal-model-garden", "ice-blue-bengal-model-studio"],
+};
+
+function FabricCardModels({ product, fabricImage, front, alternate }: {
+  product: ProductItem;
+  fabricImage?: string;
+  front?: string;
+  alternate?: string;
+}) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [nearby, setNearby] = useState(false);
+  useEffect(() => {
+    if (!frame.current || (front && alternate)) return;
+    const observer = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { rootMargin: "160px" });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [front, alternate]);
+
+  const needsFabric = nearby && (!front || !alternate);
+  const { color, stripeColor } = useProductModelFabric(needsFabric ? product : undefined, needsFabric ? fabricImage : undefined);
+  const fabric = [product.fabric, product.threadCount, product.name].filter(Boolean).join(" ");
+  const stripeStyle = getModelStripeStyle(product);
+  const poseIndex = product.id % productModelPhotos.length;
+  const views = [front, alternate];
+
+  return (
+    <div ref={frame} className="absolute inset-0">
+      {views.map((image, index) => (
+        <div key={index} aria-hidden={index === 1 ? true : undefined}
+          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-in-out motion-reduce:transition-none ${index === 0 ? "scale-[1.06] group-hover:scale-[1.09]" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:scale-[1.03]"}`}>
+          {image ? (
+            <CatalogImage src={image} alt={index === 0 ? product.name : ""}
+              sizes="(max-width: 767px) 50vw, 25vw"
+              className="absolute inset-0 size-full object-cover object-top" loading={index === 0 ? "lazy" : "eager"} />
+          ) : nearby ? (
+            <ProductModelPreview photo={productModelPhotos[(poseIndex + index) % productModelPhotos.length]}
+              color={color} stripeColor={stripeColor} stripeStyle={stripeStyle} fabric={fabric} alt={index === 0 ? product.name : ""} />
+          ) : index === 0 ? (
+            <CatalogImage src={productModelPhotos[poseIndex].src} alt={product.name}
+              sizes="(max-width: 767px) 50vw, 25vw" className="absolute inset-0 size-full object-cover" loading="lazy" />
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface ModernProductCardProps {
   product: ProductItem;
   cardImage?: string;
+  showFabricOnModel?: boolean;
   isWideSpan?: boolean;
   onCardClick?: (product: ProductItem) => void;
   onCustomise?: (product: ProductItem) => void;
@@ -20,6 +73,7 @@ interface ModernProductCardProps {
 export default function ModernProductCard({
   product,
   cardImage,
+  showFabricOnModel,
   isWideSpan,
   onCardClick,
   onCustomise,
@@ -123,6 +177,12 @@ export default function ModernProductCard({
                           ? "/api/media/111/sky-blue-bengal-garden.jpg"
                           : cleanImages[2];
   const isFoldedAsset = activeMainImage.includes("folded") || activeMainImage.includes("home-folded");
+  const useFabricModels = showFabricOnModel && (product.category.startsWith("formal") || product.category === "fabrics");
+  const localModelImages = availableModelPairs[product.slug.replace(/^suitoholic-/, "")]?.map((name) => `/products/${name}.webp`) ?? [];
+  const modelImages = useFabricModels
+    ? [...new Set([...localModelImages, activeMainImage, hoverImage, ...cleanImages]
+      .filter((src): src is string => !!src && !src.includes("/customizer/") && modelPhotoName.test(src)))]
+    : [];
   const imageAspect = (cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
 
@@ -139,6 +199,7 @@ export default function ModernProductCard({
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}
+          aria-label={useFabricModels ? product.name : undefined}
           prefetch={!onCardClick}
           onClick={(e) => {
             if (onCardClick) {
@@ -148,6 +209,10 @@ export default function ModernProductCard({
           }}
           className="group block relative w-full h-full overflow-hidden rounded-none bg-[#E5D9CA]"
         >
+          {useFabricModels ? (
+            <FabricCardModels product={product} fabricImage={cardImage || product.image} front={modelImages[0]} alternate={modelImages[1]} />
+          ) : (
+          <>
           {/* Default Image */}
           <CatalogImage
             src={activeMainImage}
@@ -175,6 +240,8 @@ export default function ModernProductCard({
               loading="eager"
               decoding="async"
             />
+          )}
+          </>
           )}
         </Link>
 

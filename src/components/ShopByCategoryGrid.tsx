@@ -4,11 +4,11 @@ import React, { useRef, useState, useEffect } from"react";
 import Link from"next/link";
 import { ChevronLeft, ChevronRight } from"lucide-react";
 import { useContent } from"@/context/SiteDataProvider";
-import { getMatchingFullShirtImage } from"@/lib/matchingFullShirt";
+import type { ShopByCategoryItem } from "@/content/sections/shopByCategory";
 
 export default function ShopByCategoryGrid() {
   const c = useContent("shopByCategory");
-  const categoryItems = c.items ?? [];
+  const categoryItems: ShopByCategoryItem[] = c.items ?? [];
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
 
@@ -109,36 +109,21 @@ export default function ShopByCategoryGrid() {
           className="flex items-stretch gap-[5px] overflow-x-auto scrollbar-none scroll-smooth w-full px-0"
         >
           {categoryItems.map((item, index) => {
-            const hoverImage = getMatchingFullShirtImage(item);
             return (
               <Link
                 key={`${index}-${item.title}`}
                 href={item.href ||"/shop"}
                 className="relative w-full min-w-[85vw] sm:min-w-[calc((100vw-5px)/2)] lg:min-w-[calc((100vw-10px)/3)] lg:w-[calc((100vw-10px)/3)] aspect-[3/4.2] sm:aspect-[3/4] lg:aspect-[3/3.8] shrink-0 overflow-hidden bg-[#F1ECE1] group/card block cursor-pointer"
               >
-                {/* Default Portrait Image */}
+                {/* On-model fabric portrait */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}
-                  alt={item.title}
-                  className={`w-full h-full object-cover object-center group-hover/card:scale-103 transition-all duration-700 ease-out ${
-                    hoverImage ? "group-hover/card:opacity-0" : ""
-                  }`}
+                  alt=""
+                  className="h-full w-full object-cover object-[center_35%] transition-transform duration-700 ease-out group-hover/card:scale-103 motion-reduce:transition-none"
                   loading="lazy"
                 />
 
-                {/* Hover Image: Full Tailored Shirt View */}
-                {hoverImage && (
-                  <div className="absolute inset-0 w-full h-full bg-[#F1ECE1] opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 ease-out z-10 overflow-hidden pointer-events-none">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={hoverImage}
-                      alt={`${item.title} Full Look`}
-                      className="w-full h-full object-cover object-center group-hover/card:scale-103 transition-transform duration-700 ease-out"
-                      loading="lazy"
-                    />
-                  </div>
-                )}
 
                 {/* Bottom Subtle Dark Gradient for Contrast */}
                 <div className="absolute inset-x-0 bottom-0 h-40 sm:h-48 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
