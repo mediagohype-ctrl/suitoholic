@@ -94,7 +94,7 @@ export default function ModernProductCard({
                           ? "/api/media/106/navy-blue-bengal-armchair.jpg"
                           : isSkyBlueBengal
                             ? "/api/media/110/sky-blue-bengal-armchair.jpg"
-                            : (cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
+                            : (cleanImages[1] || cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
   const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal) ? baseImage : (cardImage || wideMainImage || baseImage);
   const hoverImage = isRoyalBlueBengal
     ? "/products/royal-blue-bengal-model-sofa-v2.webp"
@@ -120,7 +120,7 @@ export default function ModernProductCard({
                         ? "/api/media/107/navy-blue-bengal-garden.jpg"
                         : isSkyBlueBengal
                           ? "/api/media/111/sky-blue-bengal-garden.jpg"
-                          : undefined;
+                          : cleanImages[2];
   const isFoldedAsset = activeMainImage.includes("folded") || activeMainImage.includes("home-folded");
   const imageAspect = (cardImage || isFoldedAsset) ? "aspect-[529/646]" : isWideSpan ? "aspect-[508/350]" : "aspect-[254/350]";
   const imageSizes = isWideSpan ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";

@@ -9,6 +9,7 @@ import FeatureHighlightsBar from "@/components/FeatureHighlightsBar";
 import ModernCollectionSection from "@/components/ModernCollectionSection";
 import CategoriesRotatingShowcase from "@/components/CategoriesRotatingShowcase";
 import AtelierEditorialBanner from "@/components/AtelierEditorialBanner";
+import CategoriesEditorialBanner from "@/components/CategoriesEditorialBanner";
 import ShopByCategoryGrid from "@/components/ShopByCategoryGrid";
 import NewsletterSection from "@/components/NewsletterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -30,7 +31,7 @@ const Divider = ({ wide = false }: { wide?: boolean }) =>
 // Showcase blocks interleaved: rotating showcase after collection 1,
 // and ShopByCategoryGrid followed immediately by the video banner after collection 2.
 const INTERLUDES: React.ComponentType[][] = [
-  [CategoriesRotatingShowcase],
+  [CategoriesRotatingShowcase, CategoriesEditorialBanner],
   [ShopByCategoryGrid, AtelierEditorialBanner],
 ];
 
