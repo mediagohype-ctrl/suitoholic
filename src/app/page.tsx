@@ -3,7 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import CatalogImage from "@/components/CatalogImage";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HeroVideoBanner from "@/components/HeroVideoBanner";
@@ -16,8 +15,11 @@ import ShopByCategoryGrid from "@/components/ShopByCategoryGrid";
 import NewsletterSection from "@/components/NewsletterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import FaqSection from "@/components/FaqSection";
-import { useBannerMedia, useCatalog, useContent } from "@/context/SiteDataProvider";
+import { useCatalog, useContent } from "@/context/SiteDataProvider";
 import { EXECUTIVE_STRIPED_CARD_IMAGES, HOME_CARD_IMAGES, LATEST_DROP_CARD_IMAGES } from "@/data/homeCardImages";
+import { getShopCollectionId, shopCollections } from "@/data/shopCollections";
+
+const linenCollection = shopCollections.find(({ id }) => id === "executive-linen-shirts");
 
 const Divider = ({ wide = false }: { wide?: boolean }) =>
   wide ? (
@@ -38,8 +40,10 @@ const INTERLUDES: React.ComponentType[][] = [
 ];
 
 export default function Home() {
-  const bannerMedia = useBannerMedia();
   const { products, homeCollections } = useCatalog();
+  const linenProducts = products
+    .filter((product) => getShopCollectionId(product) === "executive-linen-shirts")
+    .slice(0, 4);
   const c = useContent("homePage");
   const interludesAfter = (index: number) => INTERLUDES[index] ?? [];
 
@@ -56,30 +60,38 @@ export default function Home() {
 
       {/* Made-To-Measure Seven Simple Steps Banner */}
       <section id="fabrics" className="w-full py-3 sm:py-4">
-        <svg className="sr-only" aria-hidden="true">
-          <defs>
-            <filter id="banner-sharpen">
-              <feConvolveMatrix
-                order="3"
-                preserveAlpha="true"
-                kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0"
-              />
-            </filter>
-          </defs>
-        </svg>
-        <Link
-          href="/custom-fit"
-          className="block relative w-full overflow-hidden shadow-md transition-all duration-500 hover:shadow-2xl"
-        >
-          <img
-            src="/banners/custom-fit-seven-steps-banner.jpg"
+        <div className="relative w-full shadow-md">
+          <Image
+            src="/banners/custom-fit-seven-steps-banner.png"
             alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
-            className="w-full h-auto block object-cover contrast-[1.03]"
-            style={{ filter: "url(#banner-sharpen)" }}
+            width={1774}
+            height={887}
+            unoptimized
+            className="block h-auto w-full"
             loading="lazy"
             decoding="async"
           />
-        </Link>
+          <Link
+            href="/custom-shirt"
+            aria-label="Start your custom fit"
+            className="absolute left-[11.8%] top-[63.5%] h-[7.8%] min-h-6 w-[30.3%] -translate-y-1/2 rounded-[1.3vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+          />
+          <Link
+            href="/shop?category=plain-formal-shirts"
+            aria-label="Shop Plain Formal Shirts"
+            className="absolute top-[77.1%] bottom-[1.8%] left-[3.3%] w-[23%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+          />
+          <Link
+            href="/shop?category=stripe-cotton-shirts"
+            aria-label="Shop Striped Shirts"
+            className="absolute top-[77.1%] bottom-[1.8%] left-[27.5%] w-[22%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+          />
+          <Link
+            href="/shop?category=executive-linen-shirts"
+            aria-label="Shop Linen Shirts"
+            className="absolute top-[77.1%] bottom-[1.8%] left-[50.6%] w-[22%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+          />
+        </div>
       </section>
 
       {/* Horizontal Divider */}
@@ -98,18 +110,13 @@ export default function Home() {
             const colId = collection.id || (collection as unknown as { key?: string })?.key;
             const isShopByFabrics =
               colId === "formal_bespoke" ||
-              index === 2 ||
-              (collection.title && collection.title.toLowerCase().includes("fabric"));
+              collection.title.trim().toLowerCase() === "shop by fabrics";
 
-            const collectionProducts = products.filter(
-              (p) =>
-                p.category === colId ||
-                (isShopByFabrics &&
-                  (p.category === "formal_bespoke" ||
-                    p.category === "fabrics" ||
-                    p.category === "formal_stripes" ||
-                    p.category === "formal_shirts"))
-            );
+            if (isShopByFabrics) {
+              return null;
+            }
+
+            const collectionProducts = products.filter((product) => product.category === colId);
 
             // Deduplicate products strictly so no repeated shirt or duplicate appears
             const seenNames = new Set<string>();
@@ -126,65 +133,21 @@ export default function Home() {
             // Keep original collection sort order directly from database
             const orderedProducts = dedupedCollectionProducts;
 
-            // Latest Drop and Executive Striped Formal Shirts show up to 12 products.
-            const finalProducts = isShopByFabrics
-              ? orderedProducts
-              : index === 0 || colId === "formal_stripes"
-                ? orderedProducts.slice(0, 12)
-                : orderedProducts;
+            const finalProducts = index === 0 || colId === "formal_stripes"
+              ? orderedProducts.slice(0, 8)
+              : orderedProducts;
 
             return (
               <React.Fragment key={colId || index}>
                 {index > 0 && <Divider />}
-                {isShopByFabrics && index > 0 && (
-                  <section aria-labelledby="fabric-difference-title" className="relative isolate overflow-hidden bg-store-canvas md:min-h-[clamp(19rem,25vw,28rem)] md:flex md:items-center">
-                    <div className="relative z-10 px-6 py-8 sm:px-10 md:w-2/5 lg:px-[6.25%] lg:py-12">
-                      <h2 id="fabric-difference-title" className="font-serif text-4xl font-semibold uppercase leading-[0.95] tracking-wide text-[#211A15] lg:text-6xl">
-                        The Fabric<br />Difference
-                      </h2>
-                      <p className="mt-3 max-w-[18rem] text-base leading-snug text-[#352A23]">
-                        Explore the colors and textures of our plain formal shirting.
-                      </p>
-                      <Link href={`#${colId}`} className="mt-5 inline-flex border border-[#795C47] px-4 py-2 text-sm font-semibold text-[#33251B] transition-colors hover:bg-[#33251B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
-                        Explore Fabrics
-                      </Link>
-                    </div>
-                    <div className="relative h-48 sm:h-60 md:absolute md:inset-0 md:h-auto">
-                      <Image
-                        src="/banners/plain-formal-fabric-difference.webp"
-                        alt="Suitoholic plain shirting fabrics in white, sandstone, deep wine and onyx black"
-                        fill
-                        sizes="100vw"
-                        className="object-cover object-right md:object-center"
-                      />
-                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-store-canvas)_0%,var(--color-store-canvas)_16%,transparent_42%)] md:block" />
-                    </div>
-                  </section>
-                )}
                 <ModernCollectionSection
                   collection={collection}
                   products={finalProducts}
                   cardImages={index === 0 ? LATEST_DROP_CARD_IMAGES : colId === "formal_stripes" ? EXECUTIVE_STRIPED_CARD_IMAGES : HOME_CARD_IMAGES}
-                  headerTitle={
-                    index === 0
-                      ? c.firstCollectionTitle
-                      : isShopByFabrics
-                        ? "SHOP BY FABRICS"
-                        : collection.title
-                  }
-                  cardsPerView={isShopByFabrics ? 3 : 4}
-                  isFabricCard={Boolean(isShopByFabrics)}
+                  headerTitle={index === 0 ? c.firstCollectionTitle : colId === "formal_stripes" ? c.stripedCollectionTitle : collection.title}
+                  headerSubtitle={index === 0 ? c.firstCollectionSubtitle : colId === "formal_stripes" ? c.stripedCollectionSubtitle : undefined}
+                  cardsPerView={4}
                 />
-
-                {/* Testimonial / Reviews Section followed by FAQ Section */}
-                {isShopByFabrics && (
-                  <React.Fragment key="testimonials-and-faq-block">
-                    <Divider />
-                    <TestimonialsSection />
-                    <Divider />
-                    <FaqSection />
-                  </React.Fragment>
-                )}
 
                 {/* Rotating categories, shop-by-category grid and atelier banner follow the first three collections */}
                 {interludesAfter(index).map((Interlude, i) => (
@@ -197,6 +160,49 @@ export default function Home() {
             );
           })}
       </div>
+
+      <Divider />
+      <section aria-labelledby="fabric-difference-title" className="relative isolate overflow-hidden bg-store-canvas md:min-h-[clamp(19rem,25vw,28rem)] md:flex md:items-center">
+        <div className="relative z-10 px-6 py-8 sm:px-10 md:w-2/5 lg:px-[6.25%] lg:py-12">
+          <h2 id="fabric-difference-title" className="font-serif text-4xl font-semibold uppercase leading-[0.95] tracking-wide text-[#211A15] lg:text-6xl">
+            The Fabric<br />Difference
+          </h2>
+          <p className="mt-3 max-w-[18rem] text-base leading-snug text-[#352A23]">
+            Explore the colors and textures of our plain formal shirting.
+          </p>
+          <Link href="/shop?category=plain-formal-shirts" className="mt-5 inline-flex border border-[#795C47] px-4 py-2 text-sm font-semibold text-[#33251B] transition-colors hover:bg-[#33251B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+            Explore Fabrics
+          </Link>
+        </div>
+        <div className="relative h-48 sm:h-60 md:absolute md:inset-0 md:h-auto">
+          <Image
+            src="/banners/plain-formal-fabric-difference.webp"
+            alt="Suitoholic plain shirting fabrics in white, sandstone, deep wine and onyx black"
+            fill
+            sizes="100vw"
+            className="object-cover object-right md:object-center"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-store-canvas)_0%,var(--color-store-canvas)_16%,transparent_42%)] md:block" />
+        </div>
+      </section>
+
+      {linenCollection && linenProducts.length > 0 && (
+        <>
+          <Divider />
+          <ModernCollectionSection
+            collection={{ ...linenCollection, subtitle: "", tag: "", bgImage: linenCollection.heroImage }}
+            products={linenProducts}
+            headerTitle={c.linenCollectionTitle}
+            headerSubtitle={c.linenCollectionSubtitle}
+            cardsPerView={4}
+          />
+        </>
+      )}
+
+      <Divider />
+      <TestimonialsSection />
+      <Divider />
+      <FaqSection />
 
       {/* Standalone Compact Newsletter Section */}
       <NewsletterSection />

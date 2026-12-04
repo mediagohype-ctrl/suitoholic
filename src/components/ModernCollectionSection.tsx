@@ -13,6 +13,7 @@ interface ModernCollectionSectionProps {
   collection: CollectionCategory;
   products: ProductItem[];
   headerTitle?: string;
+  headerSubtitle?: string;
   cardsPerView?: number;
   isFabricCard?: boolean;
   cardImages?: Readonly<Partial<Record<string, string>>>;
@@ -90,6 +91,7 @@ export default function ModernCollectionSection({
   collection,
   products,
   headerTitle,
+  headerSubtitle,
   cardsPerView,
   isFabricCard,
   cardImages,
@@ -187,9 +189,18 @@ export default function ModernCollectionSection({
     >
       {/* Centered Heading matching luxury scale */}
       <div className="flex flex-col items-center justify-center text-center mb-8 sm:mb-12 max-w-4xl mx-auto px-4">
-        <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
-          {headerTitle || collection.title}
-        </h2>
+        <div className="flex items-center justify-center gap-3 sm:gap-6">
+          {headerSubtitle && <span aria-hidden="true" className="h-px w-5 shrink-0 bg-black/40 sm:w-20" />}
+          <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
+            {headerTitle || collection.title}
+          </h2>
+          {headerSubtitle && <span aria-hidden="true" className="h-px w-5 shrink-0 bg-black/40 sm:w-20" />}
+        </div>
+        {headerSubtitle && (
+          <p className="mt-1 font-serif-luxury text-base font-semibold italic text-black sm:text-xl">
+            {headerSubtitle}
+          </p>
+        )}
       </div>
 
       {/* 4-Column Product Cards Grid - END TO END (Full-Width Edge-to-Edge) with Exact 15px Column Gap & Distinct Section Row Gap */}

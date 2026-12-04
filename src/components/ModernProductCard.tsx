@@ -205,7 +205,7 @@ export default function ModernProductCard({
   return (
     <div className="flex flex-col w-full">
       {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (or 508:350 for Wide Span) */}
-      <div className={`relative w-full ${imageAspect} rounded-none overflow-hidden bg-store-canvas`}>
+      <div className={`relative w-full ${imageAspect} rounded-[8px] overflow-hidden bg-store-canvas`}>
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}
@@ -219,7 +219,7 @@ export default function ModernProductCard({
               onCardClick(product);
             }
           }}
-          className="group block relative w-full h-full overflow-hidden rounded-none bg-store-canvas"
+          className="group block relative w-full h-full overflow-hidden bg-store-canvas"
         >
           {useFabricModels ? (
             <FabricCardModels product={product} fabricImage={cardImage || product.image} front={modelImages[0]} alternate={modelImages[1]} showAlternate={alternateRequested} />

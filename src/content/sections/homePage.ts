@@ -17,5 +17,10 @@ export const homePage = {
     },
   ],
   /** Heading shown above the first collection carousel instead of its category title. */
-  firstCollectionTitle: "Latest drop",
+  firstCollectionTitle: "Plain Shirts Collection",
+  firstCollectionSubtitle: "Timeless solids. Crafted for every occasion.",
+  stripedCollectionTitle: "Striped Shirts Collection",
+  stripedCollectionSubtitle: "Classic stripes. Tailored for everyday polish.",
+  linenCollectionTitle: "Linen Shirts Collection",
+  linenCollectionSubtitle: "Light and breathable. Made for warmer days.",
 };
