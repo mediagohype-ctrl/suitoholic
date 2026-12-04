@@ -232,13 +232,8 @@ function getCoralFoldedVariant(collarStyle: string, cuffStyle: string) {
 type CoralFoldedVariant = ReturnType<typeof getCoralFoldedVariant>;
 
 function coralFoldedPhoto(variant: CoralFoldedVariant) {
-  if (variant === "cutaway-classic") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-classic-coral-stripe-pointed-transparent.png`;
   if (variant === "cutaway-french") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-french-coral-stripe-transparent.png`;
-  if (variant.endsWith("-french")) {
-    return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-classic-pose.webp?v=2`;
-  }
-  const finish = variant.startsWith("buttondown-") ? "clean" : "refined";
-  return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-${finish}.webp`;
+  return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-tabletop.png`;
 }
 
 export function getCoralFoldedPreview(collarStyle: string, cuffStyle: string) {
@@ -250,17 +245,27 @@ const coralButtonDownTone = "saturate(0.88) contrast(0.72) brightness(1.20)";
 const coralFoldedShadow = "drop-shadow(0 4px 6px rgba(48, 30, 22, 0.10))";
 
 const coralFoldedColorFilters = {
-  "buttondown-classic": `${coralButtonDownTone} ${coralFoldedShadow}`,
-  "buttondown-french": `${coralButtonDownTone} ${coralFoldedShadow}`,
-  "cutaway-classic": `${coralMandarinTone} ${coralFoldedShadow}`,
+  "buttondown-classic": coralButtonDownTone,
+  "buttondown-french": coralButtonDownTone,
+  "cutaway-classic": coralMandarinTone,
   "cutaway-french": `${coralMandarinTone} ${coralFoldedShadow}`,
-  "mandarin-classic": `${coralMandarinTone} ${coralFoldedShadow}`,
-  "mandarin-french": `${coralMandarinTone} ${coralFoldedShadow}`,
+  "mandarin-classic": coralMandarinTone,
+  "mandarin-french": coralMandarinTone,
 };
 
 export function getCoralFoldedColorFilter(collarStyle: string, cuffStyle: string) {
   return coralFoldedColorFilters[getCoralFoldedVariant(collarStyle, cuffStyle)];
 }
+
+// Align the visible shirt bounds to the same center, height, and baseline inside the preview.
+const coralFoldedAlignment: Record<CoralFoldedVariant, string> = {
+  "buttondown-classic": "translate(0.6%, 0.51%) scale(1.005)",
+  "buttondown-french": "translate(-0.61%, 0.71%) scale(1.01)",
+  "cutaway-classic": "translate(0.41%, 0.32%) scale(1.0253)",
+  "cutaway-french": "translate(-0.66%, 1.15%) scale(0.9475)",
+  "mandarin-classic": "translateX(-0.8%) scale(0.9975)",
+  "mandarin-french": "translate(-0.2%, -0.55%) scale(0.9939)",
+};
 
 // Calibrate the folded shots against the lit fabric in the Step 4 fit photos.
 const burgundyFoldedBrightness: Record<CoralFoldedVariant, number> = {
@@ -302,7 +307,7 @@ function FoldedPhotoTransition({ selected, burgundy }: { selected: CoralFoldedVa
               className="object-contain mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
               style={{
                 opacity: active ? 1 : 0,
-                transform: !burgundy && variant === "cutaway-classic" ? "scaleX(1.09)" : undefined,
+                transform: burgundy ? undefined : coralFoldedAlignment[variant],
                 filter: burgundy
                   ? `brightness(${burgundyFoldedBrightness[variant]}) saturate(1.06)`
                   : coralFoldedColorFilters[variant],
