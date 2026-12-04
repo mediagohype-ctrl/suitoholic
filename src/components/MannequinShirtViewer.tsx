@@ -232,8 +232,8 @@ function getCoralFoldedVariant(collarStyle: string, cuffStyle: string) {
 type CoralFoldedVariant = ReturnType<typeof getCoralFoldedVariant>;
 
 function coralFoldedPhoto(variant: CoralFoldedVariant) {
-  if (variant === "cutaway-classic") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-classic-soft-tips.webp`;
-  if (variant === "cutaway-french") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-french-restored-cuff.webp`;
+  if (variant === "cutaway-classic") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-classic-coral-stripe-pointed-transparent.png`;
+  if (variant === "cutaway-french") return `${CORAL_STEP5_WIDE_ASSETS}/cutaway-french-coral-stripe-transparent.png`;
   if (variant.endsWith("-french")) {
     return `${CORAL_STEP5_WIDE_ASSETS}/${variant}-classic-pose.webp?v=2`;
   }
@@ -245,14 +245,17 @@ export function getCoralFoldedPreview(collarStyle: string, cuffStyle: string) {
   return coralFoldedPhoto(getCoralFoldedVariant(collarStyle, cuffStyle));
 }
 
-// Match the red and white chest stripes to the Button-Down Classic photo.
+const coralMandarinTone = "saturate(0.87) contrast(0.685) brightness(1.22)";
+const coralButtonDownTone = "saturate(0.88) contrast(0.72) brightness(1.20)";
+const coralFoldedShadow = "drop-shadow(0 4px 6px rgba(48, 30, 22, 0.10))";
+
 const coralFoldedColorFilters = {
-  "buttondown-classic": "saturate(0.88) contrast(0.72) brightness(1.20)",
-  "buttondown-french": "saturate(0.88) contrast(0.72) brightness(1.20)",
-  "cutaway-classic": "saturate(0.87) contrast(0.665) brightness(1.235)",
-  "cutaway-french": "saturate(0.87) contrast(0.665) brightness(1.235)",
-  "mandarin-classic": "saturate(0.87) contrast(0.685) brightness(1.22)",
-  "mandarin-french": "saturate(0.87) contrast(0.685) brightness(1.22)",
+  "buttondown-classic": `${coralButtonDownTone} ${coralFoldedShadow}`,
+  "buttondown-french": `${coralButtonDownTone} ${coralFoldedShadow}`,
+  "cutaway-classic": `${coralMandarinTone} ${coralFoldedShadow}`,
+  "cutaway-french": `${coralMandarinTone} ${coralFoldedShadow}`,
+  "mandarin-classic": `${coralMandarinTone} ${coralFoldedShadow}`,
+  "mandarin-french": `${coralMandarinTone} ${coralFoldedShadow}`,
 };
 
 export function getCoralFoldedColorFilter(collarStyle: string, cuffStyle: string) {
@@ -299,6 +302,7 @@ function FoldedPhotoTransition({ selected, burgundy }: { selected: CoralFoldedVa
               className="object-contain mix-blend-plus-lighter transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
               style={{
                 opacity: active ? 1 : 0,
+                transform: !burgundy && variant === "cutaway-classic" ? "scaleX(1.09)" : undefined,
                 filter: burgundy
                   ? `brightness(${burgundyFoldedBrightness[variant]}) saturate(1.06)`
                   : coralFoldedColorFilters[variant],
