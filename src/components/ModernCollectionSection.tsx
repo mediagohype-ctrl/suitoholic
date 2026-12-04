@@ -14,6 +14,7 @@ interface ModernCollectionSectionProps {
   products: ProductItem[];
   headerTitle?: string;
   cardsPerView?: number;
+  isFabricCard?: boolean;
   cardImages?: Readonly<Partial<Record<string, string>>>;
 }
 
@@ -90,6 +91,7 @@ export default function ModernCollectionSection({
   products,
   headerTitle,
   cardsPerView,
+  isFabricCard,
   cardImages,
 }: ModernCollectionSectionProps) {
   const colId = collection.id || (collection as unknown as { key?: string })?.key;
@@ -196,7 +198,7 @@ export default function ModernCollectionSection({
           const photo = (cardImages ?? (isThreeCardMode ? HOME_CARD_IMAGES : undefined))?.[product.slug];
           return (
             <div key={`${product.id}-${product.slug || idx}`} className="w-full">
-              <ModernProductCard product={product}
+              <ModernProductCard product={product} isFabricCard={isFabricCard}
                 cardImage={isThreeCardMode && !photo?.includes("folded") ? undefined : photo}
                 showFabricOnModel={!isThreeCardMode} fabricPhotosOnly={isThreeCardMode} />
             </div>

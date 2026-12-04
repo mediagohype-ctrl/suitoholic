@@ -54,43 +54,32 @@ export default function Home() {
       {/* Feature Highlights Bar (Custom Fit | Premium Fabrics | Perfect Details | Easy Returns) */}
       <FeatureHighlightsBar />
 
-      {/* Split Feature Banners (PREMIUM FABRICS & CUSTOM FIT - EDITORIAL CARDS MATCHING REFERENCE) */}
-      <section id="fabrics" className="w-full py-3 sm:py-4 px-3.5 sm:px-6 lg:px-10 xl:px-12">
-        <div className="max-w-[1780px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
-
-          {c.splitBanners.map((banner, i) => (
-            <Link
-              key={`${banner.href}-${i}`}
-              href={banner.href}
-              className="relative overflow-hidden h-[180px] sm:h-[220px] lg:h-[260px] xl:h-[280px] rounded-lg sm:rounded-xl flex flex-col justify-end p-5 sm:p-7 group cursor-pointer shadow-md transition-all duration-500 hover:shadow-2xl bg-[#14110E]"
-            >
-              <CatalogImage
-                src={bannerMedia(`home-feature-${i}`, banner.image)}
-                alt={banner.alt}
-                sizes="(max-width: 767px) 100vw, 50vw"
-                className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out opacity-85"
+      {/* Made-To-Measure Seven Simple Steps Banner */}
+      <section id="fabrics" className="w-full py-3 sm:py-4">
+        <svg className="sr-only" aria-hidden="true">
+          <defs>
+            <filter id="banner-sharpen">
+              <feConvolveMatrix
+                order="3"
+                preserveAlpha="true"
+                kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0"
               />
-              {/* Ambient Dark Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
-
-              {/* Typography Overlay */}
-              <div className="relative z-10 flex flex-col items-start">
-                <h3 className="text-xl sm:text-2xl lg:text-[28px] font-bold uppercase tracking-wide text-[#FAF8F5] leading-tight mb-2">
-                  {banner.titleLines.map((line, j) => (
-                    <React.Fragment key={j}>
-                      {j > 0 && <br />}
-                      {line}
-                    </React.Fragment>
-                  ))}
-                </h3>
-                <div className="inline-flex items-center space-x-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.16em] text-[#FAF8F5]/90 group-hover:text-white uppercase transition-colors">
-                  <span>{banner.cta}</span>
-                  <span className="transform group-hover:translate-x-1 transition-transform duration-200">→</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+            </filter>
+          </defs>
+        </svg>
+        <Link
+          href="/custom-fit"
+          className="block relative w-full overflow-hidden shadow-md transition-all duration-500 hover:shadow-2xl"
+        >
+          <img
+            src="/banners/custom-fit-seven-steps-banner.jpg"
+            alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
+            className="w-full h-auto block object-cover contrast-[1.03]"
+            style={{ filter: "url(#banner-sharpen)" }}
+            loading="lazy"
+            decoding="async"
+          />
+        </Link>
       </section>
 
       {/* Horizontal Divider */}
@@ -184,6 +173,7 @@ export default function Home() {
                         : collection.title
                   }
                   cardsPerView={isShopByFabrics ? 3 : 4}
+                  isFabricCard={Boolean(isShopByFabrics)}
                 />
 
                 {/* Testimonial / Reviews Section followed by FAQ Section */}

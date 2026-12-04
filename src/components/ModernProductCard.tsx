@@ -68,6 +68,7 @@ interface ModernProductCardProps {
   showFabricOnModel?: boolean;
   fabricPhotosOnly?: boolean;
   isWideSpan?: boolean;
+  isFabricCard?: boolean;
   onCardClick?: (product: ProductItem) => void;
   onCustomise?: (product: ProductItem) => void;
 }
@@ -78,6 +79,7 @@ export default function ModernProductCard({
   showFabricOnModel,
   fabricPhotosOnly,
   isWideSpan,
+  isFabricCard,
   onCardClick,
   onCustomise,
 }: ModernProductCardProps) {
@@ -181,7 +183,9 @@ export default function ModernProductCard({
                           ? "/api/media/111/sky-blue-bengal-garden.jpg"
                           : cleanImages[2];
   const fabricPhoto = fabricPhotosOnly ? cardImage || product.image : undefined;
-  const displayImage = fabricPhoto || activeMainImage;
+  const displayImage = isFabricCard
+    ? (product.image || cleanImages[0] || "/new_shirts/shirt_13.jpg")
+    : (fabricPhoto || activeMainImage);
   const isFoldedAsset = displayImage.includes("folded");
   const useFabricModels = showFabricOnModel && (product.category.startsWith("formal") || product.category === "fabrics");
   const localModelImages = availableModelPairs[product.slug.replace(/^suitoholic-/, "")]?.map((name) => `/products/${name}.webp`) ?? [];
@@ -239,7 +243,24 @@ export default function ModernProductCard({
               }
             }}
           />
-          {!fabricPhotosOnly && alternateRequested && hoverImage && hoverImage !== displayImage && (
+          {isFabricCard && (
+            <>
+              <div className="absolute bottom-11 left-3.5 z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-white shadow-lg overflow-hidden bg-[#E5D9CA] pointer-events-none">
+                <CatalogImage
+                  src={product.image || cleanImages[0] || "/new_shirts/shirt_13.jpg"}
+                  alt={`${product.name} texture`}
+                  sizes="120px"
+                  className="w-full h-full object-cover object-center scale-[2.4]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <span className="absolute bottom-3 left-3.5 z-10 bg-[#F4EDE2] text-[#1C1B19] text-[11px] font-medium tracking-[0.02em] px-2.5 py-0.5 pointer-events-none">
+                Customisable
+              </span>
+            </>
+          )}
+          {!fabricPhotosOnly && !isFabricCard && alternateRequested && hoverImage && hoverImage !== displayImage && (
             <CatalogImage
               src={hoverImage}
               alt=""
