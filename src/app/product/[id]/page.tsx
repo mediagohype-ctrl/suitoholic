@@ -36,7 +36,17 @@ import ProductModelPreview, { getFabricBackground, getModelStripeStyle, productM
 import WovenStripePortrait, { wovenStripePortraits } from "@/components/WovenStripePortrait";
 import { getMatchingFullShirtImage } from "@/lib/matchingFullShirt";
 import { EXECUTIVE_STRIPED_CARD_IMAGES, LATEST_DROP_CARD_IMAGES } from "@/data/homeCardImages";
-import { burgundyBespokeCottonShirt } from "@/data/products";
+import { allProducts, burgundyBespokeCottonShirt } from "@/data/products";
+import { getShopCollectionId } from "@/data/shopCollections";
+
+const plainShirtFabricPhotos: Readonly<Partial<Record<string, string>>> = {
+  "burgundy-bespoke-cotton-shirt": "/new_shirts/shirt_12.jpg",
+  "crisp-executive-white-twill-shirt": "/api/media/53/d-115-suitoholic-crisp-white-royal-twill.jpg",
+  "imperial-charcoal-executive-twill-shirt": "/new_shirts/shirt_8.jpg",
+  "pure-white-executive-pinpoint-oxford-shirt": "/api/media/65/suitoholic-pure-white-pinpoint-oxford.jpg",
+  "pure-white-pinpoint-oxford-shirt": "/api/media/65/suitoholic-pure-white-pinpoint-oxford.jpg",
+  "soft-ivory-white-egyptian-cotton-shirt": "/new_shirts/shirt_10.jpg",
+};
 
 const mineralSageModelPhotos = [
   "/products/mineral-sage-model-studio.webp",
@@ -237,7 +247,15 @@ export default function ProductDetailPage() {
   const wovenPortraits = !fabricModelPhotos.length && !hasUploadedGallery && modelStripeStyle === "bengal"
     ? wovenStripePortraits
     : undefined;
+  const fabricCloseup = getShopCollectionId(activeProduct) === "plain-formal-shirts"
+    ? (plainShirtFabricPhotos[modelProductSlug] ??
+      allProducts.find(({ slug }) => slug === modelProductSlug)?.image ??
+      activeProduct.image)
+      ?.trim()
+      .replace(/^https?:\/\/(localhost|127\.0\.0\.1):4000\/?/i, "/")
+    : undefined;
   const gallery = [...new Set([
+    ...(fabricCloseup ? [fabricCloseup] : []),
     productPhotos[0] ?? "/shirt_classic_white.jpg",
     ...(fabricModelPhotos.length ? fabricModelPhotos : hasUploadedGallery ? [] : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
     ...productPhotos.slice(1),
@@ -441,7 +459,7 @@ export default function ProductDetailPage() {
                   <button
                     key={imgUrl}
                     type="button"
-                    aria-label={woven ? "Show model preview · " + woven.label : model ? "Show model preview · " + model.label : imgUrl === armchairModelPhoto ? "Show shirt on model in armchair" : imgUrl === studioModelPhoto ? "Show shirt on seated studio model" : imgUrl === onModelPhoto ? "Show shirt on model" : imgUrl.includes("coral-bengal-stripe-model-garden") ? "Show shirt on garden party model" : `Show product photo ${idx + 1} of ${gallery.length}`}
+                    aria-label={imgUrl === fabricCloseup ? "Show fabric close-up" : woven ? "Show model preview · " + woven.label : model ? "Show model preview · " + model.label : imgUrl === armchairModelPhoto ? "Show shirt on model in armchair" : imgUrl === studioModelPhoto ? "Show shirt on seated studio model" : imgUrl === onModelPhoto ? "Show shirt on model" : imgUrl.includes("coral-bengal-stripe-model-garden") ? "Show shirt on garden party model" : `Show product photo ${idx + 1} of ${gallery.length}`}
                     aria-pressed={selectedImageIndex === idx}
                     onClick={() => setPhotoSelection({ productSlug: activeProduct.slug, index: idx })}
                     className={`relative aspect-[4/5] w-16 shrink-0 cursor-pointer overflow-hidden border bg-[#f7f6f3] transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 lg:w-full ${selectedImageIndex === idx
