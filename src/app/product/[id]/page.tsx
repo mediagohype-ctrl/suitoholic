@@ -193,7 +193,6 @@ export default function ProductDetailPage() {
   }
 
   const colorways = activeProduct.colorways ?? [];
-  const useBackendLeadPhoto = activeProduct.slug === "suitoholic-classic-black-white-bengal-striped-twill-shirt";
   const isSageBengal = /^(suitoholic-)?sage-green-bengal-striped-twill-shirt$/.test(activeProduct.slug);
   const matchingFull = isSageBengal ? "" : getMatchingFullShirtImage(activeProduct);
   const isCoralProduct = false;
@@ -224,7 +223,7 @@ export default function ProductDetailPage() {
     ? "/generated/soft_ivory_models/character_1_soft_ivory.jpg"
     : "";
   const productPhotos = [...new Set([
-    useBackendLeadPhoto ? activeProduct.image : isExecutiveStriped ? EXECUTIVE_STRIPED_CARD_IMAGES[activeProduct.slug] : "",
+    isExecutiveStriped ? EXECUTIVE_STRIPED_CARD_IMAGES[activeProduct.slug] : "",
     onModelPhoto,
     ...matchingModelPhotos,
     referenceModelPhoto,
@@ -413,7 +412,6 @@ export default function ProductDetailPage() {
                     </figure>
                   ) : <CatalogImage
                     src={selectedImage}
-                    unoptimized={useBackendLeadPhoto}
                     alt={selectedImage === armchairModelPhoto ? `${activeProduct.name} worn with rolled sleeves by a model in an armchair` : selectedImage === studioModelPhoto ? `${activeProduct.name} with a band collar, worn by a seated studio model` : selectedImage === onModelPhoto ? `${activeProduct.name} worn by a seated model` : selectedImage.includes("coral-bengal-stripe-model-garden") ? `${activeProduct.name} worn by model at an outdoor garden party` : activeProduct.name}
                     sizes="(max-width: 1023px) 100vw, 50vw"
                     className="block size-full object-cover"
