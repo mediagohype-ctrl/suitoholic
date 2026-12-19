@@ -7,10 +7,11 @@ type CatalogImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcS
   src: string;
   alt: string;
   sizes: string;
+  unoptimized?: boolean;
 };
 
-export default function CatalogImage({ src, alt, sizes, loading = "lazy", decoding = "async", onError, ...props }: CatalogImageProps) {
-  const canOptimize = src.startsWith("/") && !src.startsWith("//") && /\.(jpe?g|png|webp|avif)(\?|$)/i.test(src);
+export default function CatalogImage({ src, alt, sizes, unoptimized = false, loading = "lazy", decoding = "async", onError, ...props }: CatalogImageProps) {
+  const canOptimize = !unoptimized && src.startsWith("/") && !src.startsWith("//") && /\.(jpe?g|png|webp|avif)(\?|$)/i.test(src);
   const optimized = canOptimize ? getImageProps({ src, alt, width: 1200, height: 1200, sizes }).props : undefined;
 
   // eslint-disable-next-line @next/next/no-img-element
