@@ -1,6 +1,65 @@
 import { query } from "../db/pool.js";
 import { env } from "../config/env.js";
 
+export async function sendNewsletterEmails({ email, source }) {
+  const smtpUser = (process.env.SMTP_USER || "").trim();
+  const smtpPass = (process.env.SMTP_PASS || "").trim();
+  if (!smtpUser || !smtpPass) {
+    console.warn("[newsletter] SMTP_USER or SMTP_PASS missing");
+    return;
+  }
+  try {
+    const nodemailer = await import("nodemailer");
+    const smtpHost = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+    const smtpPort = Number(process.env.SMTP_PORT || 587);
+    const transporter = nodemailer.default.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    const fromAddress = (process.env.SMTP_FROM || `"Suitoholic" <${smtpUser}>`).trim();
+    const adminRecipient = (process.env.ADMIN_EMAIL || env.adminEmail || smtpUser).trim();
+
+    const results = await Promise.allSettled([
+      transporter.sendMail({
+        from: fromAddress,
+        to: email,
+        subject: "Welcome to Suitoholic — Newsletter Subscription Confirmed",
+        html: `
+          <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1C1B19; padding: 24px; background: #FAF8F5; border: 1px solid #E5E3DD;">
+            <h2 style="margin: 0 0 12px; letter-spacing: 0.06em;">SUITOHOLIC</h2>
+            <p style="font-family: sans-serif; font-size: 14px; line-height: 1.6;">
+              Thank you for subscribing to the Suitoholic Newsletter! You will now receive exclusive fabric drops, craftsmanship journals, and members-only offers directly in your inbox.
+            </p>
+          </div>
+        `,
+      }),
+      adminRecipient
+        ? transporter.sendMail({
+            from: fromAddress,
+            to: adminRecipient,
+            subject: `New Newsletter Subscriber: ${email}`,
+            text: `New subscriber joined the Suitoholic newsletter.\n\nEmail: ${email}\nSource: ${source || "footer"}`,
+          })
+        : Promise.resolve(),
+    ]);
+    for (const r of results) {
+      if (r.status === "rejected") {
+        console.error("[newsletter] sendMail rejected:", r.reason?.message || r.reason);
+      } else if (r.value?.messageId) {
+        console.log("[newsletter] Email sent:", r.value.messageId);
+      }
+    }
+  } catch (err) {
+    console.error("[newsletter] Failed to send email:", err?.message || err);
+  }
+}
+
 /**
  * Dispatches Low Stock Alerts via Email and/or WhatsApp.
  * Designed to be resilient: errors are captured and logged without breaking checkout/catalog operations.

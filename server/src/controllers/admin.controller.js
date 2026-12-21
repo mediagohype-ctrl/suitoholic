@@ -48,11 +48,14 @@ export async function deleteUser(req, res) {
 
 // ------------------------------------------------------------- newsletter
 
+import { sendNewsletterEmails } from "../services/notification.service.js";
+
 export async function subscribe(req, res) {
   await query("INSERT INTO subscribers (email, source) VALUES (lower($1), $2) ON CONFLICT (email) DO NOTHING", [
     req.body.email,
     req.body.source,
   ]);
+  void sendNewsletterEmails({ email: req.body.email, source: req.body.source });
   res.status(201).json({ ok: true });
 }
 

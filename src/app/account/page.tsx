@@ -446,24 +446,34 @@ export default function AccountPage() {
     }
   };
 
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const googleAuth = params.get("google_auth");
+      if (googleAuth) {
+        const base64 = googleAuth.replace(/-/g, "+").replace(/_/g, "/");
+        const decoded = JSON.parse(atob(base64));
+        if (decoded?.email) {
+          const profile: UserProfile = {
+            email: decoded.email,
+            name: decoded.name || "Google Patron",
+            firstName: decoded.firstName || "Google",
+            lastName: decoded.lastName || "",
+            phone: "",
+            isLoggedIn: true,
+          };
+          setUser(profile);
+          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(profile));
+          window.dispatchEvent(new Event("suitoholic_auth_change"));
+        }
+        window.history.replaceState({}, "", "/account");
+      }
+    } catch {}
+  }, []);
+
   const handleGoogleSignIn = () => {
     setSubmitting(true);
-    setTimeout(() => {
-      const profile: UserProfile = {
-        email: "patron.atelier@gmail.com",
-        name: "Google Patron",
-        firstName: "Google",
-        lastName: "Patron",
-        phone: "+91 98765 43210",
-        isLoggedIn: true,
-      };
-      setUser(profile);
-      try {
-        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(profile));
-        window.dispatchEvent(new Event("suitoholic_auth_change"));
-      } catch {}
-      setSubmitting(false);
-    }, 400);
+    window.location.href = "/api/auth/google";
   };
 
   const handleSignOut = () => {
