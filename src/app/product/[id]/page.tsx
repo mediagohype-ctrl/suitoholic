@@ -198,9 +198,7 @@ export default function ProductDetailPage() {
   const isCoralProduct = false;
   const studioModelPhoto = "";
   const armchairModelPhoto = "";
-  const matchingPortraitPrefixes: Partial<Record<string, string>> = {
-    "mustard-ochre-bengal-striped-twill-shirt": "mustard-ochre",
-  };
+  const matchingPortraitPrefixes: Partial<Record<string, string>> = {};
   const matchingPortraitPrefix = matchingPortraitPrefixes[activeProduct.slug];
   const referenceModelPhoto = isSageBengal
     ? "/products/suitoholic-sage-green-bengal-striped-twill-shirt-model.webp"
