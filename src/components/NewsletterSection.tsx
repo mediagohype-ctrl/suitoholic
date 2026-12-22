@@ -23,10 +23,15 @@ export default function NewsletterSection() {
     setLoading(true);
     setError(null);
     try {
-      await apiFetch("/newsletter", {
-        method:"POST",
-        body: { email: email.trim(), source:"newsletter_section" },
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), source: "newsletter_section" }),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Could not subscribe. Please try again.");
+      }
       setSubmitted(true);
       setTimeout(() => {
         setSubmitted(false);
