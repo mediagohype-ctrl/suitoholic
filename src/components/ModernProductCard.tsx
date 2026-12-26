@@ -205,7 +205,7 @@ export default function ModernProductCard({
   return (
     <div className="flex flex-col w-full">
       {/* Upper Rectangular Image Container - Full Column Width with 254:350 Aspect Ratio (or 508:350 for Wide Span) */}
-      <div className={`relative w-full ${imageAspect} rounded-[8px] overflow-hidden bg-store-canvas`}>
+      <div className={`relative w-full ${imageAspect} rounded-[22px] overflow-hidden bg-store-canvas`}>
         {/* Main Product Image Container */}
         <Link
           href={`/product/${product.slug}`}

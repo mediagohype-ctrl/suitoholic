@@ -62,7 +62,7 @@ export default function Home() {
       <section id="fabrics" className="w-full py-3 sm:py-4">
         <div className="relative w-full shadow-md">
           <Image
-            src="/banners/custom-fit-seven-steps-banner.png"
+            src="/banners/custom-fit-seven-steps-banner.jpg"
             alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
             width={1774}
             height={887}
