@@ -77,7 +77,35 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           <h1 className="sr-only">{c.allCategoryName}</h1>
           <ShopNatureHeroBanner />
         </>
-      ) : isStripedCollection || isHandcraftedCollection || isLinenCollection || collection?.id === "plain-formal-shirts" ? (
+      ) : isStripedCollection || collection?.id === "plain-formal-shirts" ? (
+        <section className="relative h-[100dvh] w-full overflow-hidden bg-[#514438]">
+          <picture className="absolute inset-0">
+            <source media="(orientation: portrait)" srcSet={isStripedCollection ? "/banners/striped-formal-shirts-portrait.webp" : "/banners/plain-formal-shirts-portrait.webp"} />
+            <img
+              src={collectionHeroImage}
+              alt={isStripedCollection ? "Two colleagues in navy and brown striped shirts walking down stone steps" : "Two colleagues in light blue and white formal shirts working at a laptop"}
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
+            />
+          </picture>
+          <Link
+            href="#collection-products"
+            aria-label={isStripedCollection ? "Shop striped formal shirts" : "Shop plain formal shirts"}
+            className={`group absolute inset-0 flex flex-col items-center px-4 text-center text-[#fff1df] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white ${isStripedCollection ? "pt-[max(6rem,15dvh)] landscape:pl-[60%] landscape:pt-[max(6rem,24dvh)]" : "pt-[max(6rem,20dvh)] landscape:pt-[max(6rem,21dvh)]"}`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 120 35" fill="none" stroke="currentColor" strokeWidth="1" className={`h-[clamp(1.5rem,6dvh,3.5rem)] w-auto drop-shadow-sm ${isStripedCollection ? "text-[#e5bd83]" : ""}`}>
+              <path d="M2 33 35 3c5-5 8-2 3 3L2 33M35 6c-13 1-15-8-8-4 14 7 24 0 37 12s25 18 41 11c6-2 10-2 13-1" />
+            </svg>
+            <h1 className={`font-serif-luxury mt-[2dvh] leading-tight italic drop-shadow-[0_1px_4px_#35291f] ${isStripedCollection ? "text-[clamp(1.6rem,3vw,3.25rem)]" : "text-[clamp(1.8rem,4.2vw,3.25rem)]"}`}>
+              {isStripedCollection ? <>Striped <span className="text-[#e5bd83]">Formal Shirts</span></> : currentCategoryName}
+            </h1>
+            <span aria-hidden="true" className={`my-[2dvh] h-px w-20 sm:w-28 ${isStripedCollection ? "bg-[#e5bd83]" : "bg-current"}`} />
+            <span className={`border bg-black/15 px-7 py-2.5 text-xs font-medium uppercase tracking-[0.2em] transition-colors group-hover:bg-black/40 sm:px-10 sm:text-sm ${isStripedCollection ? "border-[#e5bd83]" : "border-current"}`}>
+              Shop now <span aria-hidden="true">→</span>
+            </span>
+          </Link>
+        </section>
+      ) : isHandcraftedCollection || isLinenCollection ? (
         <section className="relative w-full h-[100dvh] overflow-hidden bg-[#211b16]">
           <h1 className="sr-only">{currentCategoryName}</h1>
           {!isHandcraftedCollection && (
@@ -89,14 +117,14 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           )}
           <Link
             href={showCustomFit ? "/custom-shirt" : "#collection-products"}
-            aria-label={isLinenCollection ? "Shop linen formal shirts" : isHandcraftedCollection ? (showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts") : isStripedCollection ? "Shop striped formal shirts" : "Shop plain formal shirts"}
+            aria-label={isLinenCollection ? "Shop linen formal shirts" : showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts"}
             className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={collectionHeroImage}
-              alt={isLinenCollection ? "Two models wearing pink and cream linen shirts in a garden lounge" : isHandcraftedCollection ? "Tailor hand-stitching a striped shirt in a showroom" : isStripedCollection ? "Two models in red and blue striped formal shirts in a showroom" : "Two models wearing blue and white formal shirts"}
-              className={`h-full w-full ${isHandcraftedCollection || isLinenCollection ? "object-cover object-center" : "object-contain"} ${collection?.id === "plain-formal-shirts" ? "p-[2vmin]" : ""}`}
+              alt={isLinenCollection ? "Two models wearing pink and cream linen shirts in a garden lounge" : "Tailor hand-stitching a striped shirt in a showroom"}
+              className="h-full w-full object-cover object-center"
               fetchPriority="high"
             />
             {isHandcraftedCollection && (

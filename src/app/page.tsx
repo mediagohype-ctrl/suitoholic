@@ -59,37 +59,47 @@ export default function Home() {
       <FeatureHighlightsBar />
 
       {/* Made-To-Measure Seven Simple Steps Banner */}
-      <section id="fabrics" className="w-full py-3 sm:py-4">
-        <div className="relative w-full shadow-md">
+      <section id="fabrics" className="grid h-screen w-full grid-rows-[minmax(0,1fr)] items-center bg-store-canvas">
+        <div className="relative w-full landscape:h-full">
           <Image
-            src="/banners/custom-fit-seven-steps-banner.jpg"
+            src="/banners/custom-fit-seven-steps-wide.webp"
             alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
-            width={1774}
-            height={887}
+            width={1817}
+            height={866}
             unoptimized
-            className="block h-auto w-full"
+            className="hidden h-full w-full mask-[linear-gradient(to_bottom,transparent_0.2%,black_2.6%,black_96%,transparent_99.8%)] landscape:block"
+            loading="lazy"
+            decoding="async"
+          />
+          <Image
+            src="/banners/custom-fit-seven-steps-v2.png"
+            alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
+            width={1510}
+            height={1041}
+            unoptimized
+            className="block h-auto w-full mask-[linear-gradient(to_bottom,transparent_0.2%,black_2.6%,black_92%,transparent_99.8%)] landscape:hidden"
             loading="lazy"
             decoding="async"
           />
           <Link
             href="/custom-shirt"
             aria-label="Start your custom fit"
-            className="absolute left-[11.8%] top-[63.5%] h-[7.8%] min-h-6 w-[30.3%] -translate-y-1/2 rounded-[1.3vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+            className="absolute left-[10.3%] top-[61.9%] h-[7.2%] min-h-6 w-[34.9%] rounded-full hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:left-[13.7%] landscape:top-[64.1%] landscape:h-[8.6%] landscape:w-[31.9%]"
           />
           <Link
             href="/shop?category=plain-formal-shirts"
             aria-label="Shop Plain Formal Shirts"
-            className="absolute top-[77.1%] bottom-[1.8%] left-[3.3%] w-[23%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+            className="absolute top-[75.8%] bottom-[8.3%] left-[3.1%] w-[23.4%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[5.8%] landscape:w-[21.7%]"
           />
           <Link
             href="/shop?category=stripe-cotton-shirts"
             aria-label="Shop Striped Shirts"
-            className="absolute top-[77.1%] bottom-[1.8%] left-[27.5%] w-[22%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+            className="absolute top-[75.8%] bottom-[8.3%] left-[27.3%] w-[22.8%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[28.2%] landscape:w-[21.5%]"
           />
           <Link
             href="/shop?category=executive-linen-shirts"
             aria-label="Shop Linen Shirts"
-            className="absolute top-[77.1%] bottom-[1.8%] left-[50.6%] w-[22%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A]"
+            className="absolute top-[75.8%] bottom-[8.3%] left-[50.5%] w-[22.5%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[50.3%] landscape:w-[21.5%]"
           />
         </div>
       </section>
