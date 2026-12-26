@@ -184,7 +184,7 @@ export default function Footer() {
               <div className="space-y-2">
                 <h3 className="text-sm sm:text-base font-bold text-[#000000] tracking-tight flex items-center gap-1.5">
                   <MapPin size={15} className="text-[#000000] shrink-0" />
-                  <span>{c.addressLabel || "Location"}</span>
+                  <span>Location for Offline Store</span>
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#14110E] font-medium leading-relaxed whitespace-pre-line">
                   {c.address}

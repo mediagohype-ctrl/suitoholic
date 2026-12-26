@@ -8,14 +8,31 @@ import type { CategoryShowcaseItem } from "@/content/sections/categoriesShowcase
 
 export default function CategoriesRotatingShowcase() {
   const c = useContent("categoriesShowcase");
-  const categoriesData: CategoryShowcaseItem[] = useMemo(() => {
-    return ((c.items as CategoryShowcaseItem[]) ?? []).filter(
-      (item) =>
-        !item.title?.toLowerCase().includes("ceremonial") &&
-        !item.href?.toLowerCase().includes("ceremonial") &&
-        !item.image?.toLowerCase().includes("ceremonial")
-    );
-  }, [c.items]);
+  const categoriesData: CategoryShowcaseItem[] = useMemo(
+    () => [
+      {
+        title: "PLAIN FORMAL SHIRTS",
+        image: "/categories/plain-shirts.jpg",
+        href: "/shop?category=plain-formal-shirts",
+      },
+      {
+        title: "STRIPE COTTON SHIRTS",
+        image: "/categories/stripe-shirts.jpg",
+        href: "/shop?category=stripe-cotton-shirts",
+      },
+      {
+        title: "EXECUTIVE LINEN SHIRTS",
+        image: "/categories/linen-shirts.jpg",
+        href: "/shop?category=executive-linen-shirts",
+      },
+      {
+        title: "HANDCRAFTED SHIRTS",
+        image: "/categories/plain-shirts.jpg",
+        href: "/shop?category=handcrafted-shirts",
+      },
+    ],
+    []
+  );
   const total = categoriesData.length;
 
   const [rawActiveIndex, setActiveIndex] = useState(() => Number(c.defaultActiveIndex) || 0); // Default to CO-ORD SETS matching reference
