@@ -106,7 +106,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           </Link>
         </section>
       ) : (
-        <section className="relative h-[55vh] min-h-[360px] w-full overflow-hidden bg-[#e7e7e4] sm:h-[65vh] lg:h-[70vh]">
+        <section className="relative h-[100dvh] w-full overflow-hidden bg-[#e7e7e4]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={collectionHeroImage}

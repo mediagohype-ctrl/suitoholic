@@ -204,7 +204,7 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
 
           {/* Desktop Navigation Links (Center) */}
           <nav className={`hidden lg:flex items-center space-x-9 font-sans text-[11px] tracking-[0.2em] uppercase ${useBoldDesktopNav ? "font-bold" : "font-semibold"}`}>
-            {c.navLinks.map((link, i) => {
+            {c.navLinks.filter((link) => !link.href?.includes("custom") && !link.label?.toLowerCase().includes("custom")).map((link, i) => {
               const isShop = link.href ==="/shop" || link.label.toLowerCase() ==="shop";
               const active = isActive(link.href);
 
@@ -283,15 +283,6 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
                               </li>
                             ))}
                           </ul>
-                          <div className="mt-auto pt-5">
-                            <Link
-                              href="/custom-shirt"
-                              onClick={closeShopMenu}
-                              className="flex items-center gap-4 border-t border-black/10 py-4 font-bold hover:text-[#765737]"
-                            >
-                              Custom Fit <ArrowRight size={20} aria-hidden="true" />
-                            </Link>
-                          </div>
                         </nav>
                         <ShopCollectionsOverview onSelect={closeShopMenu} />
                       </div>
