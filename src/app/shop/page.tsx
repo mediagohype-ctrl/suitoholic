@@ -66,8 +66,9 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
   const heroCollectionId = isStripedCollection ? "stripe-cotton-shirts" : isLinenCollection ? "executive-linen-shirts" : selectedCategory;
   const heroCollection = shopCollections.find(({ id }) => id === heroCollectionId);
   const bannerMedia = useBannerMedia();
-  const collectionHeroImage = bannerMedia(`shop-${selectedCategory}`,
-    heroCollection?.heroImage || legacyCategory?.bgImage || legacyCategory?.image || "/banners/shop_hero_banner_hd.jpg");
+  const collectionHeroImage =
+    heroCollection?.heroImage ||
+    bannerMedia(`shop-${selectedCategory}`, legacyCategory?.bgImage || legacyCategory?.image || "/banners/shop_hero_banner_hd.jpg");
 
   return (
     <main className="relative flex-1 pb-12 sm:pb-20">
