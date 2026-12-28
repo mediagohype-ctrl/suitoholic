@@ -13,11 +13,12 @@ import { getShopCollectionId, shopCategoryHref, shopCollections } from "@/data/s
 
 function ShopContent() {
   const selectedCategory = useSearchParams().get("category") || "all";
-  const isDarkHero = selectedCategory === "executive-linen-shirts" || selectedCategory === "linen_collection" || selectedCategory === "stripe-cotton-shirts" || selectedCategory === "formal_stripes" || selectedCategory === "plain-formal-shirts" || selectedCategory === "handcrafted-shirts";
+  const isLinenCollection = selectedCategory === "executive-linen-shirts" || selectedCategory === "linen_collection";
+  const isDarkHero = selectedCategory === "stripe-cotton-shirts" || selectedCategory === "formal_stripes" || selectedCategory === "plain-formal-shirts" || selectedCategory === "handcrafted-shirts";
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-store-canvas text-black antialiased selection:bg-black selection:text-white">
-      <Header activeTab="shop" forceSolid navTheme={isDarkHero && selectedCategory !== "executive-linen-shirts" && selectedCategory !== "linen_collection" ? "white" : "dark"} />
+      <Header activeTab="shop" forceSolid navTheme={isLinenCollection ? "black" : isDarkHero ? "white" : "dark"} />
       <ShopCatalog key={selectedCategory} selectedCategory={selectedCategory} />
       <CommonAtelierShowcase />
       <Footer />
@@ -84,7 +85,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             <img
               src={collectionHeroImage}
               alt={isStripedCollection ? "Two colleagues in navy and brown striped shirts walking down stone steps" : "Two colleagues in light blue and white formal shirts working at a laptop"}
-              className="h-full w-full object-cover object-center"
+              className={`h-full w-full object-cover object-center${isStripedCollection ? " landscape:object-top" : ""}`}
               fetchPriority="high"
             />
           </picture>
@@ -96,7 +97,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             <svg aria-hidden="true" viewBox="0 0 120 35" fill="none" stroke="currentColor" strokeWidth="1" className={`h-[clamp(1.5rem,6dvh,3.5rem)] w-auto drop-shadow-sm ${isStripedCollection ? "text-[#e5bd83]" : ""}`}>
               <path d="M2 33 35 3c5-5 8-2 3 3L2 33M35 6c-13 1-15-8-8-4 14 7 24 0 37 12s25 18 41 11c6-2 10-2 13-1" />
             </svg>
-            <h1 className={`font-serif-luxury mt-[2dvh] leading-tight italic drop-shadow-[0_1px_4px_#35291f] ${isStripedCollection ? "text-[clamp(1.6rem,3vw,3.25rem)]" : "text-[clamp(1.8rem,4.2vw,3.25rem)]"}`}>
+            <h1 className={`font-serif-luxury mt-[2dvh] leading-tight italic drop-shadow-[0_1px_4px_#35291f] ${isStripedCollection ? "text-[clamp(1.6rem,3vw,3.25rem)]" : "text-[clamp(1.8rem,4.2vw,3.25rem)] text-white"}`}>
               {isStripedCollection ? <>Striped <span className="text-[#e5bd83]">Formal Shirts</span></> : currentCategoryName}
             </h1>
             <span aria-hidden="true" className={`my-[2dvh] h-px w-20 sm:w-28 ${isStripedCollection ? "bg-[#e5bd83]" : "bg-current"}`} />
@@ -108,13 +109,11 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
       ) : isHandcraftedCollection || isLinenCollection ? (
         <section className="relative w-full h-[100dvh] overflow-hidden bg-[#211b16]">
           <h1 className="sr-only">{currentCategoryName}</h1>
-          {!isHandcraftedCollection && (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 scale-110 bg-cover bg-center opacity-65 blur-xl"
-              style={{ backgroundImage: `url(${collectionHeroImage})` }}
-            />
-          )}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 scale-110 bg-cover bg-center opacity-65 blur-xl ${isHandcraftedCollection ? "landscape:hidden" : ""}`}
+            style={{ backgroundImage: `url(${collectionHeroImage})` }}
+          />
           <Link
             href={showCustomFit ? "/custom-shirt" : "#collection-products"}
             aria-label={isLinenCollection ? "Shop linen formal shirts" : showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts"}
@@ -123,8 +122,10 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={collectionHeroImage}
-              alt={isLinenCollection ? "Two models wearing pink and cream linen shirts in a garden lounge" : "Tailor hand-stitching a striped shirt in a showroom"}
-              className="h-full w-full object-cover object-center"
+              alt={isLinenCollection ? "Executive Linen Shirts, with a model in a cream linen shirt seated under a desert canopy" : "Premium Hand-Stitched Shirts, with a close-up of the stitching on a brown shirt collar"}
+              className={isHandcraftedCollection
+                ? "h-full w-full object-contain landscape:absolute landscape:right-0 landscape:min-w-[min(1250px,150vw)] landscape:object-cover landscape:object-right-top"
+                : "h-full w-full object-contain landscape:object-cover landscape:object-top"}
               fetchPriority="high"
             />
             {isHandcraftedCollection && (

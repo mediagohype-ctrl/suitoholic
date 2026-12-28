@@ -22,7 +22,7 @@ interface HeaderProps {
   /** Force solid opaque background (essential when pages have dark hero banners) */
   forceSolid?: boolean;
   /** Theme for navbar links/icons: "dark" (default) or "white" */
-  navTheme?: "dark" | "white";
+  navTheme?: "dark" | "black" | "white";
 }
 
 const TAB_PATHS: Record<string, string> = {
@@ -142,7 +142,7 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
   const useBoldDesktopNav = activePath === TAB_PATHS["custom-fit"] || activePath === TAB_PATHS.about;
   const inactiveDesktopLinkColor = isLightText 
     ? "text-white/80 hover:text-white" 
-    : (useBoldDesktopNav ? "text-neutral-900" : "text-[#666666]");
+    : navTheme === "black" ? "text-black" : (useBoldDesktopNav ? "text-neutral-900" : "text-[#666666]");
   const isActive = (href: string) =>
     !href.includes("#") && href !=="/" && (activePath === href || activePath.startsWith(`${href}/`));
 
