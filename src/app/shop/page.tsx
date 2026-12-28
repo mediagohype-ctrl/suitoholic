@@ -17,7 +17,7 @@ function ShopContent() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-store-canvas text-black antialiased selection:bg-black selection:text-white">
-      <Header activeTab="shop" forceSolid navTheme={isDarkHero ? "white" : "dark"} />
+      <Header activeTab="shop" forceSolid navTheme={isDarkHero && selectedCategory !== "executive-linen-shirts" && selectedCategory !== "linen_collection" ? "white" : "dark"} />
       <ShopCatalog key={selectedCategory} selectedCategory={selectedCategory} />
       <CommonAtelierShowcase />
       <Footer />
