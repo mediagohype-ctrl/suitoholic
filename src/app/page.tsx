@@ -62,7 +62,7 @@ export default function Home() {
       <section id="fabrics" className="grid h-screen w-full grid-rows-[minmax(0,1fr)] items-center bg-store-canvas">
         <div className="relative w-full landscape:h-full">
           <Image
-            src="/banners/custom-fit-seven-steps-banner.jpg?v=8"
+            src="/banners/custom-fit-seven-steps-banner.jpg?v=9"
             alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
             width={1817}
             height={866}
