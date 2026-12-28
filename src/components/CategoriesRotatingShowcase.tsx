@@ -12,22 +12,22 @@ export default function CategoriesRotatingShowcase() {
     () => [
       {
         title: "PLAIN FORMAL SHIRTS",
-        image: "/categories/plain-shirts.jpg",
+        image: "/categories/plain-shirts-showcase.webp",
         href: "/shop?category=plain-formal-shirts",
       },
       {
         title: "STRIPE COTTON SHIRTS",
-        image: "/categories/stripe-shirts.jpg",
+        image: "/categories/stripe-shirts-showcase.webp",
         href: "/shop?category=stripe-cotton-shirts",
       },
       {
         title: "EXECUTIVE LINEN SHIRTS",
-        image: "/categories/linen-shirts.jpg",
+        image: "/categories/linen-shirts-showcase.webp",
         href: "/shop?category=executive-linen-shirts",
       },
       {
         title: "HANDCRAFTED SHIRTS",
-        image: "/categories/plain-shirts.jpg",
+        image: "/categories/hand-stitched-shirts-showcase.webp",
         href: "/shop?category=handcrafted-shirts",
       },
     ],
@@ -97,7 +97,7 @@ export default function CategoriesRotatingShowcase() {
 
   return (
     <section 
-      className="w-full py-8 sm:py-12 lg:py-14 px-4 sm:px-8 lg:px-12 max-w-[1720px] mx-auto relative overflow-hidden"
+      className="w-full py-8 sm:py-12 lg:py-14 px-3 sm:px-6 lg:px-8 max-w-[1840px] mx-auto relative overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -111,7 +111,7 @@ export default function CategoriesRotatingShowcase() {
       </div>
 
       {/* 3D Coverflow Revolving Carousel Stage */}
-      <div className="relative w-full h-[260px] sm:h-[340px] md:h-[380px] lg:h-[420px] flex items-center justify-center [perspective:1400px]">
+      <div className="relative w-full h-[280px] sm:h-[370px] md:h-[410px] lg:h-[460px] xl:h-[490px] flex items-center justify-center [perspective:1400px]">
         
         {/* Anti-Clockwise Left Button */}
         <button
@@ -157,12 +157,12 @@ export default function CategoriesRotatingShowcase() {
               opacity = 1;
               pointerEvents ="auto";
             } else if (isLeft) {
-              transformStyle ="translate3d(-76%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(-70%, 0, 0px) scale(0.85) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
             } else if (isRight) {
-              transformStyle ="translate3d(76%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(70%, 0, 0px) scale(0.85) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
@@ -187,80 +187,16 @@ export default function CategoriesRotatingShowcase() {
                   opacity,
                   pointerEvents,
                 }}
-                className={`absolute w-[280px] sm:w-[380px] md:w-[460px] lg:w-[520px] h-[210px] sm:h-[280px] md:h-[320px] lg:h-[360px] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 ease-out shadow-xl ${
-                  isCenter ?"border border-white/40 shadow-2xl" :"brightness-90 hover:brightness-100"
-                }`}
+                className="absolute aspect-[1153/743] w-[min(320px,85%)] sm:w-[430px] md:w-[510px] lg:w-[590px] xl:w-[630px] rounded-[9.2%/14.6%] overflow-hidden cursor-pointer transition-all duration-500 ease-out shadow-xl"
               >
-                <Link href={category.href ||"/shop"} className="block w-full h-full relative group">
-                  {/* Background Luxury Category Image */}
+                <Link href={category.href || "/shop"} className="block h-full">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={
-                      category.title?.toLowerCase().includes("stripe")
-                        ? "/categories/stripe-shirts.jpg"
-                        : category.title?.toLowerCase().includes("plain")
-                          ? "/categories/plain-shirts.jpg"
-                          : category.title?.toLowerCase().includes("linen")
-                            ? "/categories/linen-shirts.jpg"
-                            : category.image
-                    }
+                    src={category.image}
                     alt={category.title}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="block h-full w-full"
                     loading="lazy"
                   />
-
-                  {/* Gradient Shadow Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/85" />
-
-                  {/* Category Title Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex flex-col items-center text-center">
-                    <div className="mb-2 text-[#F0B949] drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                      {category.title?.toLowerCase().includes("linen") ? (
-                        <svg
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={isCenter ? "w-8 h-8 sm:w-9 sm:h-9" : "w-6 h-6 sm:w-7 sm:h-7"}
-                        >
-                          <path d="M7 25C7 15 14 7 25 6c-1 11-9 18-18 19Z" />
-                          <path d="M6 26L21 11" />
-                          <path d="M12 20h5M15 17v-5M17 15h4" />
-                        </svg>
-                      ) : (
-                        <svg
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={isCenter ? "w-8 h-8 sm:w-9 sm:h-9" : "w-6 h-6 sm:w-7 sm:h-7"}
-                        >
-                          <path d="M11 5l5 3 5-3 5 3 2 10-4 1v9H8v-9l-4-1 2-10 5-3Z" />
-                          <path d="M11 5l2.5 4.5L16 8l2.5 1.5L21 5" />
-                          <path d="M16 8v20" />
-                          <path d="M8 12v7M24 12v7" />
-                        </svg>
-                      )}
-                    </div>
-                    <h3
-                      className={`font-serif-luxury text-white tracking-[0.16em] uppercase font-normal drop-shadow-md transition-all ${
-                        isCenter
-                          ? "text-xl sm:text-2xl lg:text-[28px]"
-                          : "text-base sm:text-lg lg:text-xl opacity-95"
-                      }`}
-                    >
-                      {category.title}
-                    </h3>
-                    <div className="mt-2.5 flex items-center justify-center gap-2 w-40 sm:w-48">
-                      <span className="h-[1.5px] flex-1 bg-gradient-to-r from-transparent to-[#F0B949]" />
-                      <span className="w-2 h-2 rotate-45 bg-[#F0B949]" />
-                      <span className="h-[1.5px] flex-1 bg-gradient-to-l from-transparent to-[#F0B949]" />
-                    </div>
-                  </div>
                 </Link>
               </div>
             );

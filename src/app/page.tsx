@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HeroVideoBanner from "@/components/HeroVideoBanner";
 import FeatureHighlightsBar from "@/components/FeatureHighlightsBar";
+import MadeToMeasureBanner from "@/components/MadeToMeasureBanner";
 import ModernCollectionSection from "@/components/ModernCollectionSection";
 import CategoriesRotatingShowcase from "@/components/CategoriesRotatingShowcase";
 import AtelierEditorialBanner from "@/components/AtelierEditorialBanner";
@@ -21,12 +22,7 @@ import { getShopCollectionId, shopCollections } from "@/data/shopCollections";
 
 const linenCollection = shopCollections.find(({ id }) => id === "executive-linen-shirts");
 
-const Divider = ({ wide = false }: { wide?: boolean }) =>
-  wide ? (
-    <div className="w-full my-4 sm:my-6 lg:my-8">
-      <div className="w-full h-[1px] bg-[#E5E3DD]" />
-    </div>
-  ) : (
+const Divider = () => (
     <div className="w-full max-w-[1720px] mx-auto px-3.5 sm:px-6 lg:px-10 xl:px-12 my-4 sm:my-6 lg:my-8">
       <div className="w-full h-[1px] bg-[#E5E3DD]" />
     </div>
@@ -58,54 +54,7 @@ export default function Home() {
       {/* Feature Highlights Bar (Custom Fit | Premium Fabrics | Perfect Details | Easy Returns) */}
       <FeatureHighlightsBar />
 
-      {/* Made-To-Measure Seven Simple Steps Banner */}
-      <section id="fabrics" className="grid h-screen w-full grid-rows-[minmax(0,1fr)] items-center bg-store-canvas">
-        <div className="relative w-full landscape:h-full">
-          <Image
-            src="/banners/custom-fit-seven-steps-banner.jpg?v=9"
-            alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
-            width={1817}
-            height={866}
-            unoptimized
-            className="hidden h-full w-full landscape:block"
-            loading="lazy"
-            decoding="async"
-          />
-          <Image
-            src="/banners/custom-fit-seven-steps-v2.png"
-            alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
-            width={1510}
-            height={1041}
-            unoptimized
-            className="block h-auto w-full mask-[linear-gradient(to_bottom,transparent_0.2%,black_2.6%,black_92%,transparent_99.8%)] landscape:hidden"
-            loading="lazy"
-            decoding="async"
-          />
-          <Link
-            href="/custom-shirt"
-            aria-label="Start your custom fit"
-            className="absolute left-[10.3%] top-[61.9%] h-[7.2%] min-h-6 w-[34.9%] rounded-full hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:left-[13.7%] landscape:top-[64.1%] landscape:h-[8.6%] landscape:w-[31.9%]"
-          />
-          <Link
-            href="/shop?category=plain-formal-shirts"
-            aria-label="Shop Plain Formal Shirts"
-            className="absolute top-[75.8%] bottom-[8.3%] left-[3.1%] w-[23.4%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[5.8%] landscape:w-[21.7%]"
-          />
-          <Link
-            href="/shop?category=stripe-cotton-shirts"
-            aria-label="Shop Striped Shirts"
-            className="absolute top-[75.8%] bottom-[8.3%] left-[27.3%] w-[22.8%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[28.2%] landscape:w-[21.5%]"
-          />
-          <Link
-            href="/shop?category=executive-linen-shirts"
-            aria-label="Shop Linen Shirts"
-            className="absolute top-[75.8%] bottom-[8.3%] left-[50.5%] w-[22.5%] rounded-[1.4vw] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62091A] landscape:top-[77.9%] landscape:bottom-[4%] landscape:left-[50.3%] landscape:w-[21.5%]"
-          />
-        </div>
-      </section>
-
-      {/* Horizontal Divider */}
-      <Divider wide />
+      <MadeToMeasureBanner />
 
       {/* ========================================================================= */}
       {/* 5 BESPOKE CLOTHING SHOWCASE SECTIONS (WITH 3D REVOLVING & ATELIER BANNER) */}
