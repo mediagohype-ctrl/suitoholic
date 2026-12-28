@@ -62,12 +62,12 @@ export default function Home() {
       <section id="fabrics" className="grid h-screen w-full grid-rows-[minmax(0,1fr)] items-center bg-store-canvas">
         <div className="relative w-full landscape:h-full">
           <Image
-            src="/banners/custom-fit-seven-steps-wide.webp"
+            src="/banners/custom-fit-seven-steps-banner.jpg?v=8"
             alt="Made-to-Measure: Your Body, Your Fit in Just Seven Simple Steps"
             width={1817}
             height={866}
             unoptimized
-            className="hidden h-full w-full mask-[linear-gradient(to_bottom,transparent_0.2%,black_2.6%,black_96%,transparent_99.8%)] landscape:block"
+            className="hidden h-full w-full landscape:block"
             loading="lazy"
             decoding="async"
           />
