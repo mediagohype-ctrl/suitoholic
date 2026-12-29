@@ -17,7 +17,7 @@ import { saveLastOrder } from "@/lib/orders";
 import type { Order } from "@/lib/types";
 
 const inputClass =
-  "w-full bg-[#F5F4F0] border border-[#E5E3DD] rounded-xl px-4 py-3 text-sm text-black focus:outline-none focus:border-black placeholder:text-[#999999]";
+  "w-full bg-white border border-[#D4D4D4] rounded-none px-4 py-3 text-sm text-black focus:outline-none focus:border-black placeholder:text-[#999999]";
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
