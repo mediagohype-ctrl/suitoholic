@@ -5,9 +5,12 @@ import { readBrowserJson } from "@/lib/browser-storage";
 import { useIsClient } from "@/lib/useIsClient";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import SignOutButton from "@/components/SignOutButton";
+import { ACCOUNT_LINK_GROUPS } from "@/data/accountLinks";
 import {
   User,
   ArrowRight,
+  ArrowLeft,
   Package,
   Calendar,
   CheckCircle2,
@@ -125,6 +128,7 @@ export default function AccountPage() {
   const user = updatedUser === undefined ? (storedUser?.isLoggedIn ? storedUser : null) : updatedUser;
   const [submitting, setSubmitting] = useState(false);
   const tabParam = useSearchParams()?.get("tab");
+  const profileDetails = tabParam === "profile";
   const activeTab = tabParam === "orders" || tabParam === "addresses" || tabParam === "wishlist" ? tabParam : "profile";
 
   // Saved Addresses State
@@ -185,9 +189,7 @@ export default function AccountPage() {
   const [forgotSent, setForgotSent] = useState(false);
 
   // Edit Profile Form State
-  const [editFirstName, setEditFirstName] = useState("");
-  const [editLastName, setEditLastName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
+  const [editFullName, setEditFullName] = useState("");
   const [editPhone, setEditPhone] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
@@ -213,9 +215,7 @@ export default function AccountPage() {
     setPreviousUser(user);
     if (user) {
       const [firstName = "", ...lastNames] = (user.name || "").split(" ");
-      setEditFirstName(user.firstName || firstName);
-      setEditLastName(user.lastName || lastNames.join(" "));
-      setEditEmail(user.email || "");
+      setEditFullName([user.firstName || firstName, user.lastName || lastNames.join(" ")].filter(Boolean).join(" "));
       setEditPhone(user.phone || "");
     }
   }
@@ -499,24 +499,25 @@ export default function AccountPage() {
     setProfileError(null);
     setProfileNotice(null);
 
-    if (!editFirstName.trim() || !editLastName.trim()) {
+    const [firstName, ...lastNames] = editFullName.trim().split(/\s+/);
+    const lastName = lastNames.join(" ");
+    if (!firstName || !lastName) {
       setProfileError("First name and last name are required.");
       return;
     }
-    if (!editEmail.trim()) {
+    if (!user?.email) {
       setProfileError("Valid email address is required.");
       return;
     }
 
     setSavingProfile(true);
     setTimeout(() => {
-      const updatedFullName = `${editFirstName.trim()} ${editLastName.trim()}`;
+      const updatedFullName = `${firstName} ${lastName}`;
       const updatedProfile: UserProfile = {
-        ...user!,
+        ...user,
         name: updatedFullName,
-        firstName: editFirstName.trim(),
-        lastName: editLastName.trim(),
-        email: editEmail.trim(),
+        firstName,
+        lastName,
         phone: editPhone.trim(),
       };
 
@@ -967,12 +968,53 @@ export default function AccountPage() {
   // STATE 2: AUTHENTICATED -> Full Atelier Client Concierge Dashboard
   // (With Orders, Wishlist, and Edit Profile & Change Password Tabs)
   // --------------------------------------------------------------------------
+  if (!tabParam) {
+    return (
+      <div className="flex min-h-screen flex-col bg-store-canvas text-[#211b16]">
+        <Header forceSolid />
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-32 pb-16 sm:px-8 sm:pt-36">
+          <h1 className="font-serif-luxury text-3xl font-bold uppercase tracking-wide sm:text-4xl">My Account</h1>
+          <div className="mt-7 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#57483b]">Welcome to Suitoholic</p>
+            <p className="font-serif-luxury text-2xl font-bold">Hello, {user.firstName?.trim() || user.name.trim().split(/\s+/)[0]}</p>
+            <Link href="/account?tab=profile" className="mt-2 inline-flex rounded-full border border-[#b49a78] bg-[#f6ebdc] px-5 py-2.5 text-sm font-semibold hover:bg-[#ead9c1]">
+              Manage Account
+            </Link>
+          </div>
+          <nav aria-label="My account links" className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {ACCOUNT_LINK_GROUPS.map(({ title, links }) => (
+              <section key={title}>
+                <h2 className="font-serif-luxury text-base font-bold uppercase tracking-wide sm:text-lg">{title}</h2>
+                <ul className="mt-3 list-disc space-y-2.5 pl-5 text-sm text-[#57483b] marker:text-[#8c7355] sm:text-base">
+                  {links.map(([label, href]) => (
+                    <li key={label}><Link href={href} className="hover:text-black hover:underline">{label}</Link></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </nav>
+          <SignOutButton onSignOut={handleSignOut} className="mt-9 flex w-full items-center justify-between border-t border-[#b49a78]/55 py-4 text-sm font-semibold text-red-800 hover:underline">
+            Sign Out <LogOut size={17} aria-hidden="true" />
+          </SignOutButton>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-hidden selection:bg-black selection:text-white">
       <Header forceSolid />
 
       <main className="relative z-10 flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 pt-32 sm:pt-36 pb-16">
         
+        {profileDetails ? (
+          <div className="mx-auto mb-10 max-w-4xl">
+            <h1 className="font-serif-luxury text-3xl font-bold uppercase tracking-wide sm:text-4xl">My Account</h1>
+            <Link href="/account" className="mt-5 inline-flex items-center gap-2 text-sm text-[#57483b] hover:underline"><ArrowLeft size={16} /> Back to account</Link>
+            <h2 className="mt-8 flex items-center gap-2 font-serif-luxury text-xl font-bold uppercase tracking-wide"><Settings size={19} /> Profile &amp; Settings</h2>
+          </div>
+        ) : <>
         {/* Top Profile Header Card */}
         <div className="bg-white border border-[#E5E3DD] rounded-[16px] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-6">
           <div className="flex items-center gap-4">
@@ -992,13 +1034,12 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <button
-            onClick={handleSignOut}
+          <SignOutButton onSignOut={handleSignOut}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] border border-[#E5E3DD] hover:border-black hover:bg-[#FAF9F6] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
           >
             <LogOut size={14} />
             <span>Sign Out</span>
-          </button>
+          </SignOutButton>
         </div>
 
         {/* 4 Main Navigation Tabs Bar (Matching Flipkart Marked Sections) */}
@@ -1064,6 +1105,7 @@ export default function AccountPage() {
             </span>
           </button>
         </div>
+        </>}
 
         {/* ======================================================== */}
         {/* TAB 1: ORDERS & COMMISSIONS                              */}
@@ -1622,10 +1664,10 @@ export default function AccountPage() {
         {/* TAB 3: EDIT PROFILE & CHANGE PASSWORD                    */}
         {/* ======================================================== */}
         {activeTab === "profile" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div className="mx-auto max-w-4xl space-y-8">
             
-            {/* Left Column: Personal Information Form */}
-            <div className="lg:col-span-6 bg-white border border-[#E5E3DD] rounded-[16px] p-6 sm:p-8 shadow-xs space-y-6">
+            {/* Left Column: Profile Details Form */}
+            <div className="rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-5 shadow-xs sm:p-8 space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-[#F0ECE1]">
                 <div className="w-10 h-10 rounded-full bg-[#FAF8F5] border border-[#E5E3DD] flex items-center justify-center text-black">
                   <User size={18} />
@@ -1634,7 +1676,6 @@ export default function AccountPage() {
                   <h3 className="font-serif-luxury text-lg font-bold uppercase tracking-tight text-black">
                     Personal Information
                   </h3>
-                  <p className="text-xs text-[#666666]">Update your bespoke account details</p>
                 </div>
               </div>
 
@@ -1653,56 +1694,35 @@ export default function AccountPage() {
               )}
 
               <form onSubmit={handleSaveProfile} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
-                      First Name
-                    </label>
-                    <input
-                      type="text"
-                      value={editFirstName}
-                      onChange={(e) => setEditFirstName(e.target.value)}
-                      required
-                      className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
-                      Last Name
-                    </label>
-                    <input
-                      type="text"
-                      value={editLastName}
-                      onChange={(e) => setEditLastName(e.target.value)}
-                      required
-                      className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors"
-                    />
-                  </div>
+                <div>
+                  <label htmlFor="profile-full-name" className="block text-[11px] font-bold uppercase tracking-wider text-[#57483b] mb-2">Full Name</label>
+                  <input id="profile-full-name" autoComplete="name" value={editFullName} onChange={(event) => setEditFullName(event.target.value)} required
+                    className="w-full rounded-lg border border-[#c8b395] bg-[#fff8ee] px-4 py-3.5 text-sm focus-visible:outline-2 focus-visible:outline-black" />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                  <label htmlFor="profile-email" className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                     Email Address
                   </label>
                   <input
-                    type="email"
-                    value={editEmail}
-                    onChange={(e) => setEditEmail(e.target.value)}
-                    required
-                    className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors"
+                    id="profile-email" type="email"
+                    value={user.email}
+                    readOnly
+                    className="w-full bg-[#fff8ee] border border-[#c8b395] focus:border-black rounded-lg px-4 py-3.5 text-sm text-black focus:outline-none transition-colors"
                   />
+                  <p className="mt-1 text-xs text-[#57483b]">Email cannot be changed.</p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                  <label htmlFor="profile-phone" className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                     Phone Number
                   </label>
                   <input
-                    type="tel"
+                    id="profile-phone" type="tel"
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors"
+                    className="w-full bg-[#fff8ee] border border-[#c8b395] focus:border-black rounded-lg px-4 py-3.5 text-sm text-black focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -1710,25 +1730,24 @@ export default function AccountPage() {
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full py-3 bg-black hover:bg-neutral-800 text-white rounded-[8px] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 bg-black hover:bg-neutral-800 text-white rounded-[8px] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   >
-                    {savingProfile ? "Saving Profile..." : "Save Profile Details"}
+                    {savingProfile ? "Saving Profile..." : "Update Profile"}
                   </button>
                 </div>
               </form>
             </div>
 
-            {/* Right Column: Change Password Form */}
-            <div className="lg:col-span-6 bg-white border border-[#E5E3DD] rounded-[16px] p-6 sm:p-8 shadow-xs space-y-6">
+            <Link href="/saved-addresses" className="inline-block text-sm font-semibold underline underline-offset-4">Manage saved addresses</Link>
+            <div id="account-security" className="scroll-mt-32 rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-5 shadow-xs sm:p-8 space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-[#F0ECE1]">
                 <div className="w-10 h-10 rounded-full bg-[#FAF8F5] border border-[#E5E3DD] flex items-center justify-center text-black">
                   <KeyRound size={18} />
                 </div>
                 <div>
                   <h3 className="font-serif-luxury text-lg font-bold uppercase tracking-tight text-black">
-                    Security &amp; Change Password
+                    Change Password
                   </h3>
-                  <p className="text-xs text-[#666666]">Update your account login password</p>
                 </div>
               </div>
 
@@ -1750,17 +1769,17 @@ export default function AccountPage() {
                 {/* Current Password (if already has password) */}
                 {user.password && (
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                    <label htmlFor="profile-current-password" className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                       Current Password
                     </label>
                     <div className="relative">
                       <input
-                        type={showCurrentPassword ? "text" : "password"}
+                        id="profile-current-password" type={showCurrentPassword ? "text" : "password"}
                         value={currentPasswordInput}
                         onChange={(e) => setCurrentPasswordInput(e.target.value)}
                         placeholder="Enter current password"
                         required
-                        className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors pr-10"
+                        className="w-full bg-[#fff8ee] border border-[#c8b395] focus:border-black rounded-lg px-4 py-3.5 text-sm text-black focus:outline-none transition-colors pr-10"
                       />
                       <button
                         type="button"
@@ -1775,18 +1794,18 @@ export default function AccountPage() {
 
                 {/* New Password */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                  <label htmlFor="profile-new-password" className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                     New Password
                   </label>
                   <div className="relative">
                     <input
-                      type={showNewPassword ? "text" : "password"}
+                      id="profile-new-password" type={showNewPassword ? "text" : "password"}
                       value={newPasswordInput}
                       onChange={(e) => setNewPasswordInput(e.target.value)}
                       placeholder="Minimum 6 characters"
                       required
                       minLength={6}
-                      className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors pr-10"
+                      className="w-full bg-[#fff8ee] border border-[#c8b395] focus:border-black rounded-lg px-4 py-3.5 text-sm text-black focus:outline-none transition-colors pr-10"
                     />
                     <button
                       type="button"
@@ -1800,18 +1819,18 @@ export default function AccountPage() {
 
                 {/* Confirm New Password */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                  <label htmlFor="profile-confirm-password" className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                     Confirm New Password
                   </label>
                   <div className="relative">
                     <input
-                      type={showConfirmPassword ? "text" : "password"}
+                      id="profile-confirm-password" type={showConfirmPassword ? "text" : "password"}
                       value={confirmNewPasswordInput}
                       onChange={(e) => setConfirmNewPasswordInput(e.target.value)}
                       placeholder="Re-enter new password"
                       required
                       minLength={6}
-                      className="w-full bg-[#FAF9F6] border border-[#E5E3DD] focus:border-black rounded-[8px] px-3.5 py-2.5 text-xs text-black focus:outline-none transition-colors pr-10"
+                      className="w-full bg-[#fff8ee] border border-[#c8b395] focus:border-black rounded-lg px-4 py-3.5 text-sm text-black focus:outline-none transition-colors pr-10"
                     />
                     <button
                       type="button"
@@ -1827,9 +1846,9 @@ export default function AccountPage() {
                   <button
                     type="submit"
                     disabled={updatingPassword}
-                    className="w-full py-3 bg-black hover:bg-neutral-800 text-white rounded-[8px] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 bg-black hover:bg-neutral-800 text-white rounded-[8px] text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   >
-                    {updatingPassword ? "Updating Password..." : "Update Password"}
+                    {updatingPassword ? "Updating Password..." : "Change Password"}
                   </button>
                 </div>
               </form>

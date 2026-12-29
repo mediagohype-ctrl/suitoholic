@@ -1,8 +1,10 @@
 "use client";
 
 import { useIsClient } from "@/lib/useIsClient";
+import { readBrowserJson } from "@/lib/browser-storage";
 import React, { useState, useEffect, useRef } from "react";
 import Link from"next/link";
+import SignOutButton from "@/components/SignOutButton";
 import Image from"next/image";
 import { usePathname } from"next/navigation";
 import { ArrowRight, Search, User, ShoppingBag, Menu, X, ChevronDown, Heart, Package, MapPin, LogOut, LogIn } from"lucide-react";
@@ -11,8 +13,11 @@ import { useCart } from"@/context/CartProvider";
 import { useWishlist } from"@/context/WishlistProvider";
 import CartDrawer from"@/components/CartDrawer";
 import SearchModal from"@/components/SearchModal";
+import DeliveryLocationDialog, { DELIVERY_LOCATION_KEY, lookupPinPlace, type DeliveryLocation } from "@/components/DeliveryLocationDialog";
+import type { SavedAddress } from "@/app/saved-addresses/page";
 import ShopCollectionsOverview from "@/components/ShopCollectionsOverview";
 import { shopCategoryHref, shopCollections } from "@/data/shopCollections";
+import { ACCOUNT_LINK_GROUPS } from "@/data/accountLinks";
 
 interface HeaderProps {
   /** Legacy tab id ("shop","custom-fit","fabrics","about") forcing the highlighted link. */
@@ -38,6 +43,9 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<DeliveryLocation>();
+  const [resolvedLocation, setResolvedLocation] = useState<DeliveryLocation>();
   const [visible, setVisible] = useState(true);
   const isClient = useIsClient();
   const pathname = usePathname();
@@ -46,6 +54,25 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
   const { wishlistCount } = useWishlist();
   const bagCount = isClient ? (cartCount ?? itemCount) : (cartCount ?? 0);
   const [currentUser, setCurrentUser] = useState<{ name: string; email: string; isLoggedIn: boolean } | null>(null);
+  const savedAddresses = currentUser
+    ? readBrowserJson<SavedAddress[]>("suitoholic_saved_addresses")
+    : null;
+  const deliveryAddress = Array.isArray(savedAddresses)
+    ? savedAddresses.find((address) => address?.isDefault) ?? savedAddresses[0]
+    : undefined;
+  const location = selectedLocation ?? (isClient ? readBrowserJson<DeliveryLocation>(DELIVERY_LOCATION_KEY) : null) ?? deliveryAddress;
+  const locationPin = location?.pincode;
+  const locationCity = location?.city?.trim() || (resolvedLocation?.pincode === locationPin ? resolvedLocation?.city : undefined);
+  const deliveryLocation = [locationCity, locationPin].filter(Boolean).join(" ");
+
+  useEffect(() => {
+    if (!locationPin || locationCity) return;
+    const request = new AbortController();
+    void lookupPinPlace(locationPin, request.signal).then((city) => {
+      if (city && !request.signal.aborted) setResolvedLocation({ city, pincode: locationPin });
+    });
+    return () => request.abort();
+  }, [locationPin, locationCity]);
   const [isShopMenuOpen, setIsShopMenuOpen] = useState(false);
   const [previousPathname, setPreviousPathname] = useState(pathname);
   const shopDisclosureRef = useRef<HTMLButtonElement>(null);
@@ -105,8 +132,7 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
     };
   }, []);
 
-  const handleLogout = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleLogout = () => {
     try {
       localStorage.removeItem("suitoholic_client_user");
       window.dispatchEvent(new Event("suitoholic_auth_change"));
@@ -174,7 +200,7 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
 
       {/* Main Navigation Bar */}
       <div className="border-b border-transparent bg-transparent transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-1.5 sm:py-2 flex items-center justify-between">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2 px-4 py-1.5 sm:px-8 sm:py-2 lg:px-6 xl:px-8">
 
           {/* Mobile: Hamburger Button (Left) */}
           <div className="flex items-center lg:hidden z-10 w-8">
@@ -188,7 +214,7 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
           </div>
 
           {/* Brand Logo & Tagline (Centered on Mobile, Left-aligned on Desktop) */}
-          <div className="flex items-center justify-center lg:justify-start flex-1 lg:flex-none z-10">
+          <div className="z-10 flex flex-1 items-center justify-center gap-2 lg:flex-none lg:justify-start lg:gap-3 lg:pl-3 xl:gap-5 xl:pl-6">
             <Link href="/" className="flex items-center group py-0.5">
               <Image
                 src={c.logo}
@@ -200,10 +226,24 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
                 className={`h-10 sm:h-12 lg:h-[52px] w-auto object-contain transition-all duration-200 group-hover:opacity-85 ${isLightText ? "brightness-0 invert" : ""}`}
               />
             </Link>
+            <button
+              type="button"
+              onClick={() => setLocationOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={locationOpen}
+              aria-label={deliveryLocation ? `Change delivery location from ${deliveryLocation}` : "Choose delivery location"}
+              className={`flex shrink-0 items-center gap-2 rounded px-1 py-1 transition-opacity hover:opacity-75 ${isLightText ? "text-white" : "text-[#1F1C18]"}`}
+            >
+              <MapPin size={21} strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden max-w-32 text-left leading-tight lg:block xl:max-w-40">
+                <span className="block text-xs opacity-80">Deliver to</span>
+                <span className="block truncate text-sm font-bold">{deliveryLocation || "Set location"}</span>
+              </span>
+            </button>
           </div>
 
           {/* Desktop Navigation Links (Center) */}
-          <nav className={`hidden lg:flex items-center space-x-9 font-sans text-[11px] tracking-[0.2em] uppercase ${useBoldDesktopNav ? "font-bold" : "font-semibold"}`}>
+          <nav className={`hidden lg:flex items-center gap-4 xl:gap-8 font-sans text-[11px] tracking-[0.2em] uppercase ${useBoldDesktopNav ? "font-bold" : "font-semibold"}`}>
             {c.navLinks.filter((link) => !link.href?.includes("custom") && !link.label?.toLowerCase().includes("custom")).map((link, i) => {
               const isShop = link.href ==="/shop" || link.label.toLowerCase() ==="shop";
               const active = isActive(link.href);
@@ -336,94 +376,50 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
             <div className="relative group py-1.5">
               <Link
                 href="/account"
-                className="p-1 hover:text-[#726254] transition-colors cursor-pointer flex items-center"
-                aria-label="Client Concierge Account"
+                className="flex items-center gap-2 p-1 transition-opacity hover:opacity-75"
+                aria-label="Account & Wishlist"
               >
-                <User size={18} strokeWidth={1.75} />
+                <User size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden text-left leading-tight lg:block">
+                  <span className="block max-w-32 truncate text-xs opacity-80">Hello, {currentUser?.name?.trim().split(/\s+/)[0] || "Guest"}</span>
+                  <span className="flex items-center gap-1 whitespace-nowrap text-sm font-bold">
+                    Account &amp; Wishlist <ChevronDown size={14} aria-hidden="true" />
+                  </span>
+                </span>
               </Link>
 
-              {/* Floating Dropdown Menu (Centered right underneath Account icon) */}
-              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 ease-out z-50">
-                <div className="w-[280px] bg-white border border-[#E5E3DD] rounded-[20px] shadow-[0_16px_48px_rgba(0,0,0,0.14)] py-2.5 backdrop-blur-md overflow-hidden text-left animate-in fade-in zoom-in-95 duration-150">
-                  {/* Header Title */}
-                  <div className="px-5 py-3.5 border-b border-[#F0EFEB]">
-                    <h4 className="text-[15px] font-bold text-black tracking-tight font-sans">
-                      Your Account
-                    </h4>
+              <div className="invisible absolute top-full right-0 z-50 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <div className="max-h-[calc(100dvh-7rem)] w-[min(420px,calc(100vw-4.5rem))] overflow-y-auto rounded-2xl border border-[#b49a78] bg-store-canvas text-left text-[#211b16] shadow-[0_14px_36px_#39291f33]">
+                  <div className="grid grid-cols-2 gap-2 border-b border-[#b49a78]/60 px-4 py-4 sm:gap-3 sm:px-5">
+                    <Link href="/account" className="grid place-items-center rounded-full border border-black bg-black px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-[#30261e]">
+                      My Account
+                    </Link>
                     {currentUser ? (
-                      <p className="text-xs text-[#666666] font-sans truncate mt-0.5">
-                        {currentUser.name}
-                      </p>
+                      <SignOutButton onSignOut={handleLogout} className="flex items-center justify-center gap-2 rounded-full border border-black px-2 py-3 text-xs font-bold uppercase tracking-wider hover:bg-black/5">
+                        <LogOut size={16} aria-hidden="true" /> Sign Out
+                      </SignOutButton>
                     ) : (
-                      <p className="text-[11px] text-[#888888] mt-0.5 leading-tight font-sans">
-                        Sign in for bespoke atelier access
-                      </p>
+                      <Link href="/account" className="flex items-center justify-center gap-2 rounded-full border border-black px-2 py-3 text-xs font-bold uppercase tracking-wider hover:bg-black/5">
+                        <LogIn size={16} aria-hidden="true" /> Sign In
+                      </Link>
                     )}
                   </div>
-
-                  {/* Marked Sections: My Profile, Orders, Saved Addresses, Wishlist */}
-                  <div className="py-1.5 font-sans">
-                    <Link
-                      href="/account"
-                      className="flex items-center gap-3.5 px-5 py-3 text-[14px] font-medium text-[#222222] hover:bg-[#F7F6F3] hover:text-black transition-colors group/item"
-                    >
-                      <User size={18} strokeWidth={1.75} className="text-[#555555] group-hover/item:text-black shrink-0" />
-                      <span>My Profile</span>
-                    </Link>
-
-                    <Link
-                      href="/orders"
-                      className="flex items-center gap-3.5 px-5 py-3 text-[14px] font-medium text-[#222222] hover:bg-[#F7F6F3] hover:text-black transition-colors group/item"
-                    >
-                      <Package size={18} strokeWidth={1.75} className="text-[#555555] group-hover/item:text-black shrink-0" />
-                      <span>Orders</span>
-                    </Link>
-
-                    <Link
-                      href="/saved-addresses"
-                      className="flex items-center gap-3.5 px-5 py-3 text-[14px] font-medium text-[#222222] hover:bg-[#F7F6F3] hover:text-black transition-colors group/item"
-                    >
-                      <MapPin size={18} strokeWidth={1.75} className="text-[#555555] group-hover/item:text-black shrink-0" />
-                      <span>Saved Addresses</span>
-                    </Link>
-
-                    <Link
-                      href="/wishlist"
-                      className="flex items-center justify-between px-5 py-3 text-[14px] font-medium text-[#222222] hover:bg-[#F7F6F3] hover:text-black transition-colors group/item"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <Heart size={18} strokeWidth={1.75} className="text-[#555555] group-hover/item:text-black shrink-0" />
-                        <span>Wishlist</span>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-4 p-4 sm:gap-x-5 sm:p-5">
+                    {ACCOUNT_LINK_GROUPS.map(({ title, links }) => (
+                      <div key={title}>
+                        <h3 className="border-b border-[#b49a78]/65 pb-2 font-serif-luxury text-sm font-bold uppercase tracking-wide">{title}</h3>
+                        <ul className="mt-1">
+                          {links.map(([label, href]) => (
+                            <li key={label}>
+                              <Link href={href} className="block rounded px-1 py-1.5 text-xs text-[#3d3228] hover:bg-[#b49a78]/20 hover:text-black sm:text-sm">
+                                {label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      {wishlistCount > 0 && (
-                        <span className="min-w-[20px] h-[20px] px-1.5 text-[11px] font-sans font-bold rounded-full bg-[#8C7355] text-white flex items-center justify-center">
-                          {wishlistCount}
-                        </span>
-                      )}
-                    </Link>
+                    ))}
                   </div>
-
-                  {/* Divider */}
-                  <div className="border-t border-[#F0EFEB] my-1.5" />
-
-                  {/* Marked Section: Logout (or Sign In if guest) */}
-                  {currentUser ? (
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-3.5 px-5 py-3 text-[14px] font-medium text-[#D32F2F] hover:bg-red-50/70 transition-colors text-left cursor-pointer"
-                    >
-                      <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
-                      <span>Logout</span>
-                    </button>
-                  ) : (
-                    <Link
-                      href="/account"
-                      className="flex items-center gap-3.5 px-5 py-3 text-[14px] font-semibold text-[#14110E] hover:bg-[#F7F6F3] transition-colors"
-                    >
-                      <LogIn size={18} strokeWidth={1.75} className="shrink-0" />
-                      <span>Log In / Sign Up</span>
-                    </Link>
-                  )}
                 </div>
               </div>
             </div>
@@ -538,16 +534,13 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
               </Link>
             </div>
             {currentUser ? (
-              <button
-                onClick={(e) => {
-                  setMobileMenuOpen(false);
-                  handleLogout(e);
-                }}
+              <SignOutButton
+                onSignOut={handleLogout}
                 className="mt-2 w-full flex items-center justify-center gap-2 p-2 rounded-lg bg-red-50 text-red-600 text-xs font-semibold"
               >
                 <LogOut size={14} />
                 <span>Logout</span>
-              </button>
+              </SignOutButton>
             ) : (
               <Link
                 href="/account"
@@ -576,6 +569,22 @@ export default function Header({ activeTab, cartCount, navTheme = "dark" }: Head
 
     {/* Global Live Search Overlay */}
     <SearchModal isOpen={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
+    {locationOpen && (
+      <DeliveryLocationDialog
+        addresses={Array.isArray(savedAddresses) ? savedAddresses : []}
+        location={location}
+        onClose={() => setLocationOpen(false)}
+        onSelect={(nextLocation) => {
+          setSelectedLocation(nextLocation);
+          try {
+            window.localStorage.setItem(DELIVERY_LOCATION_KEY, JSON.stringify(nextLocation));
+          } catch {
+            // The selection remains available for this render when storage is blocked.
+          }
+          setLocationOpen(false);
+        }}
+      />
+    )}
   </>
   );
 }

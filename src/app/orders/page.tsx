@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useIsClient } from "@/lib/useIsClient";
 import Link from "next/link";
-import { Package, Clock, ShoppingBag, ArrowRight, ExternalLink, ChevronRight, MessageSquare } from "lucide-react";
-import PageShell from "@/components/bag/PageShell";
+import { ArrowLeft, Package, ShoppingBag, Truck } from "lucide-react";
+import CatalogImage from "@/components/CatalogImage";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { LAST_ORDER_KEY } from "@/lib/orders";
+import { ORDER_STATUS_LABELS, type Order, type OrderStatus } from "@/lib/types";
 
 interface UserOrder {
   orderNumber: string;
   date: string;
   statusLabel: string;
-  currentStage: string;
-  progressPercent: number;
-  estimatedDelivery: string;
+  status?: OrderStatus;
   totalLabel: string;
   items: {
     name: string;
@@ -23,15 +25,67 @@ interface UserOrder {
   }[];
 }
 
+function CancellationDialog({ order, onClose }: { order: UserOrder; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [reason, setReason] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  const message = `Hello Suitoholic, I would like to request cancellation of order ${order.orderNumber}. Reason: ${reason}.`;
+
+  return (
+    <dialog ref={dialogRef} aria-labelledby="cancel-order-heading"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-6 text-[#211b16] shadow-xl backdrop:bg-black/50">
+      <p className="text-xs font-bold uppercase tracking-wide text-[#57483b]">Step {reviewing ? 2 : 1} of 2</p>
+      <h2 id="cancel-order-heading" className="mt-2 font-serif-luxury text-2xl font-bold">{reviewing ? "Confirm cancellation request" : "Request cancellation"}</h2>
+      <p className="mt-2 text-sm">Order #{order.orderNumber} · {order.totalLabel}</p>
+      {reviewing ? (
+        <div className="mt-5 space-y-4">
+          <p className="text-sm"><strong>Reason:</strong> {reason}</p>
+          <p className="text-sm text-[#57483b]">Send the request in WhatsApp so Suitoholic can review it.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setReviewing(false)} className="rounded-lg border border-[#b49a78] px-4 py-2 text-sm font-bold">Back</button>
+            <a href={`https://wa.me/919979938022?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" onClick={onClose} className="rounded-lg bg-red-800 px-4 py-2 text-sm font-bold text-white hover:bg-red-900">Confirm in WhatsApp</a>
+          </div>
+        </div>
+      ) : (
+        <form className="mt-5 space-y-4" onSubmit={(event) => { event.preventDefault(); if (reason) setReviewing(true); }}>
+          <label className="block text-sm font-semibold">
+            Cancellation reason
+            <select value={reason} onChange={(event) => setReason(event.target.value)} required className="mt-2 block w-full rounded-lg border border-[#b49a78] bg-[#fff8ee] p-2.5">
+              <option value="">Select a reason</option>
+              <option>Changed my mind</option>
+              <option>Ordered by mistake</option>
+              <option>Need to change order details</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onClose} className="rounded-lg border border-[#b49a78] px-4 py-2 text-sm font-bold">Keep Order</button>
+            <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-bold text-white">Continue</button>
+          </div>
+        </form>
+      )}
+    </dialog>
+  );
+}
+
 export default function OrdersPage() {
   const isClient = useIsClient();
+  const [cancellationOrder, setCancellationOrder] = useState<UserOrder | null>(null);
   const orders = useMemo(() => {
     if (!isClient) return [];
     try {
       const list: UserOrder[] = [];
-      const lastRaw = sessionStorage.getItem("suitoholic_last_order");
+      const lastRaw = sessionStorage.getItem(LAST_ORDER_KEY);
       if (lastRaw) {
-        const parsed = JSON.parse(lastRaw);
+        const parsed = JSON.parse(lastRaw) as Order;
         if (parsed?.orderNumber) {
           list.push({
             orderNumber: parsed.orderNumber,
@@ -40,18 +94,20 @@ export default function OrdersPage() {
               month: "short",
               year: "numeric",
             }) : "Date unavailable",
-            statusLabel: parsed.status === "delivered" ? "Delivered" : "Atelier Crafting Phase",
-            currentStage: "Hand-Cut & Precision Stitching",
-            progressPercent: 65,
-            estimatedDelivery: "Estimated in 3-4 Days",
-            totalLabel: parsed.totalLabel || `₹ ${(parsed.total || 0).toLocaleString("en-IN")}`,
-            items: (parsed.items || []).map((it: { name?: string; size?: string; lineTotal?: number; image?: string }) => ({
-              name: it.name || "Bespoke Tailored Shirt",
-              details: `Size ${it.size || "Custom Fit"} • Master Cut`,
-              price: `₹ ${(it.lineTotal || 2600).toLocaleString("en-IN")}`,
-              quantity: 1,
-              image: it.image || "/shirt_classic_white.jpg",
-            })),
+            status: parsed.status,
+            statusLabel: parsed.status === "pending" ? "Pending" : ORDER_STATUS_LABELS[parsed.status] ?? "Status unavailable",
+            totalLabel: parsed.totalLabel || `₹${(parsed.total ?? 0).toLocaleString("en-IN")}`,
+            items: (parsed.items ?? []).map((item) => {
+              const quantity = item.quantity || 1;
+              const price = item.unitPrice ?? (item.lineTotal == null ? undefined : item.lineTotal / quantity);
+              return {
+                name: item.name || "Bespoke Tailored Shirt",
+                details: item.size ? `Size ${item.size}` : "",
+                price: price == null ? "" : `₹${price.toLocaleString("en-IN")}`,
+                quantity,
+                image: item.image,
+              };
+            }),
           });
         }
       }
@@ -74,144 +130,79 @@ export default function OrdersPage() {
     }
   }, [isClient]);
 
-  if (!isClient) {
-    return (
-      <PageShell eyebrow="ATELIER COMMISSIONS" title="YOUR ORDERS">
-        <div className="flex items-center justify-center py-20">
-          <div className="w-8 h-8 rounded-full border-2 border-black border-t-transparent animate-spin" />
-        </div>
-      </PageShell>
-    );
-  }
-
   return (
-    <PageShell eyebrow="ATELIER COMMISSIONS" title="YOUR ORDERS">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {orders.length > 0 ? (
-          orders.map((order) => (
-            <div
-              key={order.orderNumber}
-              className="bg-white border border-[#E5E3DD] rounded-[20px] p-6 sm:p-8 shadow-xs space-y-6"
-            >
-              {/* Top Bar: Order ID, Date & Status */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#F0ECE1] font-sans">
-                <div>
-                  <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#888888]">Commission ID</span>
-                  <h3 className="font-sans text-base sm:text-lg font-bold text-black">{order.orderNumber}</h3>
-                  <p className="text-xs text-[#888888] mt-0.5">Placed on {order.date}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E3DD] text-xs font-sans font-bold text-[#8C7355] flex items-center gap-1.5">
-                    <Clock size={13} />
-                    <span>{order.statusLabel}</span>
-                  </span>
-                  <span className="font-sans text-base font-bold text-black">{order.totalLabel}</span>
-                </div>
-              </div>
+    <div className="flex min-h-screen flex-col bg-store-canvas text-[#211b16]">
+      <Header />
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 pt-32 pb-16 sm:px-8 sm:pt-36">
+        <h1 className="font-serif-luxury text-3xl font-bold uppercase tracking-wide sm:text-4xl">My Account</h1>
+        <Link href="/account" className="inline-flex items-center gap-2 text-sm text-[#57483b] hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to account
+        </Link>
+        <h2 className="flex items-center gap-2 font-serif-luxury text-xl font-bold uppercase tracking-wide sm:text-2xl">
+          <Package size={21} aria-hidden="true" /> My Orders
+        </h2>
 
-              {/* 4-Stage Visual Tailoring Progress Tracker */}
-              <div className="space-y-2 py-2 font-sans">
-                <div className="flex justify-between text-[11px] font-sans font-medium text-[#666666]">
-                  <span>Progress: {order.currentStage}</span>
-                  <span>{order.estimatedDelivery}</span>
-                </div>
-                <div className="w-full bg-[#FAF8F5] border border-[#E5E3DD] h-2.5 rounded-full overflow-hidden p-0.5">
-                  <div
-                    className="bg-[#14110E] h-full rounded-full transition-all duration-500"
-                    style={{ width: `${order.progressPercent}%` }}
-                  />
-                </div>
-                <div className="grid grid-cols-4 text-[10px] font-sans font-medium text-[#888888] pt-1 text-center">
-                  <span className="font-bold text-black">1. Pattern Draft</span>
-                  <span className="font-bold text-black">2. Hand-Cut</span>
-                  <span className="font-bold text-[#8C7355]">3. Stitch &amp; Press</span>
-                  <span>4. Dispatch</span>
-                </div>
-              </div>
-
-              {/* Items List */}
-              <div className="space-y-3 pt-2 font-sans">
-                <h4 className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#888888]">
-                  Commissioned Garments ({order.items.length})
-                </h4>
-                {order.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#FAF9F6] border border-[#EFECE6]"
-                  >
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <div className="w-14 h-14 rounded-lg bg-white border border-[#E5E3DD] flex items-center justify-center shrink-0">
-                        <ShoppingBag size={22} className="text-[#8C7355]" />
-                      </div>
-                      <div>
-                        <h5 className="font-sans text-sm font-bold uppercase text-black">{item.name}</h5>
-                        <p className="text-xs text-[#666666] mt-0.5">{item.details}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-sans text-xs sm:text-sm font-bold text-black">{item.price}</span>
-                      <p className="text-[10px] text-[#888888]">Qty: {item.quantity}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0ECE1]">
-                <Link
-                  href={`/track-order?order=${order.orderNumber}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-black hover:underline"
-                >
-                  <span>Live Tracking Timeline</span>
-                  <ExternalLink size={13} />
-                </Link>
-
-                <a
-                  href={`https://wa.me/919979938022?text=${encodeURIComponent(
-                    `Hello Suitoholic Concierge, I would like an update on my bespoke order ${order.orderNumber}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-white border border-[#E5E3DD] hover:border-black text-xs font-bold uppercase tracking-wider transition-all"
-                >
-                  <MessageSquare size={13} className="text-[#8C7355]" />
-                  <span>Atelier Concierge WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="bg-white border border-[#E5E3DD] rounded-[24px] sm:rounded-[32px] p-8 sm:p-14 text-center space-y-5 shadow-xs max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-full bg-[#FAF8F5] border border-[#E5E3DD] flex items-center justify-center text-[#8C7355] mx-auto">
-              <Package size={30} strokeWidth={1.5} />
-            </div>
-            <div className="space-y-2">
-              <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
-                No Orders Yet
-              </h2>
-              <p className="text-xs sm:text-sm text-[#666666] leading-relaxed max-w-md mx-auto">
-                You haven&apos;t placed any bespoke tailoring orders yet. Explore our handcrafted Egyptian cotton shirts and luxury Italian textiles to commission your first piece.
-              </p>
-            </div>
-            <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/shop"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-[8px] transition-all shadow-xs"
-              >
-                <span>Explore Bespoke Shirts</span>
-                <ArrowRight size={14} />
-              </Link>
-              <Link
-                href="/track-order"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-[#E5E3DD] hover:border-black text-black text-xs font-bold uppercase tracking-wider rounded-[8px] transition-all"
-              >
-                <span>Track An Order</span>
-              </Link>
+        {!isClient ? (
+          <p role="status" className="text-sm text-[#57483b]">Loading orders?</p>
+        ) : orders.length === 0 ? (
+          <div className="space-y-3 rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-6">
+            <p className="font-semibold">No orders yet.</p>
+            <div className="flex flex-wrap gap-4 text-sm font-semibold underline underline-offset-4">
+              <Link href="/shop">Explore Shirts</Link>
+              <Link href="/track-order">Track an Order</Link>
             </div>
           </div>
+        ) : (
+          <ul className="space-y-5">
+            {orders.map((order) => {
+              const canRequestCancellation = order.status === "pending" || order.status === "confirmed";
+              const message = `Hello Suitoholic, I would like help with order ${order.orderNumber}.`;
+              return (
+                <li key={order.orderNumber} className="rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-5 sm:p-6">
+                  <div className="flex flex-wrap justify-between gap-3 border-b border-[#b49a78]/35 pb-4">
+                    <div>
+                      <h3 className="text-sm font-bold uppercase tracking-wide">Order #{order.orderNumber}</h3>
+                      <p className="mt-2 text-sm text-[#57483b]">Placed on {order.date}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-lg font-bold">{order.totalLabel}</p>
+                      <span className="mt-2 inline-block rounded border border-[#b49a78]/55 px-2 py-1 text-[10px] font-bold uppercase tracking-wide">{order.statusLabel}</span>
+                    </div>
+                  </div>
+                  <ul className="divide-y divide-[#b49a78]/25">
+                    {order.items.map((item, index) => (
+                      <li key={index} className="flex items-center gap-4 py-5">
+                        <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#b49a78]/35 bg-[#fff8ee] sm:size-20">
+                          {item.image ? (
+                            <CatalogImage src={item.image} alt="" sizes="80px" className="size-full object-contain" />
+                          ) : <ShoppingBag size={22} aria-hidden="true" className="text-[#8c7355]" />}
+                        </div>
+                        <div>
+                          <p className="font-semibold">{item.name}</p>
+                          <p className="mt-1 text-sm text-[#57483b]">Qty: {item.quantity}{item.price && ` | ${item.price} each`}</p>
+                          {item.details && <p className="mt-1 text-xs text-[#57483b]">{item.details}</p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="grid gap-3 border-t border-[#b49a78]/35 pt-4 sm:grid-cols-2">
+                    <Link href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`} className="flex items-center justify-center gap-2 rounded-lg border border-black px-4 py-3 text-center text-xs font-bold uppercase tracking-wide hover:bg-black/5">
+                      <Truck size={16} aria-hidden="true" /> Track Order
+                    </Link>
+                    {canRequestCancellation ? (
+                      <button type="button" aria-haspopup="dialog" onClick={() => setCancellationOrder(order)} className="rounded-lg bg-red-800 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-white hover:bg-red-900">Request Cancellation</button>
+                    ) : (
+                      <a href={`https://wa.me/919979938022?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-black px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-white hover:bg-neutral-800">Order Support</a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </div>
-    </PageShell>
+      </main>
+      <Footer />
+      {cancellationOrder && <CancellationDialog order={cancellationOrder} onClose={() => setCancellationOrder(null)} />}
+    </div>
   );
 }
-

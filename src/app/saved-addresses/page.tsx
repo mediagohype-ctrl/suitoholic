@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { readBrowserJson } from "@/lib/browser-storage";
 import { useIsClient } from "@/lib/useIsClient";
 import Link from "next/link";
@@ -13,10 +13,11 @@ import {
   AlertCircle,
   Home,
   Briefcase,
-  Check,
   ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
-import PageShell from "@/components/bag/PageShell";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export interface SavedAddress {
   id: string;
@@ -48,6 +49,10 @@ export default function SavedAddressesPage() {
   const [editedAddresses, setAddresses] = useState<SavedAddress[]>();
   const addresses = editedAddresses ?? storedAddresses;
   const [showAddressForm, setShowAddressForm] = useState(false);
+  const addressFormRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showAddressForm) addressFormRef.current?.querySelector("input")?.focus();
+  }, [showAddressForm]);
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
   const [addressForm, setAddressForm] = useState<Omit<SavedAddress, "id">>({
     name: "",
@@ -188,40 +193,17 @@ export default function SavedAddressesPage() {
     setTimeout(() => setNotice(null), 3000);
   };
 
-  if (loading) {
-    return (
-      <PageShell eyebrow="DELIVERY DESTINATIONS" title="SAVED ADDRESSES">
-        <div className="flex items-center justify-center py-20">
-          <div className="w-8 h-8 rounded-full border-2 border-black border-t-transparent animate-spin" />
-        </div>
-      </PageShell>
-    );
-  }
-
   return (
-    <PageShell eyebrow="DELIVERY DESTINATIONS" title="SAVED ADDRESSES">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans">
-          <div>
-            <h2 className="font-sans text-xl sm:text-2xl font-bold uppercase tracking-tight text-black flex items-center gap-2">
-              <span>Your Delivery Destinations ({addresses.length})</span>
-            </h2>
-            <p className="text-xs text-[#666666] mt-0.5">
-              Saved addresses for 1-click tailored deliveries &amp; bespoke fittings.
-            </p>
-          </div>
-
-          {!showAddressForm && (
-            <button
-              type="button"
-              onClick={handleOpenAddAddress}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-black text-white hover:bg-neutral-800 text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer self-start sm:self-auto"
-            >
-              <Plus size={15} />
-              <span>Add A New Address</span>
-            </button>
-          )}
-        </div>
+    <div className="flex min-h-screen flex-col bg-store-canvas text-[#211b16]">
+      <Header />
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 pt-32 pb-16 sm:px-8 sm:pt-36">
+        <h1 className="font-serif-luxury text-3xl font-bold uppercase tracking-wide sm:text-4xl">My Account</h1>
+        <Link href="/account" className="inline-flex items-center gap-2 text-sm text-[#57483b] hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to account
+        </Link>
+        <h2 className="flex items-center gap-2 font-serif-luxury text-xl font-bold uppercase tracking-wide sm:text-2xl">
+          <MapPin size={21} aria-hidden="true" /> Saved Addresses
+        </h2>
 
         {notice && (
           <div className="p-4 rounded-[12px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 font-medium">
@@ -232,7 +214,7 @@ export default function SavedAddressesPage() {
 
         {/* Address Add / Edit Form Card */}
         {showAddressForm && (
-          <div className="bg-white border border-black/20 rounded-[20px] p-6 sm:p-8 shadow-sm space-y-5 animate-in fade-in duration-200">
+          <div ref={addressFormRef} className="bg-[#f6ebdc] border border-[#b49a78]/55 rounded-[20px] p-6 sm:p-8 shadow-sm space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-[#F0ECE1] font-sans">
               <h3 className="font-sans text-lg font-bold uppercase tracking-tight text-black flex items-center gap-2">
                 <MapPin size={18} className="text-[#8C7355]" />
@@ -456,129 +438,49 @@ export default function SavedAddressesPage() {
           </div>
         )}
 
-        {/* List of Saved Addresses */}
-        {addresses.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {addresses.map((addr) => (
-              <div
-                key={addr.id}
-                className={`bg-white border rounded-[20px] p-6 shadow-xs relative flex flex-col justify-between transition-all ${
-                  addr.isDefault
-                    ? "border-black shadow-sm ring-1 ring-black/5"
-                    : "border-[#E5E3DD] hover:border-[#CCCCCC]"
-                }`}
-              >
-                <div>
-                  {/* Top Header: Badge, Default indicator, and Quick Actions */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#F5F3EF] mb-3 font-sans">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E5E3DD] text-[10px] font-sans font-bold uppercase tracking-wider text-[#666666] flex items-center gap-1">
-                        {addr.addressType === "home" ? <Home size={11} /> : <Briefcase size={11} />}
-                        <span>{addr.addressType}</span>
-                      </span>
-
-                      {addr.isDefault && (
-                        <span className="px-2.5 py-0.5 rounded-md bg-[#14110E] text-white text-[10px] font-sans font-bold uppercase tracking-wider">
-                          Default
-                        </span>
+        {loading ? (
+          <p role="status" className="text-sm text-[#57483b]">Loading saved addresses?</p>
+        ) : (
+          <>
+            {addresses.length ? (
+              <ul className="space-y-4">
+                {addresses.map((addr) => (
+                  <li key={addr.id} className="rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="text-base font-bold">{addr.name}</h3>
+                      {addr.isDefault && <span className="rounded-full border border-[#b49a78]/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Default</span>}
+                    </div>
+                    <address className="mt-2 text-sm leading-relaxed text-[#57483b] not-italic">
+                      <div>{[addr.address, addr.locality].filter(Boolean).join(", ")}</div>
+                      <div>{[addr.city, [addr.state, addr.pincode].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</div>
+                      <div>India</div>
+                    </address>
+                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-wide">
+                      <button type="button" onClick={() => handleDeleteAddress(addr.id)} className="inline-flex items-center gap-1 text-red-800 hover:underline">
+                        <Trash2 size={14} aria-hidden="true" /> Delete
+                      </button>
+                      <button type="button" onClick={() => handleEditAddress(addr)} className="inline-flex items-center gap-1 hover:underline">
+                        <Edit2 size={14} aria-hidden="true" /> Edit
+                      </button>
+                      {!addr.isDefault && (
+                        <button type="button" onClick={() => handleSetDefaultAddress(addr.id)} className="text-[#57483b] hover:underline">Set as default</button>
                       )}
                     </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleEditAddress(addr)}
-                        title="Edit Address"
-                        className="p-1.5 text-[#666666] hover:text-black rounded-md hover:bg-[#FAF8F5] transition cursor-pointer"
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteAddress(addr.id)}
-                        title="Delete Address"
-                        className="p-1.5 text-[#888888] hover:text-red-600 rounded-md hover:bg-red-50 transition cursor-pointer"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Recipient Details */}
-                  <h4 className="font-sans text-base font-bold text-black uppercase tracking-tight">
-                    {addr.name}
-                  </h4>
-                  <p className="text-xs font-sans text-[#666666] mt-0.5">
-                    {addr.phone} {addr.alternatePhone ? `• Alt: ${addr.alternatePhone}` : ""}
-                  </p>
-
-                  {/* Address Lines */}
-                  <p className="text-xs text-[#333333] leading-relaxed mt-3 font-sans">
-                    {addr.address}, {addr.locality}
-                  </p>
-                  <p className="text-xs font-medium text-[#14110E] font-sans">
-                    {addr.city}, {addr.state} — <span className="font-sans font-bold">{addr.pincode}</span>
-                  </p>
-                  {addr.landmark && (
-                    <p className="text-[11px] text-[#777777] italic mt-1 font-sans">Landmark: {addr.landmark}</p>
-                  )}
-                </div>
-
-                {/* Bottom Status / Set Default Action */}
-                <div className="pt-4 mt-4 border-t border-[#F5F3EF] flex items-center justify-between text-xs font-sans">
-                  {addr.isDefault ? (
-                    <span className="text-[11px] font-bold text-[#8C7355] flex items-center gap-1 uppercase tracking-wider font-sans">
-                      <Check size={13} />
-                      <span>Primary Delivery Destination</span>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSetDefaultAddress(addr.id)}
-                      className="text-[11px] font-bold text-[#666666] hover:text-black uppercase tracking-wider underline cursor-pointer font-sans"
-                    >
-                      Set As Default
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => handleEditAddress(addr)}
-                    className="text-[11px] font-bold text-black uppercase tracking-wider hover:underline cursor-pointer"
-                  >
-                    Edit →
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-white border border-[#E5E3DD] rounded-[24px] sm:rounded-[32px] p-8 sm:p-14 text-center space-y-5 shadow-xs max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-full bg-[#FAF8F5] border border-[#E5E3DD] flex items-center justify-center text-[#8C7355] mx-auto">
-              <MapPin size={30} strokeWidth={1.5} />
-            </div>
-            <div className="space-y-2">
-              <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
-                No Saved Addresses
-              </h2>
-              <p className="text-xs sm:text-sm text-[#666666] leading-relaxed max-w-md mx-auto">
-                Add your home or office address to enable 1-click tailored deliveries for all bespoke commissions.
-              </p>
-            </div>
-            <div className="pt-3">
-              <button
-                type="button"
-                onClick={handleOpenAddAddress}
-                className="inline-flex items-center gap-2 px-8 py-3.5 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-[8px] transition-all shadow-xs cursor-pointer"
-              >
-                <Plus size={14} />
-                <span>Add First Address</span>
+                  </li>
+                ))}
+              </ul>
+            ) : !showAddressForm && (
+              <p className="rounded-2xl border border-[#b49a78]/55 bg-[#f6ebdc] p-5 text-sm text-[#57483b]">No saved addresses yet.</p>
+            )}
+            {!showAddressForm && (
+              <button type="button" onClick={handleOpenAddAddress} className="flex w-full items-center justify-center gap-2 rounded-lg bg-black px-5 py-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-neutral-800">
+                <Plus size={16} aria-hidden="true" /> {addresses.length ? "Add Another Address" : "Add an Address"}
               </button>
-            </div>
-          </div>
+            )}
+          </>
         )}
-      </div>
-    </PageShell>
+      </main>
+      <Footer />
+    </div>
   );
 }
-
