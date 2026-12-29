@@ -255,7 +255,7 @@ export default function ProductDetailPage() {
   const gallery = [...new Set([
     ...(fabricCloseup ? [fabricCloseup] : []),
     productPhotos[0] ?? "/shirt_classic_white.jpg",
-    ...(fabricModelPhotos.length ? fabricModelPhotos : hasUploadedGallery ? [] : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
+    ...(hasUploadedGallery ? [] : fabricModelPhotos.length ? fabricModelPhotos : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
     ...productPhotos.slice(1),
   ])];
   const selectedImage = gallery[selectedImageIndex] ?? gallery[0];
