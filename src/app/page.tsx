@@ -135,11 +135,11 @@ export default function Home() {
         </div>
         <div className="relative h-48 sm:h-60 md:absolute md:inset-0 md:h-auto">
           <Image
-            src="/banners/fabric-difference-v2.jpg"
+            src="/banners/fabric-difference-v3.jpg"
             alt="Suitoholic shirting fabrics in sky blue, black-and-white stripe, cream and espresso brown"
             fill
             sizes="100vw"
-            className="object-cover object-[right_38%]"
+            className="object-cover object-center"
           />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-store-canvas)_0%,var(--color-store-canvas)_38%,transparent_55%)] md:block" />
         </div>

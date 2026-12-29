@@ -152,17 +152,17 @@ export default function CategoriesRotatingShowcase() {
             let pointerEvents:"auto" |"none" ="none";
 
             if (isCenter) {
-              transformStyle ="translate3d(0, 0, 40px) scale(1.05) rotateY(0deg)";
+              transformStyle ="translate3d(0, 0, 40px) scale(0.95) rotateY(0deg)";
               zIndex = 30;
               opacity = 1;
               pointerEvents ="auto";
             } else if (isLeft) {
-              transformStyle ="translate3d(-71%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(-66%, 0, 0px) scale(0.75) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
             } else if (isRight) {
-              transformStyle ="translate3d(71%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(66%, 0, 0px) scale(0.75) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
