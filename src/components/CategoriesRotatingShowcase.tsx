@@ -157,12 +157,12 @@ export default function CategoriesRotatingShowcase() {
               opacity = 1;
               pointerEvents ="auto";
             } else if (isLeft) {
-              transformStyle ="translate3d(-70%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(-71%, 0, 0px) scale(0.85) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
             } else if (isRight) {
-              transformStyle ="translate3d(70%, 0, 0px) scale(0.85) rotateY(0deg)";
+              transformStyle ="translate3d(71%, 0, 0px) scale(0.85) rotateY(0deg)";
               zIndex = 20;
               opacity = 0.92;
               pointerEvents ="auto";
@@ -187,9 +187,12 @@ export default function CategoriesRotatingShowcase() {
                   opacity,
                   pointerEvents,
                 }}
-                className="absolute aspect-[1153/743] w-[min(320px,85%)] sm:w-[430px] md:w-[510px] lg:w-[590px] xl:w-[630px] rounded-[9.2%/14.6%] overflow-hidden cursor-pointer transition-all duration-500 ease-out shadow-xl"
+                className="absolute aspect-[1153/743] w-[min(320px,85%)] sm:w-[430px] md:w-[510px] lg:w-[590px] xl:w-[630px] transition-all duration-500 ease-out"
               >
-                <Link href={category.href || "/shop"} className="block h-full">
+                <Link
+                  href={category.href || "/shop"}
+                  className="absolute inset-[2px] block rounded-[9.2%/14.6%] overflow-hidden cursor-pointer shadow-xl"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={category.image}

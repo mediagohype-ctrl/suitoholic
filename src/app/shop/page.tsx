@@ -81,10 +81,10 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
       ) : isStripedCollection || collection?.id === "plain-formal-shirts" ? (
         <section className="relative h-[100dvh] w-full overflow-hidden bg-[#514438]">
           <picture className="absolute inset-0">
-            <source media="(orientation: portrait)" srcSet={isStripedCollection ? "/banners/striped-formal-shirts-soft-stripes-portrait.webp" : "/banners/plain-formal-shirts-portrait.webp"} />
+            <source media="(orientation: portrait)" srcSet={isStripedCollection ? "/banners/striped-formal-shirts-bengal-outfits-portrait.webp" : "/banners/plain-formal-shirts-portrait.webp"} />
             <img
               src={collectionHeroImage}
-              alt={isStripedCollection ? "Two colleagues in light blue and cream striped shirts walking down stone steps" : "Two colleagues in light blue and white formal shirts working at a laptop"}
+              alt={isStripedCollection ? "Two colleagues walking down stone steps in sky-blue and black-and-white striped shirts" : "Two colleagues in light blue and white formal shirts working at a laptop"}
               className={`h-full w-full object-cover object-center${isStripedCollection ? " landscape:object-top" : ""}`}
               fetchPriority="high"
             />

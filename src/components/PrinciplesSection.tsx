@@ -1,114 +1,59 @@
-"use client";
+import Image from "next/image";
 
-import React from"react";
-
-export interface PrincipleItem {
-  number: string;
-  title: string;
-  description: string;
-}
-
-export interface PrinciplesSectionProps {
-  eyebrow?: string;
-  titleLine?: string;
-  titleAccent?: string;
-  principles?: PrincipleItem[];
-  image?: string;
-  imageAlt?: string;
-}
-
-const DEFAULT_PRINCIPLES: PrincipleItem[] = [
+const principles = [
   {
-    number:"01",
-    title:"Measured Personally",
-    description:"Up to 30 individual anatomical measurements help us understand posture, movement, and the details that make a garment feel natural.",
+    number: "01",
+    title: "Measured Personally",
+    description: "Up to 30 individual anatomical measurements help us understand posture, movement, and the details that make a garment feel natural.",
   },
   {
-    number:"02",
-    title:"Crafted By Experience",
-    description:"Our tailoring team brings 18–32 years of experience across cutting, fitting, finishing, and garment repair.",
+    number: "02",
+    title: "Crafted By Experience",
+    description: "Our tailoring team brings 18–32 years of experience across cutting, fitting, finishing, and garment repair.",
   },
   {
-    number:"03",
-    title:"Natural Materials",
-    description:"We focus on 100% natural fabrics, with organic and fair-trade materials wherever possible.",
+    number: "03",
+    title: "Natural Materials",
+    description: "We focus on 100% natural fabrics, with organic and fair-trade materials wherever possible.",
   },
 ];
 
-export default function PrinciplesSection({
-  eyebrow ="WHAT WE VALUE",
-  titleLine ="Principles That Guide",
-  titleAccent ="Every Garment",
-  principles = DEFAULT_PRINCIPLES,
-  image ="/about_principles_model.jpg",
-  imageAlt ="Suitoholic Bespoke Tailored Suit Silhouette",
-}: PrinciplesSectionProps) {
+export default function PrinciplesSection() {
   return (
-    <section className="relative w-full bg-store-canvas text-black py-16 sm:py-24 border-b border-[#E5E3DD] overflow-hidden">
-      {/* Subtle minimalist background glow */}
-      <div className="pointer-events-none absolute -top-32 right-10 w-96 h-96 bg-black/[0.02] rounded-full blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-10 w-96 h-96 bg-black/[0.02] rounded-full blur-3xl" />
-
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-          
-          {/* LEFT COLUMN: Values Narrative & Numbered Principles */}
-          <div className="lg:col-span-7 space-y-8 sm:space-y-10 order-2 lg:order-1">
-            
-            {/* Header Block */}
-            <div className="space-y-3">
-              {/* Main Headline */}
-              <h2 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[38px] font-bold text-black tracking-[0.14em] uppercase leading-tight">
-                {titleLine}
-                <span className="italic font-serif font-normal text-black">
-                  {titleAccent}
+    <section
+      aria-labelledby="about-principles-heading"
+      className="w-full overflow-hidden bg-store-canvas text-[#20150e]"
+    >
+      <div className="mx-auto grid max-w-[1920px] items-center lg:grid-cols-[1.04fr_1fr]">
+        <div className="px-5 py-10 sm:px-8 sm:py-12 lg:pr-6 lg:pl-[clamp(3rem,5.8vw,7rem)] xl:py-16">
+          <div aria-hidden="true" className="mb-6 h-0.5 w-20 bg-[#956a27]" />
+          <h2 id="about-principles-heading" className="font-serif-luxury text-3xl font-bold uppercase leading-tight sm:text-4xl xl:text-5xl">
+            Principles That Guide <em className="font-normal">Every Garment</em>
+          </h2>
+          <ol className="mt-5 divide-y divide-[#c4ab8a] sm:mt-8">
+            {principles.map(({ number, title, description }) => (
+              <li key={number} className="grid grid-cols-[auto_1fr] items-start gap-4 py-5 sm:gap-7 sm:py-8">
+                <span aria-hidden="true" className="border-r border-[#bb935e] pr-4 font-serif-luxury text-3xl font-bold italic leading-tight text-[#805315] sm:pr-7 sm:text-4xl">
+                  {number}
                 </span>
-              </h2>
-            </div>
-
-            {/* Principles Numbered Rows */}
-            <div className="space-y-6 sm:space-y-8">
-              {principles.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="grid grid-cols-[44px_1fr] sm:grid-cols-[56px_1fr] gap-4 sm:gap-6 items-start pt-6 sm:pt-7 first:pt-0 border-t first:border-t-0 border-[#E5E3DD] group"
-                >
-                  {/* Number (01, 02, 03) */}
-                  <span className="font-serif text-2xl sm:text-3xl font-bold text-black group-hover:scale-105 transition-transform inline-block leading-none pt-0.5">
-                    {p.number}
-                  </span>
-
-                  {/* Principle Content */}
-                  <div className="space-y-1.5">
-                    <h3 className="font-serif-luxury text-lg sm:text-xl lg:text-[22px] font-bold text-black group-hover:opacity-70 transition-opacity leading-snug">
-                      {p.title}
-                    </h3>
-                    <p className="text-xs sm:text-[14px] text-[#666666] font-sans leading-relaxed max-w-xl">
-                      {p.description}
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="font-serif-luxury text-xl font-bold leading-tight sm:text-2xl xl:text-3xl">{title}</h3>
+                  <p className="mt-2 max-w-[65ch] text-base leading-relaxed xl:text-lg">{description}</p>
                 </div>
-              ))}
-            </div>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-          </div>
-
-          {/* RIGHT COLUMN: Editorial Bespoke Suit Portrait */}
-          <div className="lg:col-span-5 flex justify-center order-1 lg:order-2">
-            <div
-              style={{ borderRadius:"11px" }}
-              className="relative w-full max-w-[460px] aspect-[3/4.2] rounded-[11px] overflow-hidden border border-[#E5E3DD] bg-[#F5F4F0] shadow-sm group"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={image}
-                alt={imageAlt}
-                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
+        <div className="relative aspect-[940/1080] w-full overflow-hidden lg:[mask-image:linear-gradient(to_right,transparent,black_5%)]">
+          <Image
+            src="/banners/about-principles-tailor.png"
+            alt="A Suitoholic tailor marking dark fabric with chalk at his workbench."
+            width={1920}
+            height={1080}
+            unoptimized
+            className="absolute top-0 right-0 h-auto w-[204.2553%] max-w-none"
+          />
         </div>
       </div>
     </section>

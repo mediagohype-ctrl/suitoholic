@@ -3,11 +3,11 @@
 import { useBannerMedia } from "@/context/SiteDataProvider";
 import React from"react";
 import Image from "next/image";
+import Link from "next/link";
 import Header from"@/components/Header";
 import Footer from"@/components/Footer";
-import AtelierStoryTimeline from"@/components/AtelierStoryTimeline";
+import AtelierStoryTimeline from "@/components/AtelierStoryTimeline";
 import PrinciplesSection from"@/components/PrinciplesSection";
-import CommitmentBannerSection from"@/components/CommitmentBannerSection";
 export default function AboutPage() {
   const bannerMedia = useBannerMedia();
   const bannerImage = bannerMedia("about-hero", "/banners/tailoring-with-care-and-precision.png");
@@ -51,7 +51,25 @@ export default function AboutPage() {
       {/* ========================================================================= */}
       {/* 4. OUR COMMITMENT: A Standard We Hold Ourselves To.                       */}
       {/* ========================================================================= */}
-      <CommitmentBannerSection image={bannerMedia("about-commitment", "/about_commitment_light_banner.jpg")} />
+      <section aria-labelledby="about-commitment-heading" className="grid min-h-svh w-full place-items-center bg-[#39291f]">
+        <h2 id="about-commitment-heading" className="sr-only">A Better Fit Starts Here</h2>
+        <div className="relative w-full max-w-[177.7778svh]">
+          <Image
+            src="/banners/about-better-fit-starts-here.png"
+            alt="Suitoholic ready-made shirts for every body type, with a personalized fit process in seven easy steps."
+            width={1920}
+            height={1080}
+            unoptimized
+            className="block h-auto w-full"
+          />
+          <Link
+            href="/shop"
+            className="absolute top-[42.6%] left-[28%] h-[6.1%] w-[21.9%] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span className="sr-only">Explore Collection</span>
+          </Link>
+        </div>
+      </section>
 
       {/* Global Luxury Footer */}
       <Footer />
