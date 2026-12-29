@@ -63,7 +63,7 @@ export default function AdminBannersPage() {
     },
     {
       name: "Fabrics", href: "/fabrics", banners: [
-        { id: "fabrics-hero", label: "Formal Fabrics", image: "/banners/formal-fabrics-studio.png" },
+        { id: "fabrics-hero-finest", label: "World’s Finest Fabrics", image: "/banners/fabrics-finest-original.png" },
         ...HERO_FABRIC_ITEMS.map(({ id, title, image }) => ({ id: `fabrics-${id}`, label: title, image })),
       ],
     },

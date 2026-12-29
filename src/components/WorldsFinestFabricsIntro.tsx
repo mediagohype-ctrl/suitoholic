@@ -1,6 +1,4 @@
-"use client";
-
-import React from "react";
+import Image from "next/image";
 
 const FABRIC_HOUSES = [
   {
@@ -36,12 +34,12 @@ export default function WorldsFinestFabricsIntro() {
   return (
     <section
       aria-label="World's Finest Fabrics Atelier Preface"
-      className="relative w-full bg-store-canvas text-[#1C1B19] py-14 sm:py-20 px-4 sm:px-8 lg:px-14 border-b border-[#E5DDD2] overflow-hidden"
+      className="relative w-full bg-store-canvas text-[#1C1B19] py-9 sm:py-11 px-4 sm:px-8 lg:px-[4%] overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-[1680px] mx-auto">
         {/* Headline + Gold Diamond Divider */}
         <div className="text-center">
-          <h2 className="font-serif-luxury text-2xl sm:text-4xl lg:text-[42px] font-semibold text-[#111111] tracking-[0.12em] uppercase leading-tight">
+          <h2 className="font-serif-luxury text-3xl sm:text-5xl lg:text-[clamp(3rem,4.1vw,4.5rem)] font-bold text-[#111111] tracking-[0.035em] uppercase leading-tight">
             WORLD&apos;S FINEST FABRICS
           </h2>
           <div className="mt-4 flex items-center justify-center gap-2 max-w-md mx-auto">
@@ -52,12 +50,12 @@ export default function WorldsFinestFabricsIntro() {
         </div>
 
         {/* Subtitle */}
-        <p className="mt-5 max-w-3xl mx-auto text-center text-[15px] sm:text-[17px] text-[#1C1B19] leading-relaxed font-serif-luxury">
+        <p className="mt-5 max-w-[66rem] mx-auto text-center font-serif text-base sm:text-xl lg:text-2xl leading-snug">
           We carry a hand-picked selection of the finest cloth like Linen, Cotton, Supima Cotton, and their blends as well. This come from some of the world&apos;s most renowned fabric houses.
         </p>
 
         {/* Mill Names Row */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm sm:text-base lg:text-lg font-serif-luxury font-bold tracking-[0.14em] text-[#111111]">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm sm:gap-x-8 sm:text-xl lg:text-3xl font-serif-luxury font-bold tracking-wide text-[#111111]">
           <span>BURGOYNE</span>
           <span className="text-[#B68D4C] font-normal">|</span>
           <span>LUTHAI</span>
@@ -72,11 +70,22 @@ export default function WorldsFinestFabricsIntro() {
           {FABRIC_HOUSES.map((house) => (
             <div
               key={house.name}
-              className="rounded-2xl bg-[#F7F1E9]/85 border border-[#DFD3C3] px-5 py-7 text-center flex flex-col items-center shadow-2xs transition-all duration-300 hover:border-[#B68D4C]/60"
+              className="min-h-[300px] rounded-[24px] border border-[#cdbfaf] bg-[#fff8ef]/40 px-5 py-5 text-center flex flex-col items-center xl:min-h-[360px] xl:px-8"
             >
-              <h3 className="font-serif-luxury text-lg sm:text-xl font-bold tracking-[0.16em] text-[#111111] uppercase">
-                {house.name}
-              </h3>
+              <div className="flex h-28 flex-col items-center justify-center gap-1">
+                {house.name !== "LUTHAI" && (
+                  <Image
+                    src={`/banners/fabric-mill-${house.name.toLowerCase()}.png`}
+                    alt=""
+                    width={96}
+                    height={76}
+                    className={house.name === "VERCELLI" ? "h-auto w-11" : "h-auto w-20"}
+                  />
+                )}
+                <h3 className={`text-2xl font-bold tracking-[0.12em] xl:text-3xl ${house.name === "VERCELLI" ? "font-sans" : "font-serif-luxury"} ${house.name === "SOKTAS" ? "text-[#2a164e]" : ""}`}>
+                  {house.name}
+                </h3>
+              </div>
 
               <div className="mt-3 mb-4 flex items-center justify-center gap-1.5 w-36">
                 <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#B68D4C]" />
@@ -84,13 +93,13 @@ export default function WorldsFinestFabricsIntro() {
                 <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#B68D4C]" />
               </div>
 
-              <p className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#2D2823] mb-3">
+              <p className="mb-4 font-serif-luxury text-sm font-bold uppercase tracking-[0.12em] xl:text-lg">
                 {house.tagline}
               </p>
 
               <p
-                className={`font-serif-luxury text-sm sm:text-[15px] leading-relaxed text-[#1C1B19] ${
-                  house.italicDesc ? "italic" : ""
+                className={`font-serif text-base leading-snug xl:text-xl ${
+                  house.italicDesc ? "italic xl:text-2xl" : ""
                 }`}
               >
                 {house.description}
@@ -100,11 +109,11 @@ export default function WorldsFinestFabricsIntro() {
         </div>
 
         {/* Bottom Gold Atelier Illustration */}
-        <div className="mt-10 flex items-center justify-center gap-6">
+        <div className="mt-5 flex items-center justify-center gap-6">
           <span className="h-[1px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#B68D4C]/70" />
           <svg
             viewBox="0 0 180 84"
-            className="w-24 sm:w-28 h-auto text-[#8A6530]"
+            className="w-28 sm:w-40 h-auto text-[#8A6530]"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.4"
@@ -122,6 +131,7 @@ export default function WorldsFinestFabricsIntro() {
             <ellipse cx="72" cy="60" rx="7" ry="2.5" />
             <line x1="66" y1="48" x2="66" y2="60" />
             <line x1="78" y1="48" x2="78" y2="60" />
+            <path d="M 106 65 L 86 37 Q 82 30 89 28 Q 95 28 95 34" />
           </svg>
           <span className="h-[1px] w-24 sm:w-44 bg-gradient-to-l from-transparent to-[#B68D4C]/70" />
         </div>
