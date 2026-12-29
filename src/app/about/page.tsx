@@ -8,9 +8,10 @@ import Header from"@/components/Header";
 import Footer from"@/components/Footer";
 import AtelierStoryTimeline from "@/components/AtelierStoryTimeline";
 import PrinciplesSection from"@/components/PrinciplesSection";
+import CommitmentBannerSection from "@/components/CommitmentBannerSection";
+
 export default function AboutPage() {
   const bannerMedia = useBannerMedia();
-  const bannerImage = bannerMedia("about-hero", "/banners/tailoring-with-care-and-precision.png");
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-store-canvas text-black antialiased">
@@ -18,24 +19,33 @@ export default function AboutPage() {
       <Header activeTab="about" forceSolid />
 
       {/* ========================================================================= */}
-      {/* 1. HERO SECTION:"Tailoring with Care and Precision" (Light Atelier Aesthetic) */}
+      {/* 1. HERO SECTION: A Better Fit Starts Here */}
       {/* ========================================================================= */}
-      <section aria-labelledby="about-hero-heading" className="relative h-svh w-full overflow-hidden bg-store-canvas">
-        <div
-          aria-hidden="true"
-          style={{ backgroundImage: `url(${JSON.stringify(bannerImage)})` }}
-          className="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-2xl landscape:hidden"
-        />
-        <Image
-          src={bannerImage}
-          alt="Suitoholic tailoring atelier with fabric shelves, a measuring tape, and scissors"
-          fill
-          unoptimized
-          loading="eager"
-          fetchPriority="high"
-          className="object-contain landscape:object-cover"
-        />
-        <h1 id="about-hero-heading" className="sr-only">Tailoring with Care and Precision</h1>
+      <section aria-labelledby="about-hero-heading" className="relative flex h-svh w-full items-center justify-center overflow-hidden bg-[#39291f]">
+        <h1 id="about-hero-heading" className="sr-only">A Better Fit Starts Here</h1>
+        <div aria-hidden="true" className="absolute inset-0 scale-105 bg-[url('/banners/about-better-fit-wide.webp')] bg-cover bg-center opacity-60 blur-xl landscape:hidden" />
+        <div className="relative w-full shrink-0 landscape:min-w-[209.8153svh]">
+          <picture>
+            <source media="(orientation: landscape)" srcSet="/banners/about-better-fit-wide.webp" />
+            <source media="(min-resolution: 1.5dppx) and (min-width: 960px)" srcSet="/banners/about-better-fit-starts-here-4k.webp" />
+            <Image
+              src="/banners/about-better-fit-starts-here.png"
+              alt="Suitoholic ready-made shirts for every body type, with a personalized fit process in seven easy steps."
+              width={1920}
+              height={1080}
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+              className="block h-auto w-full"
+            />
+          </picture>
+          <Link
+            href="/shop"
+            className="absolute top-[42.6%] left-[28%] h-[6.1%] w-[21.9%] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white landscape:top-[41.2%] landscape:left-[32.4%] landscape:h-[5.45%] landscape:w-[16.9%]"
+          >
+            <span className="sr-only">Explore Collection</span>
+          </Link>
+        </div>
       </section>
 
       {/* ========================================================================= */}
@@ -51,25 +61,7 @@ export default function AboutPage() {
       {/* ========================================================================= */}
       {/* 4. OUR COMMITMENT: A Standard We Hold Ourselves To.                       */}
       {/* ========================================================================= */}
-      <section aria-labelledby="about-commitment-heading" className="grid min-h-svh w-full place-items-center bg-[#39291f]">
-        <h2 id="about-commitment-heading" className="sr-only">A Better Fit Starts Here</h2>
-        <div className="relative w-full max-w-[177.7778svh]">
-          <Image
-            src="/banners/about-better-fit-starts-here.png"
-            alt="Suitoholic ready-made shirts for every body type, with a personalized fit process in seven easy steps."
-            width={1920}
-            height={1080}
-            unoptimized
-            className="block h-auto w-full"
-          />
-          <Link
-            href="/shop"
-            className="absolute top-[42.6%] left-[28%] h-[6.1%] w-[21.9%] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <span className="sr-only">Explore Collection</span>
-          </Link>
-        </div>
-      </section>
+      <CommitmentBannerSection image={bannerMedia("about-commitment", "/about_commitment_light_banner.jpg")} />
 
       {/* Global Luxury Footer */}
       <Footer />

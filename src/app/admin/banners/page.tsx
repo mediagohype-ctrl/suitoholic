@@ -73,7 +73,7 @@ export default function AdminBannersPage() {
         { id: "about-commitment", label: "Our Commitment", image: "/about_commitment_light_banner.jpg" },
       ],
     },
-    { name: "Contact", href: "/contact", banners: [{ id: "contact-hero", label: "Main Hero", image: "/banners/contact-tailoring-studio.png" }] },
+    { name: "Contact", href: "/contact", banners: [{ id: "contact-hero", label: "Main Hero", image: "/banners/contact-workshop-original.png" }] },
     { name: "Account", href: "/account", banners: [{ id: "account-sign-in", label: "Sign-in Banner", image: "/banners/outfit_hero_suit_light.jpg" }] },
   ];
 

@@ -377,7 +377,22 @@ export default function ProductDetailPage() {
               >
                 <div
                   key={selectedImage}
-                  className="absolute inset-0"
+                  className="absolute inset-0 [transform-origin:var(--zoom-x,50%)_var(--zoom-y,50%)] data-[zoomed=true]:cursor-zoom-in data-[zoomed=true]:scale-[2.25] motion-safe:transition-transform motion-safe:duration-150"
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== "mouse") return;
+                    const layer = event.currentTarget;
+                    const frame = layer.parentElement?.getBoundingClientRect();
+                    if (!frame) return;
+
+                    const x = Math.min(100, Math.max(0, (event.clientX - frame.left) / frame.width * 100));
+                    const y = Math.min(100, Math.max(0, (event.clientY - frame.top) / frame.height * 100));
+                    layer.style.setProperty("--zoom-x", `${x}%`);
+                    layer.style.setProperty("--zoom-y", `${y}%`);
+                    layer.dataset.zoomed = "true";
+                  }}
+                  onPointerLeave={(event) => {
+                    delete event.currentTarget.dataset.zoomed;
+                  }}
                   onLoadCapture={(event) => {
                     const layer = event.currentTarget;
                     if (layer.dataset.loaded || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -389,9 +404,6 @@ export default function ProductDetailPage() {
                     <figure className="size-full">
                       <WovenStripePortrait photo={selectedWoven} color={modelColor}
                         alt={`${activeProduct.name} fabric preview · ${selectedWoven.label}`} />
-                      <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
-                        Color preview
-                      </figcaption>
                     </figure>
                   ) : selectedModel ? (
                     <figure className="size-full">
@@ -404,9 +416,6 @@ export default function ProductDetailPage() {
                         stripeColor={stripeColor}
                         alt={selectedModel.label + " · " + (modelColor ? activeProduct.name + " color preview" : "fit reference")}
                       />
-                      <figcaption className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
-                        {modelColor ? "Color preview" : "Fit reference"}
-                      </figcaption>
                     </figure>
                   ) : <CatalogImage
                     src={selectedImage}
@@ -429,6 +438,12 @@ export default function ProductDetailPage() {
                     }}
                   />}
                 </div>
+
+                {(selectedWoven || selectedModel) && (
+                  <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
+                    {selectedWoven || modelColor ? "Color preview" : "Fit reference"}
+                  </span>
+                )}
 
                 {/* Wishlist Button */}
                 <button
@@ -626,7 +641,12 @@ export default function ProductDetailPage() {
                       <ShoppingBag size={16} />
                       <span>{outOfStock ? c.outOfStockLabel : c.addToBagLabel}</span>
                     </div>
-                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.addToBagHint}</span>}
+                    {activeProduct.customizable && (
+                      <span className="flex flex-col items-end gap-0.5 whitespace-nowrap text-[10px] tracking-wide text-white/70">
+                        <span>{c.addToBagHint}</span>
+                        <span className="normal-case">Customisable</span>
+                      </span>
+                    )}
                   </button>
 
                   <button
@@ -636,7 +656,12 @@ export default function ProductDetailPage() {
                     className="flex min-h-[58px] flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-full bg-black px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span>{c.buyNowLabel}</span>
-                    {activeProduct.customizable && <span className="whitespace-nowrap text-[10px] tracking-wide text-white/70">{c.buyNowHint || c.addToBagHint}</span>}
+                    {activeProduct.customizable && (
+                      <span className="flex flex-col items-end gap-0.5 whitespace-nowrap text-[10px] tracking-wide text-white/70">
+                        <span>{c.buyNowHint || c.addToBagHint}</span>
+                        <span className="normal-case">Customisable</span>
+                      </span>
+                    )}
                   </button>
                 </div>
 
@@ -702,7 +727,7 @@ export default function ProductDetailPage() {
               )}
 
               <div className="overflow-hidden border border-[#E5E3DD] bg-[#F5F5F5] text-center text-xs">
-                <div className="grid grid-cols-2 divide-x divide-[#E5E3DD]">
+                <div className="grid grid-cols-2">
                   <div className="grid justify-items-center gap-2 p-4">
                     <div className="grid size-9 place-items-center rounded-full bg-white shadow-2xs">
                       <RefreshCw size={16} />

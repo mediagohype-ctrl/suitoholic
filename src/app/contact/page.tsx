@@ -44,7 +44,7 @@ const CONTACT_METHODS: Record<string, string> = {
 
 export default function ContactPage() {
   const bannerMedia = useBannerMedia();
-  const bannerImage = bannerMedia("contact-hero", "/banners/contact-tailoring-studio.png");
+  const bannerImage = bannerMedia("contact-hero", "/banners/contact-workshop-original.png");
   // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -111,19 +111,14 @@ export default function ContactPage() {
       <main className="flex-1 pb-16 sm:pb-24">
         
         <section aria-labelledby="contact-hero-heading" className="relative h-svh w-full overflow-hidden bg-store-canvas">
-          <div
-            aria-hidden="true"
-            style={{ backgroundImage: `url(${JSON.stringify(bannerImage)})` }}
-            className="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-2xl landscape:hidden"
-          />
           <Image
             src={bannerImage}
-            alt="Tailoring with Care and Precision. A master tailor cuts blue striped fabric at his worktable."
+            alt="A Suitoholic tailor cuts blue fabric at his workshop table."
             fill
             unoptimized
             loading="eager"
             fetchPriority="high"
-            className="object-contain landscape:object-cover landscape:object-[55%_42%]"
+            className="object-cover object-[58%_42%]"
           />
           <h1 id="contact-hero-heading" className="sr-only">Let&apos;s Create Your Perfect Fit</h1>
         </section>
