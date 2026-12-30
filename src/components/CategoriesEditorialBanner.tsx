@@ -31,7 +31,10 @@ export default function CategoriesEditorialBanner() {
         innerRef.current.style.transform = `scaleX(${invX.toFixed(4)}) scaleY(${invY.toFixed(4)}) translateZ(0)`;
       }
       if (mediaWrapperRef.current) {
-        mediaWrapperRef.current.style.transform = `translate3d(0, ${parallaxY.toFixed(2)}%, 0)`;
+        // Follow the frame's top edge as it expands so it doesn't clip the model's head.
+        const frameInset = (1 - sY) * 50;
+        const mediaOffset = parallaxY + frameInset / 1.2;
+        mediaWrapperRef.current.style.transform = `translate3d(0, ${mediaOffset.toFixed(2)}%, 0)`;
       }
     };
 
@@ -115,9 +118,9 @@ export default function CategoriesEditorialBanner() {
             className="absolute inset-x-0 -top-[10%] w-full h-[120%] will-change-transform"
           >
             <img
-              src="/banners/categories-editorial-banner.jpg"
+              src="/banners/categories-editorial-headroom.webp"
               alt="Suitoholic Editorial Collection"
-              className="w-full h-full object-cover object-[center_20%]"
+              className="w-full h-full object-cover object-[66%_top]"
               loading="lazy"
               decoding="async"
             />
