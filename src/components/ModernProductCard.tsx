@@ -65,6 +65,7 @@ function FabricCardModels({ product, fabricImage, front, alternate, showAlternat
 interface ModernProductCardProps {
   product: ProductItem;
   cardImage?: string;
+  cardHoverImage?: string;
   showFabricOnModel?: boolean;
   fabricPhotosOnly?: boolean;
   isWideSpan?: boolean;
@@ -76,6 +77,7 @@ interface ModernProductCardProps {
 export default function ModernProductCard({
   product,
   cardImage,
+  cardHoverImage,
   showFabricOnModel,
   fabricPhotosOnly,
   isWideSpan,
@@ -157,7 +159,7 @@ export default function ModernProductCard({
                             : (cleanImages[1] || cleanImages[0] || product.image || "/new_shirts/shirt_13.jpg");
   const hasModelInGallery = cleanImages.length > 1;
   const activeMainImage = (isRoyalBlueBengal || isWineBengal || isBabyPinkBengal || isBeigeCreamBengal || isBlackWhiteBengal || isSageGreenBengal || isForestGreenBengal || isCoralRedBengal || isCornflowerBlueBengal || isLavenderPurpleBengal || isNavyBlueBengal || isSkyBlueBengal || hasModelInGallery) ? baseImage : (cardImage || wideMainImage || baseImage);
-  const hoverImage = isRoyalBlueBengal
+  const hoverImage = cardHoverImage ?? (isRoyalBlueBengal
     ? "/products/royal-blue-bengal-model-sofa-v2.webp"
     : isWineBengal
       ? "/products/wine-bengal-model-garden-v2.webp"
@@ -181,7 +183,7 @@ export default function ModernProductCard({
                         ? "/api/media/107/navy-blue-bengal-garden.jpg"
                         : isSkyBlueBengal
                           ? "/api/media/111/sky-blue-bengal-garden.jpg"
-                          : cleanImages[2];
+                          : cleanImages[2]);
   const fabricPhoto = fabricPhotosOnly ? cardImage || product.image : undefined;
   const displayImage = isFabricCard
     ? (product.image || cleanImages[0] || "/new_shirts/shirt_13.jpg")
@@ -265,7 +267,7 @@ export default function ModernProductCard({
               src={hoverImage}
               alt=""
               sizes={imageSizes}
-              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 scale-100 group-hover:scale-[1.03] transition-all duration-700 ease-in-out"
+              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 scale-100 group-hover:scale-[1.03] transition-all duration-700 ease-in-out"
               loading="lazy"
               decoding="async"
             />

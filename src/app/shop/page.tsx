@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { useBannerMedia, useCatalog, useContent } from "@/context/SiteDataProvider";
+import { DETAIL_ONLY_GALLERY_SLUGS, useBannerMedia, useCatalog, useContent, useSiteData } from "@/context/SiteDataProvider";
 import ModernProductCard from "@/components/ModernProductCard";
 import CommonAtelierShowcase from "@/components/CommonAtelierShowcase";
 import ShopNatureHeroBanner from "@/components/ShopNatureHeroBanner";
@@ -28,6 +28,19 @@ function ShopContent() {
 
 function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
   const { products, categories } = useCatalog();
+  const { products: backendProducts } = useSiteData();
+  const modelCardImages = new Map(
+    backendProducts
+      .filter(({ slug }) => DETAIL_ONLY_GALLERY_SLUGS.has(slug))
+      .map(({ slug, gallery, image }, index) => {
+        const photos = gallery?.filter((photo) => photo && photo !== image) ?? [];
+        const cardImage = photos[index % 2] ?? photos[0];
+        return [slug, {
+          cardImage,
+          cardHoverImage: photos[index % 2 + 2] ?? photos.find((photo) => photo !== cardImage),
+        }];
+      }),
+  );
   const c = useContent("shopPage");
   const [visibleCount, setVisibleCount] = useState(14);
   const isShopAll = selectedCategory === "all";
@@ -228,7 +241,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
                 const isWide = row.type === 3 && index === 2;
                 return (
                   <div key={product.id} className={isWide ? "col-span-2" : "col-span-1"}>
-                    <ModernProductCard product={product} isWideSpan={isWide} />
+                    <ModernProductCard product={product} {...modelCardImages.get(product.slug)} isWideSpan={isWide} />
                   </div>
                 );
               })}

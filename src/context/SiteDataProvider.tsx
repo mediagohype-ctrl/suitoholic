@@ -8,6 +8,10 @@ import { contentDefaults, type ContentKey, type ContentOf } from "@/content/regi
 import type { Category, CollectionCategory, ProductItem, SiteBundle } from "@/lib/types";
 
 const SiteDataContext = createContext<SiteBundle | null>(null);
+export const DETAIL_ONLY_GALLERY_SLUGS = new Set([
+  "d-113-midnight-obsidian-satin-twill-shirt",
+  "d-114-mocha-taupe-royal-twill-shirt",
+]);
 
 export function SiteDataProvider({ value, children }: { value: SiteBundle; children: React.ReactNode }) {
   return <SiteDataContext.Provider value={value}>{children}</SiteDataContext.Provider>;
@@ -60,7 +64,9 @@ export function useCatalog(): Catalog {
       seenNames.add(nKey);
       if (iKey) seenImages.add(iKey);
       return true;
-    });
+    }).map((product) => DETAIL_ONLY_GALLERY_SLUGS.has(product.slug)
+      ? { ...product, gallery: [product.image] }
+      : product);
   }, [rawProducts]);
 
   return useMemo(() => {

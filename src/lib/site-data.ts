@@ -210,7 +210,7 @@ function fallbackBundle(): SiteBundle {
 async function loadSiteBundle(): Promise<SiteBundle> {
   if (API_URL) {
     try {
-      const res = await fetch(`${API_URL}/api/site`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+      const res = await fetch(`${API_URL}/api/site`, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
       if (res.ok) {
         const data = await res.json();
         return {
@@ -246,7 +246,7 @@ function refreshSiteBundle(): Promise<SiteBundle> {
     cachedSite = {
       bundle,
       expiresAt: now + (bundle.apiAvailable ? 20_000 : 3_000),
-      staleUntil: now + (bundle.apiAvailable ? 60_000 : 3_000),
+      staleUntil: now + (bundle.apiAvailable ? 5 * 60_000 : 3_000),
     };
     return bundle;
   }).finally(() => {

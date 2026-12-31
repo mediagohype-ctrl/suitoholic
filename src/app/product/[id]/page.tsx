@@ -8,7 +8,7 @@ import Footer from"@/components/Footer";
 import YouMayAlsoLikeSection from "@/components/YouMayAlsoLikeSection";
 import ModernProductCard from"@/components/ModernProductCard";
 import { useCart } from"@/context/CartProvider";
-import { useCatalog, useContent } from"@/context/SiteDataProvider";
+import { DETAIL_ONLY_GALLERY_SLUGS, useCatalog, useContent, useSiteData } from "@/context/SiteDataProvider";
 import { useWishlist } from"@/context/WishlistProvider";
 import { fillTemplate } from"@/content/merge";
 import type { CustomFit, ProductItem } from"@/lib/types";
@@ -130,6 +130,7 @@ export default function ProductDetailPage() {
   const params = useParams();
   const idOrSlug = params?.id as string;
   const { products, homeCollections, getProduct } = useCatalog();
+  const { products: backendProducts } = useSiteData();
   const c = useContent("productPage");
   const { addItem, busy } = useCart();
   const router = useRouter();
@@ -193,6 +194,11 @@ export default function ProductDetailPage() {
   }
 
   const colorways = activeProduct.colorways ?? [];
+  const hasDetailOnlyGallery = DETAIL_ONLY_GALLERY_SLUGS.has(activeProduct.slug);
+  const uploadedGallery = hasDetailOnlyGallery
+    ? backendProducts.find(({ id }) => id === activeProduct.id)?.gallery
+    : activeProduct.gallery;
+  const hasUploadedGallery = (uploadedGallery?.length ?? 0) > 1;
   const isSageBengal = /^(suitoholic-)?sage-green-bengal-striped-twill-shirt$/.test(activeProduct.slug);
   const matchingFull = isSageBengal ? "" : getMatchingFullShirtImage(activeProduct);
   const isCoralProduct = false;
@@ -225,11 +231,11 @@ export default function ProductDetailPage() {
     onModelPhoto,
     ...matchingModelPhotos,
     referenceModelPhoto,
-    ...(activeProduct.gallery ?? []),
+    ...(uploadedGallery ?? []),
     studioModelPhoto,
     armchairModelPhoto,
     activeProduct.image,
-    (activeProduct.gallery?.length ?? 0) > 1 ? "" : matchingFull,
+    hasUploadedGallery ? "" : matchingFull,
   ].filter((image): image is string => Boolean(image)).map((image) => {
     const path = image.trim().replace(/^https?:\/\/(localhost|127\.0\.0\.1):4000\/?/i, "/");
     return path === "/products/coral-bengal-stripe-model-garden.webp"
@@ -241,7 +247,6 @@ export default function ProductDetailPage() {
   const fabricModelPhotos = isCoralProduct
     ? [studioModelPhoto, armchairModelPhoto, "/products/coral-bengal-stripe-model-garden-v2.webp", "/products/coral-bengal-stripe-model-curly.webp"]
     : dedicatedFabricPortraits[modelProductSlug] ?? matchingModelPhotos;
-  const hasUploadedGallery = (activeProduct.gallery?.length ?? 0) > 1;
   const wovenPortraits = !fabricModelPhotos.length && !hasUploadedGallery && modelStripeStyle === "bengal"
     ? wovenStripePortraits
     : undefined;
@@ -252,7 +257,11 @@ export default function ProductDetailPage() {
       ?.trim()
       .replace(/^https?:\/\/(localhost|127\.0\.0\.1):4000\/?/i, "/")
     : undefined;
+  const mainModelPhoto = hasDetailOnlyGallery
+    ? uploadedGallery?.find((photo) => photo && photo !== activeProduct.image)
+    : undefined;
   const gallery = [...new Set([
+    ...(mainModelPhoto ? [mainModelPhoto] : []),
     ...(fabricCloseup ? [fabricCloseup] : []),
     productPhotos[0] ?? "/shirt_classic_white.jpg",
     ...(hasUploadedGallery ? [] : fabricModelPhotos.length ? fabricModelPhotos : (wovenPortraits ?? productModelPhotos).map(({ src }) => src)),
@@ -912,7 +921,7 @@ export default function ProductDetailPage() {
           productName={activeProduct.name}
           product={{
             ...activeProduct,
-            image: selectedModel ? activeProduct.image : selectedImage,
+            image: hasDetailOnlyGallery || selectedModel ? activeProduct.image : selectedImage,
           }}
           initialChestSize={selectedSize}
           fabricPreviewImage={activeProduct.image}
