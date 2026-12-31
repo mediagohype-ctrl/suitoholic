@@ -223,7 +223,7 @@ export default function Footer() {
       {/* ========================================================================= */}
       {/* 3. BOTTOM TIER: HORIZONTAL SECURE PAYMENT STRIP & COPYRIGHT / LEGAL LINKS */}
       {/* ========================================================================= */}
-      <div className="relative z-10 w-full bg-[#F5F4F0] border-t border-[#E5E3DD] py-5 px-5 sm:px-8 lg:px-12 xl:px-16 space-y-4 overflow-hidden">
+      <div className="relative z-10 w-full border-t border-[#E5E3DD] py-5 px-5 sm:px-8 lg:px-12 xl:px-16 space-y-4 overflow-hidden">
 
         {/* Background Architectural Subtle Watermark in Bottom Tier */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center overflow-hidden px-4 z-0">

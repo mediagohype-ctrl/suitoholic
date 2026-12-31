@@ -1,6 +1,5 @@
 "use client";
 
-import { useBannerMedia } from "@/context/SiteDataProvider";
 import React from"react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,15 +7,12 @@ import Header from"@/components/Header";
 import Footer from"@/components/Footer";
 import AtelierStoryTimeline from "@/components/AtelierStoryTimeline";
 import PrinciplesSection from"@/components/PrinciplesSection";
-import CommitmentBannerSection from "@/components/CommitmentBannerSection";
 
 export default function AboutPage() {
-  const bannerMedia = useBannerMedia();
-
   return (
     <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-store-canvas text-black antialiased">
       {/* Global Header */}
-      <Header activeTab="about" forceSolid />
+      <Header activeTab="about" navTheme="white" />
 
       {/* ========================================================================= */}
       {/* 1. HERO SECTION: A Better Fit Starts Here */}
@@ -57,11 +53,6 @@ export default function AboutPage() {
       {/* 3. WHAT WE VALUE: Principles That Guide Every Garment                     */}
       {/* ========================================================================= */}
       <PrinciplesSection />
-
-      {/* ========================================================================= */}
-      {/* 4. OUR COMMITMENT: A Standard We Hold Ourselves To.                       */}
-      {/* ========================================================================= */}
-      <CommitmentBannerSection image={bannerMedia("about-commitment", "/about_commitment_light_banner.jpg")} />
 
       {/* Global Luxury Footer */}
       <Footer />

@@ -106,7 +106,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-store-canvas text-black font-sans antialiased flex flex-col justify-between selection:bg-black selection:text-white">
       
       {/* 1. Header Navigation with active 'contact' tab */}
-      <Header activeTab="contact" />
+      <Header activeTab="contact" navTheme="white" />
 
       <main className="flex-1 pb-16 sm:pb-24">
         

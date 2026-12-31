@@ -111,7 +111,7 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           <h1 className="sr-only">{currentCategoryName}</h1>
           <div
             aria-hidden="true"
-            className={`absolute inset-0 scale-110 bg-cover bg-center opacity-65 blur-xl ${isHandcraftedCollection ? "landscape:hidden" : ""}`}
+            className="absolute inset-0 scale-110 bg-cover bg-center opacity-65 blur-xl landscape:hidden"
             style={{ backgroundImage: `url(${collectionHeroImage})` }}
           />
           <Link
@@ -119,15 +119,19 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             aria-label={isLinenCollection ? "Shop linen formal shirts" : showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts"}
             className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={collectionHeroImage}
-              alt={isLinenCollection ? "Executive Linen Shirts, with a model in a cream linen shirt seated under a desert canopy" : "Premium Hand-Stitched Shirts, with a close-up of the stitching on a brown shirt collar"}
-              className={isHandcraftedCollection
-                ? "h-full w-full object-contain landscape:absolute landscape:right-0 landscape:min-w-[min(1250px,150vw)] landscape:object-cover landscape:object-right-top"
-                : "h-full w-full object-contain landscape:object-cover landscape:object-top"}
-              fetchPriority="high"
-            />
+            <picture className="block h-full w-full">
+              {isLinenCollection && (
+                <source media="(orientation: landscape)" srcSet="/banners/executive-linen-shirts-wide.webp" />
+              )}
+              <img
+                src={collectionHeroImage}
+                alt={isLinenCollection ? "Executive Linen Shirts, with a model in a cream linen shirt seated under a desert canopy" : "Premium Hand-Stitched Shirts, with a close-up of the stitching on a brown shirt collar"}
+                className={isHandcraftedCollection
+                  ? "h-full w-full object-contain landscape:absolute landscape:right-0 landscape:min-w-[min(1250px,150vw)] landscape:object-cover landscape:object-right-top"
+                  : "h-full w-full object-contain landscape:object-cover landscape:object-top"}
+                fetchPriority="high"
+              />
+            </picture>
             {isHandcraftedCollection && (
               <span className="absolute bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap border border-white bg-black/50 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white">
                 {showCustomFit ? "Explore Custom Fit" : "Shop now"}

@@ -219,7 +219,7 @@ export default function FabricsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-store-canvas text-black antialiased relative overflow-x-clip selection:bg-black selection:text-white">
       {/* Header with active 'fabrics' tab indicator (forceSolid guarantees high-contrast solid white navbar) */}
-      <Header activeTab="fabrics" forceSolid />
+      <Header activeTab="fabrics" navTheme="white" />
 
       {/* Fabrics banner uses the same photos as the catalog and swatch archive. */}
       <div className="w-full">
