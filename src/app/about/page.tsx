@@ -23,7 +23,7 @@ export default function AboutPage() {
           <picture>
             <source
               media="(min-width: 64rem) and (min-aspect-ratio: 16/9)"
-              srcSet="/banners/about-better-fit-fullscreen.webp"
+              srcSet="/banners/about-better-fit-fullscreen-clean.webp"
               width={1825}
               height={862}
             />
