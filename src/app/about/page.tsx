@@ -17,12 +17,16 @@ export default function AboutPage() {
       {/* ========================================================================= */}
       {/* 1. HERO SECTION: A Better Fit Starts Here */}
       {/* ========================================================================= */}
-      <section aria-labelledby="about-hero-heading" className="relative flex h-svh w-full items-center justify-center overflow-hidden bg-[#39291f]">
+      <section aria-labelledby="about-hero-heading" className="relative flex w-full justify-center overflow-hidden bg-[#24160e] pt-16 sm:pt-26 [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:pt-0">
         <h1 id="about-hero-heading" className="sr-only">A Better Fit Starts Here</h1>
-        <div aria-hidden="true" className="absolute inset-0 scale-105 bg-[url('/banners/about-better-fit-wide.webp')] bg-cover bg-center opacity-60 blur-xl landscape:hidden" />
-        <div className="relative w-full shrink-0 landscape:min-w-[209.8153svh]">
+        <div className="relative w-full shrink-0 [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:min-w-[211.72svh]">
           <picture>
-            <source media="(orientation: landscape)" srcSet="/banners/about-better-fit-wide.webp" />
+            <source
+              media="(min-width: 64rem) and (min-aspect-ratio: 16/9)"
+              srcSet="/banners/about-better-fit-fullscreen.webp"
+              width={1825}
+              height={862}
+            />
             <source media="(min-resolution: 1.5dppx) and (min-width: 960px)" srcSet="/banners/about-better-fit-starts-here-4k.webp" />
             <Image
               src="/banners/about-better-fit-starts-here.png"
@@ -37,7 +41,7 @@ export default function AboutPage() {
           </picture>
           <Link
             href="/shop"
-            className="absolute top-[42.6%] left-[28%] h-[6.1%] w-[21.9%] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white landscape:top-[41.2%] landscape:left-[32.4%] landscape:h-[5.45%] landscape:w-[16.9%]"
+            className="absolute top-[42.6%] left-[28%] h-[6.1%] w-[21.9%] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:top-[50.1%] [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:left-[33%] [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:h-[5.1%] [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:w-[16.8%]"
           >
             <span className="sr-only">Explore Collection</span>
           </Link>

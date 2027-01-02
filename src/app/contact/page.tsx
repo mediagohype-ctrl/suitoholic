@@ -110,16 +110,30 @@ export default function ContactPage() {
 
       <main className="flex-1 pb-16 sm:pb-24">
         
-        <section aria-labelledby="contact-hero-heading" className="relative h-svh w-full overflow-hidden bg-store-canvas">
-          <Image
-            src={bannerImage}
-            alt="A Suitoholic tailor cuts blue fabric at his workshop table."
-            fill
-            unoptimized
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover object-[58%_42%]"
-          />
+        <section aria-labelledby="contact-hero-heading" className="relative w-full overflow-hidden bg-[#271a12] pt-16 sm:pt-26 [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:h-svh [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:pt-8">
+          <div className="relative">
+            {/* Extend the photo's upper edge behind the navigation. */}
+            <Image
+              src={bannerImage}
+              alt=""
+              aria-hidden="true"
+              width={1920}
+              height={1080}
+              unoptimized
+              className="pointer-events-none absolute inset-x-0 bottom-full h-auto w-full -scale-y-100"
+            />
+            <Image
+              src={bannerImage}
+              alt="A Suitoholic tailor cuts blue fabric at his workshop table."
+              width={1920}
+              height={1080}
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+              className="block h-auto w-full"
+            />
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#120c08]/95 via-[#120c08]/70 to-transparent sm:h-36" />
           <h1 id="contact-hero-heading" className="sr-only">Let&apos;s Create Your Perfect Fit</h1>
         </section>
 

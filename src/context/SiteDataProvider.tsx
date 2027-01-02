@@ -11,6 +11,7 @@ const SiteDataContext = createContext<SiteBundle | null>(null);
 export const DETAIL_ONLY_GALLERY_SLUGS = new Set([
   "d-113-midnight-obsidian-satin-twill-shirt",
   "d-114-mocha-taupe-royal-twill-shirt",
+  "d-112-deep-wine-satin-twill-shirt",
 ]);
 
 export function SiteDataProvider({ value, children }: { value: SiteBundle; children: React.ReactNode }) {

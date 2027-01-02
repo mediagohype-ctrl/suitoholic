@@ -30,14 +30,13 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
   const { products, categories } = useCatalog();
   const { products: backendProducts } = useSiteData();
   const modelCardImages = new Map(
-    backendProducts
-      .filter(({ slug }) => DETAIL_ONLY_GALLERY_SLUGS.has(slug))
-      .map(({ slug, gallery, image }, index) => {
-        const photos = gallery?.filter((photo) => photo && photo !== image) ?? [];
-        const cardImage = photos[index % 2] ?? photos[0];
+    Array.from(DETAIL_ONLY_GALLERY_SLUGS, (slug, index) => {
+        const product = backendProducts.find((item) => item.slug === slug);
+        const photos = product?.gallery?.filter((photo) => photo && photo !== product.image) ?? [];
+        const cardImage = photos[index % 4] ?? photos[0];
         return [slug, {
           cardImage,
-          cardHoverImage: photos[index % 2 + 2] ?? photos.find((photo) => photo !== cardImage),
+          cardHoverImage: photos[(index + 2) % 4] ?? photos.find((photo) => photo !== cardImage),
         }];
       }),
   );
@@ -119,7 +118,25 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
             </span>
           </Link>
         </section>
-      ) : isHandcraftedCollection || isLinenCollection ? (
+      ) : isLinenCollection ? (
+        <section className="relative w-full overflow-hidden bg-[#ead8c3] pt-16 sm:pt-26 [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:pt-0">
+          <h1 className="sr-only">{currentCategoryName}</h1>
+          <Link
+            href="#collection-products"
+            aria-label="Shop linen formal shirts"
+            className="relative flex justify-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-black"
+          >
+            <img
+              src="/banners/executive-linen-shirts-fullscreen.webp"
+              alt="Executive Linen Shirts, with a model in a cream linen shirt seated under a desert canopy"
+              width={1817}
+              height={866}
+              className="block h-auto w-full shrink-0 [@media(min-width:64rem)_and_(min-aspect-ratio:16/9)]:min-w-[209.8153svh]"
+              fetchPriority="high"
+            />
+          </Link>
+        </section>
+      ) : isHandcraftedCollection ? (
         <section className="relative w-full h-[100dvh] overflow-hidden bg-[#211b16]">
           <h1 className="sr-only">{currentCategoryName}</h1>
           <div
@@ -129,27 +146,20 @@ function ShopCatalog({ selectedCategory }: { selectedCategory: string }) {
           />
           <Link
             href={showCustomFit ? "/custom-shirt" : "#collection-products"}
-            aria-label={isLinenCollection ? "Shop linen formal shirts" : showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts"}
+            aria-label={showCustomFit ? "Explore Custom Fit" : "Shop handcrafted shirts"}
             className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
             <picture className="block h-full w-full">
-              {isLinenCollection && (
-                <source media="(orientation: landscape)" srcSet="/banners/executive-linen-shirts-wide.webp" />
-              )}
               <img
                 src={collectionHeroImage}
-                alt={isLinenCollection ? "Executive Linen Shirts, with a model in a cream linen shirt seated under a desert canopy" : "Premium Hand-Stitched Shirts, with a close-up of the stitching on a brown shirt collar"}
-                className={isHandcraftedCollection
-                  ? "h-full w-full object-contain landscape:absolute landscape:right-0 landscape:min-w-[min(1250px,150vw)] landscape:object-cover landscape:object-right-top"
-                  : "h-full w-full object-contain landscape:object-cover landscape:object-top"}
+                alt="Premium Hand-Stitched Shirts, with a close-up of the stitching on a brown shirt collar"
+                className="h-full w-full object-contain landscape:absolute landscape:right-0 landscape:min-w-[min(1250px,150vw)] landscape:object-cover landscape:object-right-top"
                 fetchPriority="high"
               />
             </picture>
-            {isHandcraftedCollection && (
-              <span className="absolute bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap border border-white bg-black/50 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white">
-                {showCustomFit ? "Explore Custom Fit" : "Shop now"}
-              </span>
-            )}
+            <span className="absolute bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap border border-white bg-black/50 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white">
+              {showCustomFit ? "Explore Custom Fit" : "Shop now"}
+            </span>
           </Link>
         </section>
       ) : (
